@@ -15,3 +15,5 @@ export type { FromWordsResult } from "./fromwords.js";
 export { toOrdinal, toDateOrdinal } from "./ordinal.js";
 export type { ToOrdinalOptions } from "./ordinal.js";
 export { WORD_VARIANTS } from "./variants.js";
+export { verifyAmount } from "./verify.js";
+export type { VerifyResult, VerifyStatus } from "./verify.js";
