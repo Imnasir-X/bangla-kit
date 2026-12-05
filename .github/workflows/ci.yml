@@ -28,3 +28,7 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm coverage
+      - name: Date parsing is timezone independent
+        run: |
+          TZ=UTC pnpm vitest run packages/core/test/date.test.ts
+          TZ=Asia/Tokyo pnpm vitest run packages/core/test/date.test.ts
