@@ -10,6 +10,18 @@ export interface ParsedNumber {
 }
 
 const NUMERIC = /^([+-])?(\d+)(?:\.(\d+))?$/;
+// Commas are allowed only as Western (1,234,567) or lakh (12,34,567) grouping.
+const GROUPING = /^(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})$/;
+
+function stripGrouping(text: string, original: string): string {
+  if (!text.includes(",")) return text;
+  const signless = text.replace(/^[+-]/, "");
+  const parts = signless.split(".");
+  if (parts.length > 2 || !GROUPING.test(parts[0] ?? "")) {
+    throw new TypeError(`Not a valid number: "${original}"`);
+  }
+  return text.replace(/,/g, "");
+}
 
 /**
  * Parse a number, bigint or numeric string (ASCII or Bangla digits, commas allowed)
@@ -35,7 +47,7 @@ export function parseNumeric(input: NumericInput): ParsedNumber {
     }
     if (Object.is(input, -0)) text = "0";
   } else if (typeof input === "string") {
-    text = toEnglishDigits(input.trim()).replace(/,/g, "");
+    text = stripGrouping(toEnglishDigits(input.trim()), input);
   } else {
     throw new TypeError("Expected a number, bigint or numeric string");
   }
