@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fromWords, toWords, WORD_VARIANTS, WORDS_0_99 } from "../src/index.js";
+import { fromWords, toWords, toTaka, WORD_VARIANTS, WORDS_0_99 } from "../src/index.js";
 
 describe("fromWords", () => {
   it("round-trips every integer from 0 to 20,000", () => {
@@ -66,4 +66,52 @@ describe("fromWords", () => {
   ])("rejects %j", (bad) => expect(() => fromWords(bad)).toThrow(SyntaxError));
   it("rejects non-strings", () =>
     expect(() => fromWords(5 as unknown as string)).toThrow(TypeError));
+});
+
+describe("fromWords money form", () => {
+  it.each<[number | string, string]>([
+    [1250.5, "1250.50"],
+    [0.5, "0.50"],
+    [0.05, "0.05"],
+    [100, "100.00"],
+    [0, "0.00"],
+    ["-12.34", "-12.34"],
+    ["১,২৫০.৭৫", "1250.75"],
+  ])("round-trips toTaka(%s)", (n, expected) => {
+    expect(fromWords(toTaka(n)).value).toBe(expected);
+  });
+
+  it("reads every poisha value from 0 to 99", () => {
+    for (let p = 0; p <= 99; p++) {
+      const amount = `10.${String(p).padStart(2, "0")}`;
+      expect(fromWords(toTaka(amount)).value).toBe(amount);
+    }
+  });
+
+  it("accepts poisha alone", () => {
+    expect(fromWords("পঞ্চাশ পয়সা মাত্র").value).toBe("0.50");
+    expect(fromWords("পাঁচ পয়সা").value).toBe("0.05");
+    expect(fromWords("শূন্য পয়সা").value).toBe("0.00");
+  });
+
+  it("accepts a negative word before poisha", () => {
+    expect(fromWords("ঋণাত্মক পঞ্চাশ পয়সা মাত্র").value).toBe("-0.50");
+  });
+
+  it.each(["এবং", "ও"])("ignores %s between taka and poisha", (connector) => {
+    expect(fromWords(`এক হাজার দুই শত পঞ্চাশ টাকা ${connector} পঞ্চাশ পয়সা মাত্র`).value).toBe(
+      "1250.50",
+    );
+  });
+
+  it.each([
+    "এক শত পয়সা",
+    "পঞ্চাশ পয়সা এক",
+    "এক টাকা দুই টাকা",
+    "এক দশমিক পাঁচ টাকা পঞ্চাশ পয়সা",
+    "এক টাকা পঞ্চাশ দশমিক পাঁচ পয়সা",
+    "এক টাকা দুই",
+    "এক টাকা পয়সা",
+    "পঞ্চাশ পয়সা এক টাকা",
+  ])("rejects %s", (bad) => expect(() => fromWords(bad)).toThrow(SyntaxError));
 });
