@@ -5,21 +5,53 @@ export interface CleanTextOptions {
   fixDari?: boolean;
 }
 
-// Zero-width space, word joiner, BOM, soft hyphen. ZWJ and ZWNJ are kept: Bangla needs them (র‍্যাব).
+// Zero-width space, word joiner, BOM, soft hyphen. ZWJ and ZWNJ are kept: Bangla needs them (র্যাব).
 const INVISIBLE = /[\u200B\u2060\uFEFF\u00AD]/g;
 const BN_CHAR = "[\u0980-\u09FF]";
+const PIPE_AFTER_BN = new RegExp(`(${BN_CHAR})\\s*\\|`, "g");
+// A Markdown table separator row: --- | :---: | ---
+const TABLE_SEPARATOR = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/;
+
+/** Mark every line that belongs to a Markdown table, so its pipes are left alone. */
+function tableLines(lines: string[]): boolean[] {
+  const flags = lines.map((line) => {
+    const trimmed = line.trim();
+    return trimmed.startsWith("|") || (trimmed.match(/\|/g) ?? []).length >= 2;
+  });
+  for (let i = 0; i < lines.length; i++) {
+    if (!TABLE_SEPARATOR.test((lines[i] as string).trim())) continue;
+    flags[i] = true;
+    for (let j = i - 1; j >= 0 && (lines[j] as string).includes("|"); j--) flags[j] = true;
+    for (let j = i + 1; j < lines.length && (lines[j] as string).includes("|"); j++)
+      flags[j] = true;
+  }
+  return flags;
+}
 
 /**
  * Clean Bangla text: Unicode NFC, invisible characters removed, spaces collapsed,
  * spacing around the dari "।" fixed, and stray pipes turned into dari.
+ *
+ * Markdown tables keep their pipes: lines that start with "|", lines with two or more
+ * pipes, and rows next to a separator row.
  */
 export function cleanText(input: string, opts: CleanTextOptions = {}): string {
   if (typeof input !== "string") throw new TypeError("cleanText expects a string");
   let s = input.normalize("NFC").replace(INVISIBLE, "");
   s = s.replace(/\r\n?/g, "\n");
-  if (opts.fixDari ?? true) s = s.replace(new RegExp(`(${BN_CHAR})\\s*\\|`, "g"), "$1।");
+
+  const lines = s.split("\n");
+  const inTable = tableLines(lines);
+  const fixDari = opts.fixDari ?? true;
+  for (let i = 0; i < lines.length; i++) {
+    if (inTable[i]) continue;
+    let line = lines[i] as string;
+    if (fixDari) line = line.replace(PIPE_AFTER_BN, "$1।");
+    lines[i] = line.replace(/ *। */g, "। ");
+  }
+  s = lines.join("\n");
+
   s = s.replace(/[ \t\u00A0]+/g, " ");
-  s = s.replace(/ *। */g, "। ").replace(/। (\n|$)/g, "।$1");
   s = s.replace(/ +([,!?;:])/g, "$1");
   s = s
     .split("\n")
