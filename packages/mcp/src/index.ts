@@ -50,6 +50,15 @@ export function createServer(): McpServer {
           .optional()
           .describe("formal: এক শত (default). colloquial: একশো."),
         lakh: z.enum(["লক্ষ", "লাখ"]).optional().describe("Word for 100,000. Default লক্ষ."),
+        maxFractionDigits: z
+          .number()
+          .int()
+          .min(0)
+          .max(20)
+          .optional()
+          .describe(
+            "Round the decimal part to this many places. Default 10 for numbers, unlimited for strings.",
+          ),
       },
       annotations: {
         readOnlyHint: true,
@@ -58,7 +67,8 @@ export function createServer(): McpServer {
         openWorldHint: false,
       },
     },
-    async ({ number, hundred, lakh }) => run(() => toWords(number, { hundred, lakh })),
+    async ({ number, hundred, lakh, maxFractionDigits }) =>
+      run(() => toWords(number, { hundred, lakh, maxFractionDigits })),
   );
 
   server.registerTool(

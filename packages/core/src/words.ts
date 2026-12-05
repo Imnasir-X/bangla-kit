@@ -10,6 +10,11 @@ export interface ToWordsOptions {
   negativeWord?: string;
   /** Word for the decimal point. Default "দশমিক". */
   pointWord?: string;
+  /**
+   * Maximum decimal places before rounding half up. Default 10 for JavaScript number
+   * inputs, unlimited for strings unless set explicitly.
+   */
+  maxFractionDigits?: number;
 }
 
 const CRORE = 10_000_000n;
@@ -58,6 +63,33 @@ function fractionToWords(fraction: string): string {
   return [...fraction].map((d) => WORDS_0_99[Number(d)] as string).join(" ");
 }
 
+/** Round a decimal string half up, carrying into the integer, then trim trailing zeros. */
+function roundFraction(
+  integer: bigint,
+  fraction: string,
+  max: number,
+): { integer: bigint; fraction: string } {
+  if (fraction.length <= max) return { integer, fraction };
+  const kept = fraction.slice(0, max);
+  const roundUp = Number(fraction[max]) >= 5;
+  let nextInteger = integer;
+  let nextFraction = kept;
+  if (roundUp) {
+    if (max === 0) {
+      nextInteger += 1n;
+    } else {
+      const bumped = (BigInt(kept) + 1n).toString().padStart(max, "0");
+      if (bumped.length > max) {
+        nextInteger += 1n;
+        nextFraction = "0".repeat(max);
+      } else {
+        nextFraction = bumped;
+      }
+    }
+  }
+  return { integer: nextInteger, fraction: nextFraction.replace(/0+$/, "") };
+}
+
 /**
  * Convert a number to Bangla words.
  *
@@ -65,7 +97,15 @@ function fractionToWords(fraction: string): string {
  * @example toWords("12.05") // "বারো দশমিক শূন্য পাঁচ"
  */
 export function toWords(input: NumericInput, opts: ToWordsOptions = {}): string {
-  const { negative, integer, fraction } = parseNumeric(input);
+  let { negative, integer, fraction } = parseNumeric(input);
+  const limit = opts.maxFractionDigits ?? (typeof input === "number" ? 10 : undefined);
+  if (limit !== undefined) {
+    if (!Number.isInteger(limit) || limit < 0 || limit > 20) {
+      throw new RangeError("maxFractionDigits must be an integer from 0 to 20");
+    }
+    ({ integer, fraction } = roundFraction(integer, fraction, limit));
+  }
+  if (integer === 0n && fraction === "") negative = false;
   let out = integerToWords(integer, opts);
   if (fraction.length > 0) out += ` ${opts.pointWord ?? "দশমিক"} ${fractionToWords(fraction)}`;
   if (negative) out = `${opts.negativeWord ?? "ঋণাত্মক"} ${out}`;

@@ -42,6 +42,9 @@ describe("bangla-kit MCP server", () => {
   it("to_words", async () => {
     expect((await call("to_words", { number: 1250000 })).text).toBe("বারো লক্ষ পঞ্চাশ হাজার");
     expect((await call("to_words", { number: "১০০", hundred: "colloquial" })).text).toBe("একশো");
+    expect((await call("to_words", { number: "0.123456", maxFractionDigits: 2 })).text).toBe(
+      "শূন্য দশমিক এক দুই",
+    );
   });
   it("to_taka", async () => {
     expect((await call("to_taka", { amount: "1250.50" })).text).toBe(

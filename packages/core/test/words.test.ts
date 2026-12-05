@@ -67,6 +67,30 @@ describe("toWords", () => {
     expect(toWords("1.5", { pointWord: "পয়েন্ট" })).toBe("এক পয়েন্ট পাঁচ");
   });
 
+  it("rounds long JavaScript decimals to 10 places by default", () => {
+    expect(toWords(0.1 + 0.2)).toBe(toWords("0.3"));
+    expect(toWords(1 / 3)).toBe("শূন্য দশমিক তিন তিন তিন তিন তিন তিন তিন তিন তিন তিন");
+  });
+
+  it("keeps string decimals exact unless a limit is given", () => {
+    expect(toWords("0.1234567890123")).toBe(
+      "শূন্য দশমিক এক দুই তিন চার পাঁচ ছয় সাত আট নয় শূন্য এক দুই তিন",
+    );
+    expect(toWords("0.1234567890123", { maxFractionDigits: 2 })).toBe("শূন্য দশমিক এক দুই");
+  });
+
+  it("rounds half up and carries into the integer", () => {
+    expect(toWords("9.999", { maxFractionDigits: 2 })).toBe("দশ");
+    expect(toWords("-0.004", { maxFractionDigits: 2 })).toBe("শূন্য");
+    expect(toWords("12.05", { maxFractionDigits: 1 })).toBe("বারো দশমিক এক");
+  });
+
+  it("rejects a bad maxFractionDigits", () => {
+    expect(() => toWords("1.5", { maxFractionDigits: -1 })).toThrow(RangeError);
+    expect(() => toWords("1.5", { maxFractionDigits: 21 })).toThrow(RangeError);
+    expect(() => toWords("1.5", { maxFractionDigits: 1.5 })).toThrow(RangeError);
+  });
+
   it.each([NaN, Infinity, -Infinity, 2 ** 60, 1e-7, "abc", "1.2.3", "", "1e5", " - 4"])(
     "rejects %s",
     (bad) => expect(() => toWords(bad as number)).toThrow(),
