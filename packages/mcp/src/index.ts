@@ -1,4 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { readFileSync } from "node:fs";
 import { z } from "zod";
 import {
   toWords,
@@ -9,9 +10,14 @@ import {
   toBanglaDate,
   fromWords,
   toOrdinal,
+  verifyAmount,
 } from "bangla-kit";
 
-export const VERSION = "0.1.0";
+const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
+  version: string;
+};
+
+export const VERSION = pkg.version;
 
 const numeric = z
   .union([z.number(), z.string()])
@@ -218,6 +224,26 @@ export function createServer(): McpServer {
       },
     },
     async ({ n, style }) => run(() => toOrdinal(n, { style })),
+  );
+
+  server.registerTool(
+    "verify_amount",
+    {
+      title: "Verify Bangla amount words against a figure",
+      description:
+        "Check that the Bangla words for an amount match the figure. Strips ৳, Tk, BDT, টাকা, /= and /-, accepts Bangla or English digits, and compares exact poisha. Returns JSON with status match, mismatch or unreadable, both values and the expected words.",
+      inputSchema: {
+        figure: z.string().describe("The amount as a figure, for example ৳1,250.50."),
+        words: z.string().describe("The amount in Bangla words, exactly as written."),
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async ({ figure, words }) => run(() => JSON.stringify(verifyAmount(figure, words), null, 2)),
   );
 
   return server;

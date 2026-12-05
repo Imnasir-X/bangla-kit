@@ -44,9 +44,14 @@ toBanglaDate("2026-11-07").formatted; // "২২ কার্তিক ১৪৩
 Then ask: "Write ৳12,50,000.75 on a cheque in Bangla." The assistant calls `to_taka` and gets
 `বারো লক্ষ পঞ্চাশ হাজার টাকা পঁচাত্তর পয়সা মাত্র`, exactly.
 
+It can also go the other way. Ask it to check an invoice line and it calls `verify_amount` with the
+figure and the words, then reports `match`, `mismatch` or `unreadable` — with the words the figure
+should have had. There is a matching [skill](skills/bangla-amount-check/SKILL.md) you can give your
+assistant.
+
 <!-- Demo GIF: docs/demo.gif (Claude using the to_taka tool) -->
 
-## API (v0.1)
+## API (v0.2)
 
 | Function                                                                      | Does                                                                                                                                                                                     |
 | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -54,18 +59,20 @@ Then ask: "Write ৳12,50,000.75 on a cheque in Bangla." The assistant calls `to
 | `toTaka(n, opts?)`                                                            | Cheque-style taka and poisha with মাত্র. Poisha round half up                                                                                                                            |
 | `formatLakh(n, opts?)`                                                        | 12,34,56,789 grouping, `digits: "bn"`, `fractionDigits`                                                                                                                                  |
 | `toBanglaDigits(s)` / `toEnglishDigits(s)` / `convertDigits(s, "bn" \| "en")` | Digit conversion                                                                                                                                                                         |
-| `cleanText(s, opts?)`                                                         | NFC, invisible characters removed (ZWJ and ZWNJ kept), spaces collapsed, dari (।) fixed                                                                                                  |
+| `cleanText(s, opts?)`                                                         | NFC, invisible characters removed (ZWJ and ZWNJ kept), spaces collapsed, dari (।) fixed, Markdown table pipes kept                                                                       |
 | `toBanglaDate(date?, opts?)`                                                  | Bangladesh national calendar (Bangabda, 2019 revision): year, month, day, month name, season, weekday, formatted                                                                         |
+| `verifyAmount(figure, words)`                                                 | Check a figure against Bangla words. Exact poisha comparison with `bigint`; returns `match`, `mismatch` or `unreadable`, both values and the expected words                              |
 
 Invalid input throws a `TypeError` or `RangeError`; it never returns a wrong word silently.
 
 ## Accuracy
 
 Bangla number words from 1 to 99 are irregular, so each is a hand-written entry, kept in a
-[golden fixture](packages/core/test/fixtures/words-0-99.json) that native speakers sign off before each release.
-Spelling follows the Bangla Academy list (for example ২৮ আটাশ, ৫২ বাহান্ন, ৮৮ আটাশি). Common alternative spellings
-are accepted when reading words back with `fromWords`, but never produced. Found a word you disagree with?
-Open an issue with a source.
+[golden fixture](packages/core/test/fixtures/words-0-99.json) and diffed on every test run. The list
+is maintainer-reviewed; an independent native-speaker sign-off is still pending. Spelling follows
+the Bangla Academy list (for example ২৮ আটাশ, ৫২ বাহান্ন, ৮৮ আটাশি). Common alternative spellings
+are accepted when reading words back with `fromWords`, but never produced. Found a word you disagree
+with? Open an issue with a source.
 
 Every integer from 0 to 20,000, and thousands of random values up to 10^20, are checked by a round trip
 `fromWords(toWords(n)) === n`, in both the formal (এক শত, লক্ষ) and colloquial (একশো, লাখ) styles.

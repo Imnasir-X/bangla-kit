@@ -1,5 +1,6 @@
 {
   "name": "bangla-kit-mcp",
+  "mcpName": "io.github.Imnasir-X/bangla-kit",
   "version": "0.1.0",
   "description": "MCP server that gives AI assistants accurate Bangla number words, taka text, lakh/crore formatting, digits, text cleanup and Bangla dates.",
   "license": "MIT",
