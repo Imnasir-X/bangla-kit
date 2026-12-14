@@ -1,6 +1,8 @@
 # bangla-kit
 
-Accurate Bangla numbers, taka, digits, text and dates for JavaScript, plus an MCP server so AI assistants stop getting Bangla numbers wrong.
+Accurate Bangla numbers, taka, digits, text and dates, plus the Bangladeshi form fields every app needs (mobile numbers, NID, TIN, BIN, postcodes, bKash/Nagad accounts, districts). For JavaScript, and as an MCP server so AI assistants get them right too.
+
+**[Try it in the browser](https://imnasir-x.github.io/bangla-kit/)**
 
 [![npm](https://img.shields.io/npm/v/bangla-kit.svg)](https://www.npmjs.com/package/bangla-kit)
 [![CI](https://github.com/Imnasir-X/bangla-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Imnasir-X/bangla-kit/actions/workflows/ci.yml)
@@ -12,6 +14,7 @@ Accurate Bangla numbers, taka, digits, text and dates for JavaScript, plus an MC
 | Package                          | What it is                                              |
 | -------------------------------- | ------------------------------------------------------- |
 | [`bangla-kit`](packages/core)    | Zero-dependency, fully typed core library (ESM and CJS) |
+| `bangla-kit/zod`                 | Ready-made Zod schemas for Bangladeshi form fields      |
 | [`bangla-kit-mcp`](packages/mcp) | MCP server exposing every function as a tool            |
 
 ## Install
@@ -31,6 +34,34 @@ formatLakh(123456789, { digits: "bn" }); // "১২,৩৪,৫৬,৭৮৯"
 toBanglaDate("2026-11-07").formatted; // "২২ কার্তিক ১৪৩৩"
 ```
 
+### Bangladeshi form fields
+
+```ts
+import { parsePhone, formatPhone, parseNid, isValidWalletNumber, findDistrict } from "bangla-kit";
+
+parsePhone("০১৭১২-৩৪৫৬৭৮");
+// { national: "01712345678", e164: "+8801712345678", prefix: "017", operator: "Grameenphone" }
+formatPhone("8801712345678", { style: "international" }); // "+880 1712-345678"
+parseNid("19902691234567890"); // { digits: "...", kind: "old-with-year", birthYear: 1990 }
+isValidWalletNumber("01812-345678", "bkash"); // true
+findDistrict("Comilla"); // { en: "Cumilla", bn: "কুমিল্লা", division: "Chattogram", ... }
+```
+
+With [Zod](https://zod.dev) (v3.25+ or v4, optional peer dependency), validation and clean-up in one step:
+
+```ts
+import { z } from "zod";
+import { bdPhone, bdNid, bdWallet, bdDistrict, bdPostcode } from "bangla-kit/zod";
+
+const Checkout = z.object({
+  phone: bdPhone(), //         "০১৭১২-৩৪৫৬৭৮"  -> "+8801712345678"
+  nid: bdNid(), //             "1234 567 890"  -> "1234567890"
+  bkash: bdWallet("bkash"), // "+880 1812..."  -> "01812345678"
+  district: bdDistrict(), //   "Comilla"       -> "Cumilla"
+  postcode: bdPostcode(), //   "১২০৯"          -> "1209"
+});
+```
+
 ## Use it from Claude, Cursor or any MCP client
 
 ```json
@@ -44,20 +75,36 @@ toBanglaDate("2026-11-07").formatted; // "২২ কার্তিক ১৪৩
 Then ask: "Write ৳12,50,000.75 on a cheque in Bangla." The assistant calls `to_taka` and gets
 `বারো লক্ষ পঞ্চাশ হাজার টাকা পঁচাত্তর পয়সা মাত্র`, exactly.
 
-<!-- Demo GIF: docs/demo.gif (Claude using the to_taka tool) -->
+It can also check a customer's phone number ("is 01612-345678 valid, and which operator?"),
+look up a district from an old spelling, or check the format of an NID, TIN or bKash number,
+so an assistant filling in or reviewing a Bangladeshi form doesn't guess. Every tool is local,
+read-only and needs no API key.
 
-## API (v0.1)
+## API
 
-| Function                                                                      | Does                                                                                                                                                                                     |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `toWords(n, opts?)`                                                           | Number to Bangla words. Handles 0, negatives, decimals, bigint, Bangla-digit strings. Options: `hundred: "formal" \| "colloquial"`, `lakh: "লক্ষ" \| "লাখ"`, `negativeWord`, `pointWord` |
-| `toTaka(n, opts?)`                                                            | Cheque-style taka and poisha with মাত্র. Poisha round half up                                                                                                                            |
-| `formatLakh(n, opts?)`                                                        | 12,34,56,789 grouping, `digits: "bn"`, `fractionDigits`                                                                                                                                  |
-| `toBanglaDigits(s)` / `toEnglishDigits(s)` / `convertDigits(s, "bn" \| "en")` | Digit conversion                                                                                                                                                                         |
-| `cleanText(s, opts?)`                                                         | NFC, invisible characters removed (ZWJ and ZWNJ kept), spaces collapsed, dari (।) fixed                                                                                                  |
-| `toBanglaDate(date?, opts?)`                                                  | Bangladesh national calendar (Bangabda, 2019 revision): year, month, day, month name, season, weekday, formatted                                                                         |
+| Function                                                                                       | Does                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toWords(n, opts?)`                                                                            | Number to Bangla words. Handles 0, negatives, decimals, bigint, Bangla-digit strings. Options: `hundred: "formal" \| "colloquial"`, `lakh: "লক্ষ" \| "লাখ"`, `negativeWord`, `pointWord` |
+| `toTaka(n, opts?)`                                                                             | Cheque-style taka and poisha with মাত্র. Poisha round half up                                                                                                                            |
+| `formatLakh(n, opts?)`                                                                         | 12,34,56,789 grouping, `digits: "bn"`, `fractionDigits`                                                                                                                                  |
+| `toBanglaDigits(s)` / `toEnglishDigits(s)` / `convertDigits(s, "bn" \| "en")`                  | Digit conversion                                                                                                                                                                         |
+| `cleanText(s, opts?)`                                                                          | NFC, invisible characters removed (ZWJ and ZWNJ kept), spaces collapsed, dari (।) fixed                                                                                                  |
+| `toBanglaDate(date?, opts?)`                                                                   | Bangladesh national calendar (Bangabda, 2019 revision): year, month, day, month name, season, weekday, formatted                                                                         |
+| `fromWords(s)`                                                                                 | Bangla number words back to an exact number                                                                                                                                              |
+| `toOrdinal(n, opts?)`                                                                          | প্রথম, দ্বিতীয় ... or ১ম, ২য়                                                                                                                                                           |
+| `parsePhone(s)` / `isValidPhone(s)` / `normalizePhone(s)` / `formatPhone(s, opts?)`            | Bangladeshi mobile numbers in any format (+880, 880, 0, Bangla digits, spaces, dashes). Operator by prefix                                                                               |
+| `parseNid(s)` / `isValidNid(s)`                                                                | NID format: 10-digit smart card, 13-digit, or 17-digit with birth year                                                                                                                   |
+| `isValidTin(s)` / `isValidBin(s)` / `isValidPostcode(s)`                                       | 12-digit e-TIN, 9-digit VAT BIN, 4-digit postcode                                                                                                                                        |
+| `isValidWalletNumber(s, provider)` / `normalizeWalletNumber(s, provider)`                      | bKash, Nagad, Upay (the mobile number) and Rocket (mobile number plus one digit)                                                                                                         |
+| `findDistrict(s)` / `findDivision(s)` / `districtsOf(division)`                                | All 64 districts and 8 divisions in English and Bangla, with old spellings (Comilla, Bogra, Jessore, Barisal)                                                                            |
+| `bangla-kit/zod`: `bdPhone`, `bdNid`, `bdTin`, `bdBin`, `bdPostcode`, `bdWallet`, `bdDistrict` | Zod schemas that validate and normalise                                                                                                                                                  |
 
 Invalid input throws a `TypeError` or `RangeError`; it never returns a wrong word silently.
+The `isValid*` functions return `false` instead of throwing.
+
+ID checks are **format checks only**. NID, TIN and BIN have no public checksum, so a well-formed
+number may still not exist. The operator from `parsePhone` is the one the prefix was issued to;
+numbers can be ported to another operator.
 
 ## Accuracy
 
@@ -84,8 +131,11 @@ pnpm build
 
 ## Roadmap
 
-- West Bengal calendar option
-- Bangla to Gregorian date conversion
+- Bangla to Gregorian date conversion, West Bengal calendar option
+- Gregorian dates and times of day in Bangla, relative time (৩ দিন আগে), compact numbers (১.২ কোটি)
+- Bijoy (SutonnyMJ) to Unicode conversion, Bangla slugs and search normalisation
+- Upazila data
+- PHP and Python ports
 
 ## Contributing
 

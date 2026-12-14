@@ -25,6 +25,8 @@ describe("bangla-kit MCP server", () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
       "bangla_date",
+      "bd_district",
+      "bd_phone",
       "clean_text",
       "convert_digits",
       "format_lakh",
@@ -32,6 +34,7 @@ describe("bangla-kit MCP server", () => {
       "to_ordinal",
       "to_taka",
       "to_words",
+      "validate_bd_id",
     ]);
     for (const t of tools) {
       expect(t.description?.length).toBeGreaterThan(30);
@@ -73,5 +76,44 @@ describe("bangla-kit MCP server", () => {
     const r = await call("to_words", { number: "abc" });
     expect(r.isError).toBe(true);
     expect(r.text).toMatch(/^Error:/);
+  });
+
+  it("bd_phone normalises and names the operator", async () => {
+    const r = JSON.parse((await call("bd_phone", { number: "০১৭১২-৩৪৫৬৭৮" })).text);
+    expect(r).toMatchObject({
+      valid: true,
+      e164: "+8801712345678",
+      operator: "Grameenphone",
+      display: "01712-345678",
+      displayInternational: "+880 1712-345678",
+      displayBangla: "০১৭১২-৩৪৫৬৭৮",
+    });
+    const bad = JSON.parse((await call("bd_phone", { number: "01212345678" })).text);
+    expect(bad.valid).toBe(false);
+    expect(bad.reason).toMatch(/Not a valid/);
+  });
+
+  it("validate_bd_id checks each kind", async () => {
+    const v = async (kind: string, value: string) =>
+      JSON.parse((await call("validate_bd_id", { kind, value })).text);
+    expect(await v("nid", "19902691234567890")).toMatchObject({ valid: true, birthYear: 1990 });
+    expect((await v("nid", "123")).valid).toBe(false);
+    expect((await v("tin", "123456789012")).valid).toBe(true);
+    expect((await v("bin", "000123456")).valid).toBe(true);
+    expect((await v("postcode", "0123")).valid).toBe(false);
+    expect((await v("bkash", "01812345678")).valid).toBe(true);
+    expect((await v("rocket", "01812345678")).valid).toBe(false);
+  });
+
+  it("bd_district looks up districts and divisions", async () => {
+    expect(JSON.parse((await call("bd_district", { district: "Comilla" })).text)).toMatchObject({
+      en: "Cumilla",
+      bn: "কুমিল্লা",
+      division: "Chattogram",
+    });
+    expect(JSON.parse((await call("bd_district", { division: "Sylhet" })).text)).toHaveLength(4);
+    expect(JSON.parse((await call("bd_district", {})).text)).toHaveLength(8);
+    const miss = await call("bd_district", { district: "Atlantis" });
+    expect(miss.isError).toBe(true);
   });
 });

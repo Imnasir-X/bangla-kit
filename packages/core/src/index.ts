@@ -15,3 +15,23 @@ export type { FromWordsResult } from "./fromwords.js";
 export { toOrdinal, toDateOrdinal } from "./ordinal.js";
 export type { ToOrdinalOptions } from "./ordinal.js";
 export { WORD_VARIANTS } from "./variants.js";
+export {
+  parsePhone,
+  isValidPhone,
+  normalizePhone,
+  formatPhone,
+  OPERATOR_PREFIXES,
+} from "./phone.js";
+export type { PhoneInfo, Operator, FormatPhoneOptions } from "./phone.js";
+export {
+  parseNid,
+  isValidNid,
+  isValidTin,
+  isValidBin,
+  isValidPostcode,
+  isValidWalletNumber,
+  normalizeWalletNumber,
+} from "./ids.js";
+export type { NidInfo, WalletProvider } from "./ids.js";
+export { DIVISIONS, DISTRICTS, findDistrict, findDivision, districtsOf } from "./geo.js";
+export type { Division, DivisionName, District } from "./geo.js";

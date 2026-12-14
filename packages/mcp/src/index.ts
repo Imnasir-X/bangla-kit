@@ -9,9 +9,29 @@ import {
   toBanglaDate,
   fromWords,
   toOrdinal,
+  parsePhone,
+  formatPhone,
+  parseNid,
+  isValidTin,
+  isValidBin,
+  isValidPostcode,
+  isValidWalletNumber,
+  findDistrict,
+  districtsOf,
+  DIVISIONS,
 } from "bangla-kit";
+import pkg from "../package.json" with { type: "json" };
 
-export const VERSION = "0.1.0";
+export const VERSION: string = pkg.version;
+
+const READ_ONLY = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+} as const;
+
+const json = (v: unknown) => JSON.stringify(v, null, 2);
 
 const numeric = z
   .union([z.number(), z.string()])
@@ -51,12 +71,7 @@ export function createServer(): McpServer {
           .describe("formal: এক শত (default). colloquial: একশো."),
         lakh: z.enum(["লক্ষ", "লাখ"]).optional().describe("Word for 100,000. Default লক্ষ."),
       },
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: false,
-      },
+      annotations: READ_ONLY,
     },
     async ({ number, hundred, lakh }) => run(() => toWords(number, { hundred, lakh })),
   );
@@ -71,12 +86,7 @@ export function createServer(): McpServer {
         amount: numeric,
         only: z.boolean().optional().describe("Append মাত্র. Default true."),
       },
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: false,
-      },
+      annotations: READ_ONLY,
     },
     async ({ amount, only }) => run(() => toTaka(amount, { only })),
   );
@@ -98,12 +108,7 @@ export function createServer(): McpServer {
           .optional()
           .describe("Round to this many decimals."),
       },
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: false,
-      },
+      annotations: READ_ONLY,
     },
     async ({ number, digits, fractionDigits }) =>
       run(() => formatLakh(number, { digits, fractionDigits })),
@@ -119,12 +124,7 @@ export function createServer(): McpServer {
         text: z.string().describe("Text containing digits."),
         to: z.enum(["bn", "en"]).describe("bn for Bangla digits, en for English digits."),
       },
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: false,
-      },
+      annotations: READ_ONLY,
     },
     async ({ text, to }) => run(() => convertDigits(text, to)),
   );
@@ -139,12 +139,7 @@ export function createServer(): McpServer {
         text: z.string().describe("Text to clean."),
         digits: z.enum(["bn", "en"]).optional().describe("Also convert digits."),
       },
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: false,
-      },
+      annotations: READ_ONLY,
     },
     async ({ text, digits }) => run(() => cleanText(text, { digits })),
   );
@@ -161,12 +156,7 @@ export function createServer(): McpServer {
           .optional()
           .describe("YYYY-MM-DD, or any ISO date-time. Default today (Asia/Dhaka)."),
       },
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: false,
-      },
+      annotations: READ_ONLY,
     },
     async ({ date }) => run(() => JSON.stringify(toBanglaDate(date ?? new Date()), null, 2)),
   );
@@ -180,12 +170,7 @@ export function createServer(): McpServer {
       inputSchema: {
         text: z.string().describe("Bangla number words, e.g. বারো লক্ষ পঞ্চাশ হাজার."),
       },
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: false,
-      },
+      annotations: READ_ONLY,
     },
     async ({ text }) => run(() => fromWords(text).value),
   );
@@ -200,14 +185,89 @@ export function createServer(): McpServer {
         n: z.number().int().positive().describe("Position, 1 or more."),
         style: z.enum(["long", "short"]).optional().describe("long (default) or short."),
       },
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: false,
-      },
+      annotations: READ_ONLY,
     },
     async ({ n, style }) => run(() => toOrdinal(n, { style })),
+  );
+
+  server.registerTool(
+    "bd_phone",
+    {
+      title: "Check and normalise a Bangladeshi mobile number",
+      description:
+        "Validate a Bangladeshi mobile number written in any format (01712-345678, +880 1712 345678, Bangla digits) and return JSON with valid, national, e164, display formats and the operator its prefix was issued to (Grameenphone, Robi, Airtel, Banglalink, Teletalk). Numbers can be ported between operators, so the operator is a hint.",
+      inputSchema: { number: z.string().describe("The phone number as written.") },
+      annotations: READ_ONLY,
+    },
+    async ({ number }) => {
+      try {
+        const info = parsePhone(number);
+        return ok(
+          json({
+            valid: true,
+            ...info,
+            display: formatPhone(number),
+            displayInternational: formatPhone(number, { style: "international" }),
+            displayBangla: formatPhone(number, { digits: "bn" }),
+          }),
+        );
+      } catch (err) {
+        return ok(json({ valid: false, reason: (err as Error).message }));
+      }
+    },
+  );
+
+  server.registerTool(
+    "validate_bd_id",
+    {
+      title: "Check the format of a Bangladeshi ID or account number",
+      description:
+        "Check the format of a Bangladeshi identifier: nid (10, 13 or 17 digits), tin (12-digit e-TIN), bin (9-digit VAT BIN), postcode (4 digits), or a bkash, nagad, upay or rocket account. Returns JSON with valid and details. This checks format only, not whether the number is registered.",
+      inputSchema: {
+        kind: z
+          .enum(["nid", "tin", "bin", "postcode", "bkash", "nagad", "upay", "rocket"])
+          .describe("What kind of number it is."),
+        value: z
+          .string()
+          .describe("The number as written. Bangla digits, spaces and hyphens are fine."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ kind, value }) => {
+      let result: Record<string, unknown>;
+      if (kind === "nid") {
+        const nid = parseNid(value);
+        result = nid ? { valid: true, ...nid } : { valid: false };
+      } else if (kind === "tin") result = { valid: isValidTin(value) };
+      else if (kind === "bin") result = { valid: isValidBin(value) };
+      else if (kind === "postcode") result = { valid: isValidPostcode(value) };
+      else result = { valid: isValidWalletNumber(value, kind) };
+      return ok(json({ kind, ...result, note: "Format check only." }));
+    },
+  );
+
+  server.registerTool(
+    "bd_district",
+    {
+      title: "Bangladesh districts and divisions",
+      description:
+        "Look up a district of Bangladesh by English name, Bangla name or old spelling (Comilla, Bogra, Jessore, কুমিল্লা) and get its official English name, Bangla name and division. Or pass a division to list its districts. Pass nothing to list all 8 divisions.",
+      inputSchema: {
+        district: z.string().optional().describe("District name to look up."),
+        division: z.string().optional().describe("Division whose districts to list."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ district, division }) =>
+      run(() => {
+        if (district) {
+          const found = findDistrict(district);
+          if (!found) throw new RangeError(`No district matches "${district}"`);
+          return json(found);
+        }
+        if (division) return json(districtsOf(division));
+        return json(DIVISIONS);
+      }),
   );
 
   return server;
