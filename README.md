@@ -34,6 +34,28 @@ formatLakh(123456789, { digits: "bn" }); // "১২,৩৪,৫৬,৭৮৯"
 toBanglaDate("2026-11-07").formatted; // "২২ কার্তিক ১৪৩৩"
 ```
 
+### Dates, times and amounts
+
+```ts
+import {
+  fromBanglaDate,
+  formatGregorianDate,
+  formatTime,
+  relativeTime,
+  compactNumber,
+  parseAmount,
+} from "bangla-kit";
+
+fromBanglaDate("১ বৈশাখ ১৪৩৩").iso; // "2026-04-14"
+formatGregorianDate("2026-12-16", { weekday: true }); // "বুধবার, ১৬ ডিসেম্বর ২০২৬"
+formatTime("16:30"); // "বিকাল ৪:৩০"
+formatTime("07:00", { style: "words" }); // "সকাল ৭টা"
+relativeTime(Date.now() - 3 * 3600_000); // "৩ ঘণ্টা আগে"
+compactNumber(12500000); // "১.৩ কোটি"
+parseAmount("১২ লাখ ৫০ হাজার টাকা").value; // "1250000"
+parseAmount("Tk 1.5 crore").number; // 15000000
+```
+
 ### Bangladeshi form fields
 
 ```ts
@@ -90,6 +112,12 @@ read-only and needs no API key.
 | `toBanglaDigits(s)` / `toEnglishDigits(s)` / `convertDigits(s, "bn" \| "en")`                  | Digit conversion                                                                                                                                                                         |
 | `cleanText(s, opts?)`                                                                          | NFC, invisible characters removed (ZWJ and ZWNJ kept), spaces collapsed, dari (।) fixed                                                                                                  |
 | `toBanglaDate(date?, opts?)`                                                                   | Bangladesh national calendar (Bangabda, 2019 revision): year, month, day, month name, season, weekday, formatted                                                                         |
+| `fromBanglaDate(dateOrText)`                                                                   | Bangla calendar to Gregorian, the exact inverse of `toBanglaDate`. Reads "২২ কার্তিক ১৪৩৩" or `{year, month, day}`                                                                       |
+| `formatGregorianDate(date?, opts?)`                                                            | "১৪ ডিসেম্বর ২০২৬", optionally with the weekday                                                                                                                                          |
+| `formatTime(time?, opts?)` / `timeOfDay(hour)`                                                 | "বিকাল ৪:৩০" or "বিকাল ৪টা ৩০ মিনিট", with ভোর, সকাল, দুপুর, বিকাল, সন্ধ্যা, রাত                                                                                                         |
+| `relativeTime(date, base?, opts?)`                                                             | "এইমাত্র", "৫ মিনিট আগে", "গতকাল", "৩ দিন পরে"                                                                                                                                           |
+| `compactNumber(n, opts?)`                                                                      | "১২.৫ লক্ষ", "১.৩ কোটি", or "1.5 crore"                                                                                                                                                  |
+| `parseAmount(s)`                                                                               | Amounts as people write them: "১২ লাখ ৫০ হাজার", "1.5 crore", "৳ ২.৫ কোটি টাকা", "12,50,000/-", or Bangla words                                                                          |
 | `fromWords(s)`                                                                                 | Bangla number words back to an exact number                                                                                                                                              |
 | `toOrdinal(n, opts?)`                                                                          | প্রথম, দ্বিতীয় ... or ১ম, ২য়                                                                                                                                                           |
 | `parsePhone(s)` / `isValidPhone(s)` / `normalizePhone(s)` / `formatPhone(s, opts?)`            | Bangladeshi mobile numbers in any format (+880, 880, 0, Bangla digits, spaces, dashes). Operator by prefix                                                                               |
@@ -101,6 +129,10 @@ read-only and needs no API key.
 
 Invalid input throws a `TypeError` or `RangeError`; it never returns a wrong word silently.
 The `isValid*` functions return `false` instead of throwing.
+
+Dates and times given as a `Date` or timestamp are read in Bangladesh time (UTC+6) unless you
+pass `utcOffsetHours`. The periods of the day are ভোর 4-6, সকাল 6-12, দুপুর 12-15, বিকাল 15-18,
+সন্ধ্যা 18-20 and রাত 20-4.
 
 ID checks are **format checks only**. NID, TIN and BIN have no public checksum, so a well-formed
 number may still not exist. The operator from `parsePhone` is the one the prefix was issued to;
@@ -131,8 +163,7 @@ pnpm build
 
 ## Roadmap
 
-- Bangla to Gregorian date conversion, West Bengal calendar option
-- Gregorian dates and times of day in Bangla, relative time (৩ দিন আগে), compact numbers (১.২ কোটি)
+- West Bengal calendar option (needs astronomical month boundaries, planned with verified tables)
 - Bijoy (SutonnyMJ) to Unicode conversion, Bangla slugs and search normalisation
 - Upazila data
 - PHP and Python ports

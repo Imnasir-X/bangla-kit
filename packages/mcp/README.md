@@ -1,7 +1,8 @@
 # bangla-kit-mcp
 
 An MCP server that gives AI assistants exact Bangla number words, taka cheque text, lakh and crore
-formatting, digit conversion, text cleanup, Bangla calendar dates, and checks for Bangladeshi
+formatting, digit conversion, text cleanup, Bangla calendar dates both ways, dates and times in
+Bangla, relative time, short numbers (১.৩ কোটি), reading amounts like "1.5 crore", and checks for Bangladeshi
 mobile numbers, NID, TIN, BIN, postcodes, bKash/Nagad/Upay/Rocket accounts and districts.
 
 ```json

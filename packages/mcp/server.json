@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Imnasir-X/bangla-kit",
   "title": "bangla-kit",
-  "description": "Accurate Bangla numbers, taka, dates, plus Bangladeshi phone, NID and district checks.",
+  "description": "Accurate Bangla numbers, taka, dates and times, plus Bangladeshi phone, NID and district checks.",
   "websiteUrl": "https://github.com/Imnasir-X/bangla-kit",
   "repository": {
     "url": "https://github.com/Imnasir-X/bangla-kit",

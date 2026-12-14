@@ -158,8 +158,8 @@
       <header>
         <h1>bangla-kit playground</h1>
         <p>
-          Bangla numbers, taka, dates and Bangladeshi form fields, done right. Everything runs in
-          your browser with the real library.
+          Bangla numbers, taka, dates, times and Bangladeshi form fields, done right. Everything
+          runs in your browser with the real library.
         </p>
         <nav>
           <a href="https://github.com/Imnasir-X/bangla-kit">GitHub</a>
@@ -187,25 +187,36 @@
       </section>
 
       <section>
-        <h2>Bangla words to number</h2>
+        <h2>Read an amount</h2>
         <div class="row">
           <div>
-            <label for="words">Words</label>
-            <input id="words" value="বারো লাখ পঞ্চাশ হাজার" />
+            <label for="words">Bangla words, ১২ লাখ ৫০ হাজার, 1.5 crore, ৳ ২.৫ কোটি টাকা</label>
+            <input id="words" value="১২ লাখ ৫০ হাজার টাকা" />
           </div>
         </div>
         <dl id="wordsOut"></dl>
       </section>
 
       <section>
-        <h2>Bangla calendar</h2>
+        <h2>Dates and times</h2>
         <div class="row">
           <div>
             <label for="date">Gregorian date</label>
             <input id="date" type="date" />
           </div>
+          <div>
+            <label for="time">Time</label>
+            <input id="time" type="time" value="16:30" />
+          </div>
         </div>
         <dl id="dateOut"></dl>
+        <div class="row" style="margin-top: 18px">
+          <div>
+            <label for="bdate">Bangla date to Gregorian</label>
+            <input id="bdate" value="১ বৈশাখ ১৪৩৩" />
+          </div>
+        </div>
+        <dl id="bdateOut"></dl>
       </section>
 
       <section>
@@ -301,22 +312,49 @@
             ["Taka (cheque)", bk.toTaka(n, o)],
             ["Lakh grouping", bk.formatLakh(n)],
             ["Bangla digits", bk.formatLakh(n, { digits: "bn" })],
+            ["Short", bk.compactNumber(n)],
           ];
         });
       }
       function words() {
-        attempt("wordsOut", () => [
-          ["Number", bk.formatLakh(bk.fromWords($("words").value).value)],
-        ]);
+        attempt("wordsOut", () => {
+          const v = bk.parseAmount($("words").value).value;
+          return [
+            ["Number", bk.formatLakh(v)],
+            ["Short", bk.compactNumber(v)],
+            ["Taka", bk.toTaka(v)],
+          ];
+        });
       }
       function date() {
         attempt("dateOut", () => {
           const d = bk.toBanglaDate($("date").value);
+          const iso = $("date").value;
+          const [y, mo, da] = iso.split("-").map(Number);
+          const [h, mi] = $("time").value.split(":").map(Number);
+          const when = { year: y, month: mo, day: da, hour: h, minute: mi };
           return [
-            ["Date", d.formatted],
+            [
+              "In Bangla",
+              bk.formatGregorianDate(iso, { weekday: true }) +
+                ", " +
+                bk.formatTime($("time").value),
+            ],
+            ["Spoken", bk.formatTime($("time").value, { style: "words" })],
+            ["From now", bk.relativeTime(when)],
+            ["Bangla calendar", d.formatted],
             ["Month", d.monthName],
             ["Season", d.season],
             ["Weekday", d.weekday],
+          ];
+        });
+      }
+      function bdate() {
+        attempt("bdateOut", () => {
+          const g = bk.fromBanglaDate($("bdate").value);
+          return [
+            ["Gregorian", g.iso],
+            ["In Bangla", `${g.weekday}, ${g.formatted}`],
           ];
         });
       }
@@ -376,7 +414,8 @@
       };
       wire(["num", "style"], num);
       wire(["words"], words);
-      wire(["date"], date);
+      wire(["date", "time"], date);
+      wire(["bdate"], bdate);
       wire(["phone"], phone);
       wire(["idVal", "idKind"], id);
       wire(["dist"], dist);

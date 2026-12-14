@@ -19,6 +19,12 @@ import {
   findDistrict,
   districtsOf,
   DIVISIONS,
+  fromBanglaDate,
+  formatGregorianDate,
+  formatTime,
+  relativeTime,
+  compactNumber,
+  parseAmount,
 } from "bangla-kit";
 import pkg from "../package.json" with { type: "json" };
 
@@ -268,6 +274,115 @@ export function createServer(): McpServer {
         if (division) return json(districtsOf(division));
         return json(DIVISIONS);
       }),
+  );
+
+  server.registerTool(
+    "from_bangla_date",
+    {
+      title: "Bangla calendar date to Gregorian",
+      description:
+        "Convert a Bangladesh national calendar date (Bangabda, 2019 revision) to Gregorian. Pass text like ২২ কার্তিক ১৪৩৩, or year, month (1 = বৈশাখ) and day. Returns JSON with the ISO date, weekday and the date written in Bangla.",
+      inputSchema: {
+        text: z.string().optional().describe("e.g. ১ বৈশাখ ১৪৩৩ or ২২ কার্তিক ১৪৩৩ বঙ্গাব্দ."),
+        year: z.number().int().optional().describe("Bangabda year, with month and day."),
+        month: z.number().int().optional().describe("1 (বৈশাখ) to 12 (চৈত্র)."),
+        day: z.number().int().optional(),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ text, year, month, day }) =>
+      run(() => {
+        if (text) return json(fromBanglaDate(text));
+        if (year === undefined || month === undefined || day === undefined) {
+          throw new TypeError("Pass text, or year, month and day");
+        }
+        return json(fromBanglaDate({ year, month, day }));
+      }),
+  );
+
+  server.registerTool(
+    "format_bangla_datetime",
+    {
+      title: "Write a Gregorian date and time in Bangla",
+      description:
+        "Write a Gregorian date and/or time the way it is written in Bangla: সোমবার, ১৪ ডিসেম্বর ২০২৬ and বিকাল ৪:৩০ (with ভোর, সকাল, দুপুর, বিকাল, সন্ধ্যা, রাত). Times are read in Bangladesh time. Omit datetime for now.",
+      inputSchema: {
+        datetime: z
+          .string()
+          .optional()
+          .describe("YYYY-MM-DD, an ISO date-time, or HH:MM for a time only. Default now."),
+        weekday: z.boolean().optional().describe("Start with the weekday. Default true."),
+        timeStyle: z
+          .enum(["clock", "words", "none"])
+          .optional()
+          .describe(
+            "clock: বিকাল ৪:৩০ (default for date-times). words: বিকাল ৪টা ৩০ মিনিট. none: date only.",
+          ),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ datetime, weekday, timeStyle }) =>
+      run(() => {
+        const input = datetime ?? new Date();
+        if (typeof input === "string" && /^\d{1,2}:\d{2}$/.test(input.trim())) {
+          return formatTime(input, { style: timeStyle === "words" ? "words" : "clock" });
+        }
+        const date = formatGregorianDate(input, { weekday: weekday ?? true });
+        const dateOnly = typeof input === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.trim());
+        if (dateOnly || timeStyle === "none") return date;
+        return `${date}, ${formatTime(input, { style: timeStyle ?? "clock" })}`;
+      }),
+  );
+
+  server.registerTool(
+    "relative_time",
+    {
+      title: "Relative time in Bangla",
+      description:
+        "Say how long ago or how far ahead a time is, in Bangla: এইমাত্র, ৫ মিনিট আগে, গতকাল, ৩ দিন পরে, ২ বছর আগে. Compared with now unless base is given.",
+      inputSchema: {
+        datetime: z.string().describe("ISO date-time, e.g. 2026-12-14T10:30:00+06:00."),
+        base: z.string().optional().describe("Compare with this instead of now."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ datetime, base }) => run(() => relativeTime(datetime, base ?? new Date())),
+  );
+
+  server.registerTool(
+    "compact_number",
+    {
+      title: "Short Bangla number (হাজার, লক্ষ, কোটি)",
+      description:
+        "Shorten a number with হাজার, লক্ষ and কোটি, as in prices, dashboards and headlines: 12500000 gives ১.৩ কোটি, 1250000 gives ১২.৫ লক্ষ. Use units en for 1.5 crore style.",
+      inputSchema: {
+        number: numeric,
+        fractionDigits: z
+          .number()
+          .int()
+          .min(0)
+          .max(6)
+          .optional()
+          .describe("Max decimals. Default 1."),
+        digits: z.enum(["bn", "en"]).optional().describe("Output digits. Default bn."),
+        units: z.enum(["bn", "en"]).optional().describe("bn: কোটি (default). en: crore."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ number, fractionDigits, digits, units }) =>
+      run(() => compactNumber(number, { fractionDigits, digits, units })),
+  );
+
+  server.registerTool(
+    "parse_amount",
+    {
+      title: "Read an amount written with lakh, crore or Bangla words",
+      description:
+        "Read an amount the way people write it and return the exact number: ১২ লাখ ৫০ হাজার, 1.5 crore, ৳ ২.৫ কোটি টাকা, Tk 5 lakh, 12,50,000/-, or Bangla number words. Use this before doing arithmetic on such amounts.",
+      inputSchema: { text: z.string().describe("The amount as written.") },
+      annotations: READ_ONLY,
+    },
+    async ({ text }) => run(() => parseAmount(text).value),
   );
 
   return server;

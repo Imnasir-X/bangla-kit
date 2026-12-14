@@ -28,9 +28,14 @@ describe("bangla-kit MCP server", () => {
       "bd_district",
       "bd_phone",
       "clean_text",
+      "compact_number",
       "convert_digits",
+      "format_bangla_datetime",
       "format_lakh",
+      "from_bangla_date",
       "from_words",
+      "parse_amount",
+      "relative_time",
       "to_ordinal",
       "to_taka",
       "to_words",
@@ -115,5 +120,49 @@ describe("bangla-kit MCP server", () => {
     expect(JSON.parse((await call("bd_district", {})).text)).toHaveLength(8);
     const miss = await call("bd_district", { district: "Atlantis" });
     expect(miss.isError).toBe(true);
+  });
+
+  it("from_bangla_date reads text or parts", async () => {
+    expect(JSON.parse((await call("from_bangla_date", { text: "২২ কার্তিক ১৪৩৩" })).text).iso).toBe(
+      "2026-11-07",
+    );
+    const parts = await call("from_bangla_date", { year: 1433, month: 1, day: 1 });
+    expect(JSON.parse(parts.text).iso).toBe("2026-04-14");
+    expect((await call("from_bangla_date", { year: 1433 })).isError).toBe(true);
+  });
+
+  it("format_bangla_datetime writes dates and times", async () => {
+    const f = async (a: Record<string, unknown>) => (await call("format_bangla_datetime", a)).text;
+    expect(await f({ datetime: "2026-12-16" })).toBe("বুধবার, ১৬ ডিসেম্বর ২০২৬");
+    expect(await f({ datetime: "2026-12-16", weekday: false })).toBe("১৬ ডিসেম্বর ২০২৬");
+    expect(await f({ datetime: "2026-12-14T16:30:00+06:00" })).toBe(
+      "সোমবার, ১৪ ডিসেম্বর ২০২৬, বিকাল ৪:৩০",
+    );
+    expect(await f({ datetime: "2026-12-14T16:30:00+06:00", timeStyle: "none" })).toBe(
+      "সোমবার, ১৪ ডিসেম্বর ২০২৬",
+    );
+    expect(await f({ datetime: "07:00", timeStyle: "words" })).toBe("সকাল ৭টা");
+    expect(await f({ datetime: "19:45" })).toBe("সন্ধ্যা ৭:৪৫");
+    expect(await f({})).toMatch(/,/);
+  });
+
+  it("relative_time, compact_number and parse_amount", async () => {
+    expect(
+      (
+        await call("relative_time", {
+          datetime: "2026-12-11T12:00:00Z",
+          base: "2026-12-14T12:00:00Z",
+        })
+      ).text,
+    ).toBe("৩ দিন আগে");
+    expect((await call("relative_time", { datetime: new Date().toISOString() })).text).toBe(
+      "এইমাত্র",
+    );
+    expect((await call("compact_number", { number: 12500000 })).text).toBe("১.৩ কোটি");
+    expect(
+      (await call("compact_number", { number: "15000000", digits: "en", units: "en" })).text,
+    ).toBe("1.5 crore");
+    expect((await call("parse_amount", { text: "১২ লাখ ৫০ হাজার টাকা" })).text).toBe("1250000");
+    expect((await call("parse_amount", { text: "5 apples" })).isError).toBe(true);
   });
 });

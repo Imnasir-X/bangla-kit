@@ -134,3 +134,19 @@ export const WEEKDAYS = [
   "শুক্রবার",
   "শনিবার",
 ] as const;
+
+/** Gregorian month names in Bangla, Bangla Academy spelling. */
+export const GREGORIAN_MONTHS = [
+  "জানুয়ারি",
+  "ফেব্রুয়ারি",
+  "মার্চ",
+  "এপ্রিল",
+  "মে",
+  "জুন",
+  "জুলাই",
+  "আগস্ট",
+  "সেপ্টেম্বর",
+  "অক্টোবর",
+  "নভেম্বর",
+  "ডিসেম্বর",
+] as const;
