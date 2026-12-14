@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Imnasir-X/bangla-kit",
+  "title": "bangla-kit",
+  "description": "Accurate Bangla numbers, taka, dates, plus Bangladeshi phone, NID and district checks.",
+  "websiteUrl": "https://github.com/Imnasir-X/bangla-kit",
+  "repository": {
+    "url": "https://github.com/Imnasir-X/bangla-kit",
+    "source": "github",
+    "subfolder": "packages/mcp"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "bangla-kit-mcp",
+      "version": "0.2.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
