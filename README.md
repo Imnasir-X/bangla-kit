@@ -86,6 +86,21 @@ smsInfo("Tk 500 ৳").nonGsmChars; // ["৳"], one character that switches the m
 smsInfo("ক".repeat(150), { costPerSegment: "0.25", recipients: 1000 }).cost; // "750.00"
 ```
 
+### Romanisation and slugs
+
+```ts
+import { romanize, slugify } from "bangla-kit";
+
+romanize("আমার সোনার বাংলা"); // "amar sonar bangla"
+romanize("কুমিল্লা"); // "Cumilla" (official district spellings)
+romanize("বাংলাদেশ", { scheme: "iso" }); // "bāṁlādēśa" (strict, based on ISO 15919)
+slugify("আমার সোনার বাংলা"); // "amar-sonar-bangla"
+slugify("ঢাকার খবর", { keepBangla: true }); // "ঢাকার-খবর"
+slugify("My post", { existing: ["my-post"] }); // "my-post-2"
+```
+
+The `simple` scheme follows documented rules for the inherent "o" and is a heuristic: it will misspell some words (আমরা needs a dictionary entry). The `iso` scheme is strict and never guesses.
+
 ### Land, gold and weight
 
 ```ts
@@ -180,6 +195,7 @@ read-only and needs no API key.
 | `splitGraphemes(s)` / `graphemeLength(s)` / `truncateText(s, max)`                               | Count, split and cut text by what people see: conjuncts, vowel signs and emoji stay whole                                                                                                                                      |
 | `smsInfo(text, opts?)`                                                                           | SMS segments (GSM-7 160/153, UCS-2 70/67), characters that force Unicode, remaining space, exact cost for many recipients. Standard 3GPP counting; pass `limits` if your gateway counts differently                            |
 | `convertLand` / `convertGold` / `convertWeight` / `parseMeasure` / `formatMeasure` / `goldPrice` | Land (কাঠা, বিঘা, শতক, একর...), gold (ভরি, আনা, রতি) and traditional weights (মণ, সের, তোলা). Exact arithmetic, named regional profiles, text like "২ বিঘা ৫ কাঠা", deed-style output, gold pricing with making charge and VAT |
+| `romanize(s, opts?)` / `slugify(s, opts?)`                                                       | Bangla in Latin letters (readable `simple` scheme or strict `iso`), and URL slugs with a length limit, `keepBangla` and `-2, -3` collision handling                                                                            |
 | `fromWords(s)`                                                                                   | Bangla number words back to an exact number                                                                                                                                                                                    |
 | `toOrdinal(n, opts?)`                                                                            | প্রথম, দ্বিতীয় ... or ১ম, ২য়                                                                                                                                                                                                 |
 | `parsePhone(s)` / `isValidPhone(s)` / `normalizePhone(s)` / `formatPhone(s, opts?)`              | Bangladeshi mobile numbers in any format (+880, 880, 0, Bangla digits, spaces, dashes). Operator by prefix                                                                                                                     |

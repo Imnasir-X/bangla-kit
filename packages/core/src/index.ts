@@ -75,3 +75,7 @@ export type {
 } from "./units.js";
 export { LAND_PROFILES, GOLD_PROFILES, WEIGHT_PROFILES } from "./units-data.js";
 export type { MeasureKind, UnitProfile, LandUnit, GoldUnit, WeightUnit } from "./units-data.js";
+export { romanize } from "./romanize.js";
+export type { RomanizeOptions } from "./romanize.js";
+export { slugify } from "./slug.js";
+export type { SlugifyOptions } from "./slug.js";

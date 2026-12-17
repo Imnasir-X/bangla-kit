@@ -353,6 +353,13 @@
       </section>
 
       <section>
+        <h2>Romanise and slugs</h2>
+        <label for="rom">Bangla text</label>
+        <input id="rom" />
+        <dl id="romOut"></dl>
+      </section>
+
+      <section>
         <h2>Use it</h2>
         <pre>npm install bangla-kit</pre>
         <p>Or give Claude, Cursor or any MCP client the same functions as tools:</p>
@@ -521,6 +528,25 @@
       function parseMeasure(text, kind, profile) {
         return bk.parseMeasure(text, kind, { profile });
       }
+      function rom() {
+        attempt("romOut", () => {
+          const v = $("rom").value;
+          const slug = (o) => {
+            try {
+              return bk.slugify(v, o);
+            } catch (e) {
+              return e.message;
+            }
+          };
+          return [
+            ["Simple", bk.romanize(v)],
+            ["ISO 15919-based", bk.romanize(v, { scheme: "iso" })],
+            ["Slug", slug({})],
+            ["Slug (Bangla kept)", slug({ keepBangla: true })],
+            ["If taken", slug({ existing: [slug({})] })],
+          ];
+        });
+      }
       function phone() {
         attempt("phoneOut", () => {
           const v = $("phone").value;
@@ -598,6 +624,8 @@
       });
       fillProfiles();
       wire(["unitVal", "unitTo", "unitProfile"], units);
+      $("rom").value = "আমার সোনার বাংলা";
+      wire(["rom"], rom);
       wire(["phone"], phone);
       wire(["idVal", "idKind"], id);
       wire(["dist"], dist);

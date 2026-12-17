@@ -26,6 +26,7 @@ describe("bangla-kit MCP server", () => {
     expect(tools.map((t) => t.name).sort()).toEqual([
       "bangla_date",
       "bangla_search_key",
+      "bangla_slug",
       "bd_district",
       "bd_phone",
       "check_bangla",
@@ -43,6 +44,7 @@ describe("bangla-kit MCP server", () => {
       "normalize_bangla",
       "parse_amount",
       "relative_time",
+      "romanize_bangla",
       "sms_info",
       "sort_bangla",
       "to_ordinal",
@@ -256,5 +258,20 @@ describe("bangla-kit MCP server", () => {
     expect(
       JSON.parse((await call("gold_price", { weight: "1 vori", pricePerVori: 100 })).text).vat,
     ).toBe("0.00");
+  });
+
+  it("romanises and slugs", async () => {
+    expect((await call("romanize_bangla", { text: "কুমিল্লা" })).text).toBe("Cumilla");
+    expect((await call("romanize_bangla", { text: "বাংলাদেশ", scheme: "iso" })).text).toBe(
+      "bāṁlādēśa",
+    );
+    expect((await call("romanize_bangla", { text: "আমার বাংলা", capitalize: "words" })).text).toBe(
+      "Amar Bangla",
+    );
+    expect((await call("bangla_slug", { text: "আমার সোনার বাংলা" })).text).toBe(
+      "amar-sonar-bangla",
+    );
+    expect((await call("bangla_slug", { text: "a b", existing: ["a-b"] })).text).toBe("a-b-2");
+    expect((await call("bangla_slug", { text: "!!!" })).isError).toBe(true);
   });
 });

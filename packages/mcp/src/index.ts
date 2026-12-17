@@ -34,6 +34,8 @@ import {
   convertGold,
   convertWeight,
   goldPrice,
+  romanize,
+  slugify,
 } from "bangla-kit";
 import pkg from "../package.json" with { type: "json" };
 
@@ -575,6 +577,40 @@ export function createServer(): McpServer {
       annotations: READ_ONLY,
     },
     async ({ weight, ...opts }) => run(() => json(goldPrice(weight, opts))),
+  );
+
+  server.registerTool(
+    "romanize_bangla",
+    {
+      title: "Write Bangla in Latin letters",
+      description:
+        "Romanise Bangla text. scheme simple (default) is a readable Bangladeshi ASCII spelling with official district and division names; it is heuristic, not pronunciation-perfect. scheme iso is a strict transliteration based on ISO 15919 that keeps every inherent vowel.",
+      inputSchema: {
+        text: z.string().describe("Bangla text."),
+        scheme: z.enum(["simple", "iso"]).optional().describe("Default simple."),
+        capitalize: z.enum(["none", "first", "words"]).optional().describe("Default none."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ text, scheme, capitalize }) => run(() => romanize(text, { scheme, capitalize })),
+  );
+
+  server.registerTool(
+    "bangla_slug",
+    {
+      title: "Make a URL slug",
+      description:
+        'Make a URL-safe slug from Bangla or mixed text: "আমার সোনার বাংলা" becomes amar-sonar-bangla. With keepBangla the Bangla letters are kept for Unicode URLs. Pass existing slugs to get a free one (-2, -3 ...). Fails when the text has no letters or digits.',
+      inputSchema: {
+        text: z.string().describe("Title or any text."),
+        maxLength: z.number().int().min(1).max(500).optional().describe("Default 80."),
+        keepBangla: z.boolean().optional().describe("Keep Bangla letters. Default false."),
+        existing: z.array(z.string()).optional().describe("Slugs already taken."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ text, maxLength, keepBangla, existing }) =>
+      run(() => slugify(text, { maxLength, keepBangla, existing })),
   );
 
   return server;
