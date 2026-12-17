@@ -29,6 +29,7 @@ describe("bangla-kit MCP server", () => {
       "bangla_slug",
       "bd_district",
       "bd_phone",
+      "bijoy_to_unicode",
       "check_bangla",
       "clean_text",
       "compact_number",
@@ -44,12 +45,14 @@ describe("bangla-kit MCP server", () => {
       "normalize_bangla",
       "parse_amount",
       "relative_time",
+      "repair_bangla_text",
       "romanize_bangla",
       "sms_info",
       "sort_bangla",
       "to_ordinal",
       "to_taka",
       "to_words",
+      "unicode_to_bijoy",
       "validate_bd_id",
     ]);
     for (const t of tools) {
@@ -273,5 +276,18 @@ describe("bangla-kit MCP server", () => {
     );
     expect((await call("bangla_slug", { text: "a b", existing: ["a-b"] })).text).toBe("a-b-2");
     expect((await call("bangla_slug", { text: "!!!" })).isError).toBe(true);
+  });
+
+  it("converts Bijoy both ways and repairs pasted text", async () => {
+    expect((await call("bijoy_to_unicode", { text: "Avgvi †mvbvi evsjv" })).text).toBe(
+      "আমার সোনার বাংলা",
+    );
+    expect((await call("unicode_to_bijoy", { text: "আমার সোনার বাংলা" })).text).toBe(
+      "Avgvi †mvbvi evsjv",
+    );
+    expect((await call("unicode_to_bijoy", { text: "abc", latin: "error" })).isError).toBe(true);
+    expect((await call("bijoy_to_unicode", { text: "w", strict: true })).isError).toBe(true);
+    const r = JSON.parse((await call("repair_bangla_text", { text: "evsjv‡`k wkÿv" })).text);
+    expect(r).toEqual({ text: "বাংলাদেশ শিক্ষা", mode: "bijoy", changed: true });
   });
 });

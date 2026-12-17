@@ -101,6 +101,19 @@ slugify("My post", { existing: ["my-post"] }); // "my-post-2"
 
 The `simple` scheme follows documented rules for the inherent "o" and is a heuristic: it will misspell some words (আমরা needs a dictionary entry). The `iso` scheme is strict and never guesses.
 
+### Bijoy (SutonnyMJ) to Unicode, and repairing pasted text (beta)
+
+```ts
+import { bijoyToUnicode, unicodeToBijoy, detectBanglaEncoding, repairBanglaText } from "bangla-kit";
+
+bijoyToUnicode("Avgvi †mvbvi evsjv"); // "আমার সোনার বাংলা"
+unicodeToBijoy("আমার সোনার বাংলা"); // "Avgvi †mvbvi evsjv"
+detectBanglaEncoding("Avgvi †mvbvi evsjv"); // { encoding: "bijoy", bijoyScore: 0.333 }
+repairBanglaText("evsjv‡`k wkÿv").text; // "বাংলাদেশ শিক্ষা"
+```
+
+> **Beta.** The glyph table comes from published open-source converters and has not been checked against the real SutonnyMJ font by this project's maintainer yet. Round trips are tested, but a glyph could still be wrong. See [docs/bijoy.md](docs/bijoy.md) for what is verified and how to help. English words mixed into Bijoy text cannot be told apart in plain text, so do not pass English through `bijoyToUnicode`.
+
 ### Land, gold and weight
 
 ```ts
@@ -196,6 +209,7 @@ read-only and needs no API key.
 | `smsInfo(text, opts?)`                                                                           | SMS segments (GSM-7 160/153, UCS-2 70/67), characters that force Unicode, remaining space, exact cost for many recipients. Standard 3GPP counting; pass `limits` if your gateway counts differently                            |
 | `convertLand` / `convertGold` / `convertWeight` / `parseMeasure` / `formatMeasure` / `goldPrice` | Land (কাঠা, বিঘা, শতক, একর...), gold (ভরি, আনা, রতি) and traditional weights (মণ, সের, তোলা). Exact arithmetic, named regional profiles, text like "২ বিঘা ৫ কাঠা", deed-style output, gold pricing with making charge and VAT |
 | `romanize(s, opts?)` / `slugify(s, opts?)`                                                       | Bangla in Latin letters (readable `simple` scheme or strict `iso`), and URL slugs with a length limit, `keepBangla` and `-2, -3` collision handling                                                                            |
+| `bijoyToUnicode` / `unicodeToBijoy` / `detectBanglaEncoding` / `repairBanglaText`                | Legacy Bijoy (SutonnyMJ) text to Unicode and back, detect the encoding, best-effort repair of pasted PDF text. **Beta**, see docs/bijoy.md                                                                                     |
 | `fromWords(s)`                                                                                   | Bangla number words back to an exact number                                                                                                                                                                                    |
 | `toOrdinal(n, opts?)`                                                                            | প্রথম, দ্বিতীয় ... or ১ম, ২য়                                                                                                                                                                                                 |
 | `parsePhone(s)` / `isValidPhone(s)` / `normalizePhone(s)` / `formatPhone(s, opts?)`              | Bangladeshi mobile numbers in any format (+880, 880, 0, Bangla digits, spaces, dashes). Operator by prefix                                                                                                                     |

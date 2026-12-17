@@ -1,0 +1,1752 @@
+{
+  "_note": "One row per glyph. status 'unverified' = taken from published converters, not checked against the real font. The maintainer replaces it with 'owner-captured' after typing the Unicode text with Bijoy/SutonnyMJ and reading back the ANSI characters.",
+  "reviewedBy": [],
+  "glyphs": [
+    {
+      "bijoy": "i¨",
+      "unicode": "র‍্য",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ª¨",
+      "unicode": "্র্য",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "°",
+      "unicode": "ক্ক",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "±",
+      "unicode": "ক্ট",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "³",
+      "unicode": "ক্ত",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "K¡",
+      "unicode": "ক্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¯Œ",
+      "unicode": "স্ক্র",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "µ",
+      "unicode": "ক্র",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "K¬",
+      "unicode": "ক্ল",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¶è",
+      "unicode": "ক্ষ্ণ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "þ",
+      "unicode": "হ্ম",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "²",
+      "unicode": "ক্ষ্ম",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ÿè",
+      "unicode": "ক্ষ্ম",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "•¶",
+      "unicode": "ঙ্ক্ষ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "•ÿ",
+      "unicode": "ঙ্ক্ষ",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¶",
+      "unicode": "ক্ষ",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ÿ",
+      "unicode": "ক্ষ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "·",
+      "unicode": "ক্স",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "´",
+      "unicode": "ক্ম",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¸",
+      "unicode": "গু",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "»",
+      "unicode": "গ্ধ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Mœ",
+      "unicode": "গ্ন",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "M¥",
+      "unicode": "গ্ম",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "MÖƒ",
+      "unicode": "গ্রূ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Mø",
+      "unicode": "গ্ল",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "M¬",
+      "unicode": "গ্ল",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "M­",
+      "unicode": "গ্ল",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Nœ",
+      "unicode": "ঘ্ন",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¼",
+      "unicode": "ঙ্ক",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "•L",
+      "unicode": "ঙ্খ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "½",
+      "unicode": "ঙ্গ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "•N",
+      "unicode": "ঙ্ঘ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "”P",
+      "unicode": "চ্চ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "”Q¡",
+      "unicode": "চ্ছ্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "”Q",
+      "unicode": "চ্ছ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "”T",
+      "unicode": "চ্ঞ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¾¡",
+      "unicode": "জ্জ্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¾",
+      "unicode": "জ্জ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "À",
+      "unicode": "জ্ঝ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Á",
+      "unicode": "জ্ঞ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "R¡",
+      "unicode": "জ্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "R¦",
+      "unicode": "জ্ব",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Â",
+      "unicode": "ঞ্চ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ã",
+      "unicode": "ঞ্ছ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ä",
+      "unicode": "ঞ্জ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Å",
+      "unicode": "ঞ্ঝ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Æ",
+      "unicode": "ট্ট",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "U¡",
+      "unicode": "ট্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "U¥",
+      "unicode": "ট্ম",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ç",
+      "unicode": "ড্ড",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "È",
+      "unicode": "ণ্ট",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "É",
+      "unicode": "ণ্ঠ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ý",
+      "unicode": "ন্স",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ê",
+      "unicode": "ণ্ড",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ð",
+      "unicode": "ণ্ড",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "š‘",
+      "unicode": "ন্তু",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Y^",
+      "unicode": "ণ্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ë¡",
+      "unicode": "ত্ত্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "šÍ¡",
+      "unicode": "ন্ত্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "š—¡",
+      "unicode": "ন্ত্ব",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ë",
+      "unicode": "ত্ত",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ì",
+      "unicode": "ত্থ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Z¥",
+      "unicode": "ত্ম",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Í",
+      "unicode": "ত্ম",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Z¡",
+      "unicode": "ত্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Zœ",
+      "unicode": "ত্ন",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Î",
+      "unicode": "ত্র",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "_¡",
+      "unicode": "থ্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "˜M",
+      "unicode": "দ্গ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "˜N",
+      "unicode": "দ্ঘ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ï",
+      "unicode": "দ্দ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "×",
+      "unicode": "দ্ধ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "›Ø",
+      "unicode": "ন্দ্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "˜¡",
+      "unicode": "দ্ব",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ø",
+      "unicode": "দ্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "™£",
+      "unicode": "দ্ভ্র",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "™¢",
+      "unicode": "দ্ভ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ù",
+      "unicode": "দ্ম",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "`ªƒ",
+      "unicode": "দ্রূ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "aªƒ",
+      "unicode": "ধ্রূ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "aŸ",
+      "unicode": "ধ্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "a¥",
+      "unicode": "ধ্ম",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "›U",
+      "unicode": "ন্ট",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ú",
+      "unicode": "ন্ঠ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Û",
+      "unicode": "ন্ড",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "šÍ",
+      "unicode": "ন্ত",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "š—",
+      "unicode": "ন্ত",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "š¿",
+      "unicode": "ন্ত্র",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "š’",
+      "unicode": "ন্থ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "›`",
+      "unicode": "ন্দ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ü",
+      "unicode": "ন্ধ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Yœ",
+      "unicode": "ণ্ন",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Yè",
+      "unicode": "ণ্ন",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "bœ",
+      "unicode": "ন্ন",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "š^",
+      "unicode": "ন্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "b¥",
+      "unicode": "ন্ম",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "š§",
+      "unicode": "ন্ম",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Þ",
+      "unicode": "প্ট",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ß",
+      "unicode": "প্ত",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "cœ",
+      "unicode": "প্ন",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "à",
+      "unicode": "প্প",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "c¬",
+      "unicode": "প্ল",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "cø",
+      "unicode": "প্ল",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "c­",
+      "unicode": "প্ল",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "á",
+      "unicode": "প্স",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "cÖƒ",
+      "unicode": "প্রূ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "d¬",
+      "unicode": "ফ্ল",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "â",
+      "unicode": "ব্জ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ã",
+      "unicode": "ব্দ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ä",
+      "unicode": "ব্ধ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "eŸ",
+      "unicode": "ব্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "e­",
+      "unicode": "ব্ল",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "eø",
+      "unicode": "ব্ল",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "eªƒ",
+      "unicode": "ব্রূ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "åƒ",
+      "unicode": "ভ্রূ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "å",
+      "unicode": "ভ্র",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "f‚",
+      "unicode": "ভূ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "gœ",
+      "unicode": "ম্ন",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¤œ",
+      "unicode": "ম্ন",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¤ú",
+      "unicode": "ম্প",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¤c",
+      "unicode": "ম্প",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ç",
+      "unicode": "ম্ফ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¤^",
+      "unicode": "ম্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¤¢",
+      "unicode": "ম্ভ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¤£",
+      "unicode": "ম্ভ্র",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¤§",
+      "unicode": "ম্ম",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¤ø",
+      "unicode": "ম্ল",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "gø",
+      "unicode": "ম্ল",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¤¬",
+      "unicode": "ম্ল",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "g¬",
+      "unicode": "ম্ল",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¤ª",
+      "unicode": "ম্র",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "iƒ",
+      "unicode": "রূ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "é",
+      "unicode": "ল্ক",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ê",
+      "unicode": "ল্গ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ë",
+      "unicode": "ল্ট",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ì",
+      "unicode": "ল্ড",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "í",
+      "unicode": "ল্প",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "î",
+      "unicode": "ল্ফ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "j¦",
+      "unicode": "ল্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "j¥",
+      "unicode": "ল্ম",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "jø",
+      "unicode": "ল্ল",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "j­",
+      "unicode": "ল্ল",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "kÖƒ",
+      "unicode": "শ্রূ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "kªƒ",
+      "unicode": "শ্রূ",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ï",
+      "unicode": "শু",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ð",
+      "unicode": "শ্চ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ñ",
+      "unicode": "শ্ছ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "kœ",
+      "unicode": "শ্ন",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "k¦",
+      "unicode": "শ্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "k^",
+      "unicode": "শ্ব",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "k¥",
+      "unicode": "শ্ম",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "kø",
+      "unicode": "শ্ল",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "k¬",
+      "unicode": "শ্ল",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "k­",
+      "unicode": "শ্ল",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "®‹",
+      "unicode": "ষ্ক",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "®Œ",
+      "unicode": "ষ্ক্র",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ó",
+      "unicode": "ষ্ট",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ô",
+      "unicode": "ষ্ঠ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ò",
+      "unicode": "ষ্ণ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "®ú",
+      "unicode": "ষ্প",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "®c",
+      "unicode": "ষ্প",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "õ",
+      "unicode": "ষ্ফ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "®§",
+      "unicode": "ষ্ম",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¯‹",
+      "unicode": "স্ক",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¯y‹",
+      "unicode": "স্কু",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "÷",
+      "unicode": "স্ট",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ö",
+      "unicode": "স্খ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¯Í",
+      "unicode": "স্ত",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¯—",
+      "unicode": "স্ত",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¯‘",
+      "unicode": "স্তু",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¯¿",
+      "unicode": "স্ত্র",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¯’",
+      "unicode": "স্থ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "mœ",
+      "unicode": "স্ন",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¯œ",
+      "unicode": "স্ন",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¯ú",
+      "unicode": "স্প",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ù",
+      "unicode": "স্ফ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¯ª",
+      "unicode": "স্র",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¯^",
+      "unicode": "স্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¯§",
+      "unicode": "স্ম",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "mªƒ",
+      "unicode": "স্রূ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¯­",
+      "unicode": "স্ল",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¯ø",
+      "unicode": "স্ল",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "mø",
+      "unicode": "স্ল",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "û",
+      "unicode": "হু",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "nŸ",
+      "unicode": "হ্ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "nè",
+      "unicode": "হ্ণ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ý",
+      "unicode": "হ্ন",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "n¬",
+      "unicode": "হ্ল",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "nƒ",
+      "unicode": "হৃ",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ü",
+      "unicode": "হৃ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "©",
+      "unicode": "র্",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Av",
+      "unicode": "আ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "A",
+      "unicode": "অ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "B",
+      "unicode": "ই",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "C",
+      "unicode": "ঈ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "D",
+      "unicode": "উ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "E",
+      "unicode": "ঊ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "F",
+      "unicode": "ঋ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "G",
+      "unicode": "এ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "H",
+      "unicode": "ঐ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "I",
+      "unicode": "ও",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "J",
+      "unicode": "ঔ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "K",
+      "unicode": "ক",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "L",
+      "unicode": "খ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "M",
+      "unicode": "গ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "N",
+      "unicode": "ঘ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "O",
+      "unicode": "ঙ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "P",
+      "unicode": "চ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Q",
+      "unicode": "ছ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "R",
+      "unicode": "জ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "S",
+      "unicode": "ঝ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "T",
+      "unicode": "ঞ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "U",
+      "unicode": "ট",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "V",
+      "unicode": "ঠ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "W",
+      "unicode": "ড",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "X",
+      "unicode": "ঢ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Y",
+      "unicode": "ণ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Z",
+      "unicode": "ত",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "_",
+      "unicode": "থ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "`",
+      "unicode": "দ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "a",
+      "unicode": "ধ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "b",
+      "unicode": "ন",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "c",
+      "unicode": "প",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "d",
+      "unicode": "ফ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "e",
+      "unicode": "ব",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "f",
+      "unicode": "ভ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "g",
+      "unicode": "ম",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "h",
+      "unicode": "য",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "i",
+      "unicode": "র",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "j",
+      "unicode": "ল",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "k",
+      "unicode": "শ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "l",
+      "unicode": "ষ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "m",
+      "unicode": "স",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "n",
+      "unicode": "হ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "o",
+      "unicode": "ড়",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "p",
+      "unicode": "ঢ়",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "q",
+      "unicode": "য়",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "r",
+      "unicode": "ৎ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "0",
+      "unicode": "০",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "1",
+      "unicode": "১",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "2",
+      "unicode": "২",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "3",
+      "unicode": "৩",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "4",
+      "unicode": "৪",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "5",
+      "unicode": "৫",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "6",
+      "unicode": "৬",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "7",
+      "unicode": "৭",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "8",
+      "unicode": "৮",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "9",
+      "unicode": "৯",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "v",
+      "unicode": "া",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "w",
+      "unicode": "ি",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "x",
+      "unicode": "ী",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "y",
+      "unicode": "ু",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "z",
+      "unicode": "ু",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "–",
+      "unicode": "ু",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "“",
+      "unicode": "ু",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "æ",
+      "unicode": "ু",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "~",
+      "unicode": "ূ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "‚",
+      "unicode": "ূ",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "„",
+      "unicode": "ৃ",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "‡",
+      "unicode": "ে",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "†",
+      "unicode": "ে",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "‰",
+      "unicode": "ৈ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ˆ",
+      "unicode": "ৈ",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Š",
+      "unicode": "ৗ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ô",
+      "unicode": "‘",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Õ",
+      "unicode": "’",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "|",
+      "unicode": "।",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ò",
+      "unicode": "“",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ó",
+      "unicode": "”",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "s",
+      "unicode": "ং",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "t",
+      "unicode": "ঃ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "u",
+      "unicode": "ঁ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "ª",
+      "unicode": "্র",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ö",
+      "unicode": "্র",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "«",
+      "unicode": "্র",
+      "flag": "d",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "¨",
+      "unicode": "্য",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "&",
+      "unicode": "্",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "…",
+      "unicode": "ৃ",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Ñ",
+      "unicode": "—",
+      "flag": null,
+      "status": "unverified"
+    },
+    {
+      "bijoy": "½y",
+      "unicode": "ঙ্গু",
+      "flag": "e",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Møæ",
+      "unicode": "গ্লু",
+      "flag": "e",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Mªæ",
+      "unicode": "গ্রু",
+      "flag": "e",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Îæ",
+      "unicode": "ত্রু",
+      "flag": "e",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "Îƒ",
+      "unicode": "ত্রূ",
+      "flag": "e",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "`ªæ",
+      "unicode": "দ্রু",
+      "flag": "e",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "kÖæ",
+      "unicode": "শ্রু",
+      "flag": "e",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "cÖæ",
+      "unicode": "প্রু",
+      "flag": "e",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "cøæ",
+      "unicode": "প্লু",
+      "flag": "e",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "o–",
+      "unicode": "ড়ু",
+      "flag": "e",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "p–",
+      "unicode": "ঢ়ু",
+      "flag": "e",
+      "status": "unverified"
+    },
+    {
+      "bijoy": "iæ",
+      "unicode": "রু",
+      "flag": "e",
+      "status": "unverified"
+    }
+  ]
+}

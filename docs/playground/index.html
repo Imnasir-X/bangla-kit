@@ -360,6 +360,25 @@
       </section>
 
       <section>
+        <h2>Bijoy to Unicode <span class="hint">(beta)</span></h2>
+        <div class="row">
+          <div>
+            <label for="bj">Bijoy / SutonnyMJ text</label>
+            <textarea id="bj" rows="3"></textarea>
+          </div>
+          <div>
+            <label for="uni">Unicode Bangla</label>
+            <textarea id="uni" rows="3"></textarea>
+          </div>
+        </div>
+        <dl id="bjOut"></dl>
+        <p class="hint">
+          Old Word files and PDFs look like <code>Avgvi †mvbvi evsjv</code>. Paste either side. The
+          glyph table is not yet verified against the real font.
+        </p>
+      </section>
+
+      <section>
         <h2>Use it</h2>
         <pre>npm install bangla-kit</pre>
         <p>Or give Claude, Cursor or any MCP client the same functions as tools:</p>
@@ -547,6 +566,21 @@
           ];
         });
       }
+      function bijoy(from) {
+        attempt("bjOut", () => {
+          if (from === "bj") $("uni").value = bk.bijoyToUnicode($("bj").value);
+          else $("bj").value = bk.unicodeToBijoy($("uni").value);
+          const g = bk.detectBanglaEncoding($("bj").value);
+          const r = bk.repairBanglaText($("bj").value);
+          return [
+            [
+              "Detected (left box)",
+              `${g.encoding} (${Math.round(g.bijoyScore * 100)}% Bijoy words)`,
+            ],
+            ["Auto repair of left box", `${r.mode}${r.changed ? "" : ", nothing to change"}`],
+          ];
+        });
+      }
       function phone() {
         attempt("phoneOut", () => {
           const v = $("phone").value;
@@ -626,6 +660,10 @@
       wire(["unitVal", "unitTo", "unitProfile"], units);
       $("rom").value = "আমার সোনার বাংলা";
       wire(["rom"], rom);
+      $("bj").value = "Avgvi †mvbvi evsjv";
+      $("bj").addEventListener("input", () => bijoy("bj"));
+      $("uni").addEventListener("input", () => bijoy("uni"));
+      bijoy("bj");
       wire(["phone"], phone);
       wire(["idVal", "idKind"], id);
       wire(["dist"], dist);

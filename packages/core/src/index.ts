@@ -79,3 +79,11 @@ export { romanize } from "./romanize.js";
 export type { RomanizeOptions } from "./romanize.js";
 export { slugify } from "./slug.js";
 export type { SlugifyOptions } from "./slug.js";
+export { bijoyToUnicode, unicodeToBijoy, detectBanglaEncoding, repairBanglaText } from "./bijoy.js";
+export type {
+  BijoyOptions,
+  UnicodeToBijoyOptions,
+  EncodingGuess,
+  RepairOptions,
+  RepairResult,
+} from "./bijoy.js";

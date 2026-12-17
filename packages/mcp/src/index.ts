@@ -36,6 +36,9 @@ import {
   goldPrice,
   romanize,
   slugify,
+  bijoyToUnicode,
+  unicodeToBijoy,
+  repairBanglaText,
 } from "bangla-kit";
 import pkg from "../package.json" with { type: "json" };
 
@@ -611,6 +614,55 @@ export function createServer(): McpServer {
     },
     async ({ text, maxLength, keepBangla, existing }) =>
       run(() => slugify(text, { maxLength, keepBangla, existing })),
+  );
+
+  server.registerTool(
+    "bijoy_to_unicode",
+    {
+      title: "Bijoy (SutonnyMJ) to Unicode",
+      description:
+        'Convert text typed in Bijoy/SutonnyMJ (legacy ANSI Bangla, looks like "Avgvi †mvbvi evsjv") into proper Unicode Bangla. Use whenever Bangla text from old Word files, PDFs or print shops looks like Latin gibberish. Beta: the glyph table is not yet verified against the real font. ASCII letters are always read as Bijoy, so do not pass English text.',
+      inputSchema: {
+        text: z.string().describe("Bijoy text."),
+        strict: z.boolean().optional().describe("Throw on dangling signs and unknown characters."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ text, strict }) => run(() => bijoyToUnicode(text, { strict })),
+  );
+
+  server.registerTool(
+    "unicode_to_bijoy",
+    {
+      title: "Unicode to Bijoy (SutonnyMJ)",
+      description:
+        "Convert Unicode Bangla to Bijoy/SutonnyMJ ANSI text, for print shops and workflows that still need the old font. Beta: conjuncts with no single glyph are written with a visible hasanta (&). Latin letters are kept as they are.",
+      inputSchema: {
+        text: z.string().describe("Unicode Bangla."),
+        strict: z.boolean().optional().describe("Throw on characters that cannot be converted."),
+        latin: z
+          .enum(["keep", "error"])
+          .optional()
+          .describe("What to do with Latin letters. Default keep."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ text, strict, latin }) => run(() => unicodeToBijoy(text, { strict, latin })),
+  );
+
+  server.registerTool(
+    "repair_bangla_text",
+    {
+      title: "Repair pasted Bangla text",
+      description:
+        "Best-effort repair of Bangla pasted from PDFs and old documents: Bijoy gibberish becomes Unicode, and Unicode with vowel signs in the wrong order or hidden characters is normalised. Returns { text, mode, changed }. Always check the result.",
+      inputSchema: {
+        text: z.string().describe("The pasted text."),
+        mode: z.enum(["auto", "bijoy", "visual-order"]).optional().describe("Default auto."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ text, mode }) => run(() => json(repairBanglaText(text, { mode }))),
   );
 
   return server;
