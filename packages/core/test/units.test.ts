@@ -188,4 +188,12 @@ describe("goldPrice", () => {
     expect(() => goldPrice({ vori: 1 }, { pricePerVori: -1 })).toThrow(RangeError);
     expect(() => goldPrice({ vori: 1 }, { pricePerVori: 1, vatPercent: -5 })).toThrow(RangeError);
   });
+
+  describe("review fixes", () => {
+    it("parseMeasure accepts a trailing dari, semicolons and a leading decimal point", () => {
+      expect(parseMeasure("৫ কাঠা।", "land").total).toBe("3600");
+      expect(parseMeasure("৫ কাঠা; ২ ছটাক", "land").total).toBe("3690");
+      expect(parseMeasure(".5 katha", "land").total).toBe("360");
+    });
+  });
 });

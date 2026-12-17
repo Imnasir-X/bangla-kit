@@ -206,4 +206,29 @@ describe("repairBanglaText", () => {
     expect(() => repairBanglaText("a", { mode: "x" as "auto" })).toThrow(RangeError);
     expect(() => repairBanglaText(1 as unknown as string)).toThrow(TypeError);
   });
+
+  describe("review fixes", () => {
+    it("does not mistake accented or symbol text for Bijoy", () => {
+      for (const s of [
+        "I met José at the café",
+        "Microsoft® Word and Excel™",
+        "naïve résumé",
+        "Ünal Öztürk",
+        "«Bonjour» mon ami",
+      ]) {
+        expect(detectBanglaEncoding(s).encoding).toBe("latin");
+        expect(repairBanglaText(s).text).toBe(s);
+      }
+      expect(repairBanglaText("বাংলা ৫×৩ মিটার").text).toBe("বাংলা ৫×৩ মিটার");
+      expect(repairBanglaText("বাংলা Microsoft® Word").text).toBe("বাংলা Microsoft® Word");
+    });
+    it("আঁ and ূ after ra-phala round trip", () => {
+      for (const w of ["আঁকা", "আঁধার", "আঁচল", "ত্রূ", "স্রূ"]) {
+        expect(bijoyToUnicode(unicodeToBijoy(w))).toBe(w);
+      }
+    });
+    it("converts short Bijoy words that look like English", () => {
+      expect(repairBanglaText("Zvi is †ek fv‡jv").text).toBe("তার রং বেশ ভালো");
+    });
+  });
 });

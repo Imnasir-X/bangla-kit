@@ -301,7 +301,7 @@ const khandaTa: Rule = (s) => {
   const out: Raw[] = [];
   for (let i = 0; i < s.length - 1; i++) {
     if (s[i] !== TA || s[i + 1] !== HASANTA) continue;
-    if (s[i + 2] === ZWJ && !isConsonant(s[i + 3])) {
+    if (s[i + 2] === ZWJ) {
       out.push({
         code: "LEGACY_KHANDA_TA",
         severity: "warning",
@@ -356,7 +356,10 @@ const confusables: Rule = (s) => {
     } else if (c === "|") {
       let j = i - 1;
       while (j >= 0 && (s[j] === " " || s[j] === "\t")) j--;
-      if (isInBnBlock(s[j])) {
+      let k = i + 1;
+      while (s[k] === " " || s[k] === "\t") k++;
+      // Only at the end of a line: a pipe inside a line of Bangla is often a table separator.
+      if (isInBnBlock(s[j]) && (k >= s.length || s[k] === "\n" || s[k] === "\r")) {
         out.push({
           ...one,
           message: "A pipe after Bangla text is probably meant as the dari (।).",

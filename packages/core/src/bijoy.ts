@@ -57,6 +57,9 @@ function kindOf(u: string): Kind {
   return "other";
 }
 
+const NOT_EVIDENCE =
+  /[\u2013\u2014\u2018\u2019\u201C\u201D\u2026\u00C0-\u00C5\u00C7-\u00CF\u00D1-\u00D6\u00D9-\u00DD\u00E0-\u00E5\u00E7-\u00EF\u00F1-\u00F6\u00F9-\u00FD\u00AE\u2122\u00A9\u00B0\u00B2\u00B3\u00D7\u00AB\u00BB\u00B1\u00B5\u00B7\u00BC-\u00BF\u00F7\u00B9\u00BA\u00A1\u00A7\u00B6\u00A3\u00A5\u00A2]/;
+
 interface Tables {
   decode: Map<string, Entry>;
   maxKey: number;
@@ -76,9 +79,9 @@ function load(): Tables {
       decode.set(b, { b, u, kind: kindOf(u) });
       maxKey = Math.max(maxKey, b.length);
       for (const ch of b) {
-        // Typographic punctuation also appears in ordinary English text, so it is weak evidence.
-        if (ch > "\u007F" && !"\u2013\u2014\u2018\u2019\u201C\u201D\u2026".includes(ch))
-          strong.add(ch);
+        // Typographic punctuation, accented letters and common symbols (® ™ ° × « » ...) also appear in
+        // ordinary European text, so they are not evidence on their own.
+        if (ch > "\u007F" && !NOT_EVIDENCE.test(ch)) strong.add(ch);
       }
     }
     if (flag !== "d" && !encode.has(u)) encode.set(u, b);
@@ -359,7 +362,7 @@ export function unicodeToBijoy(input: string, opts: UnicodeToBijoyOptions = {}):
 }
 
 const ALLOW = new Set(
-  "a an the of and or to in on at for by with from is are was be as it its this that pdf doc docx xls html http https www com org net bd gov page no".split(
+  "the and for with from that this are was pdf doc docx xls html http https www com org net gov page".split(
     " ",
   ),
 );

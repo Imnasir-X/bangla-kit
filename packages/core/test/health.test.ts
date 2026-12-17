@@ -97,7 +97,7 @@ describe("checkBangla: one case per issue code", () => {
 
   it("LEGACY_KHANDA_TA and FINAL_TA_HASANTA", () => {
     expect(one("হঠাত্\u200D", "LEGACY_KHANDA_TA")).toMatchObject({ index: 3, length: 3, fix: "ৎ" });
-    expect(codes("ত্\u200Dমা")).toEqual([]);
+    expect(one("উত্\u200Dস", "LEGACY_KHANDA_TA")).toMatchObject({ fix: "ৎ" }); // before a consonant too (উৎস)
     expect(one("হঠাত্", "FINAL_TA_HASANTA")).toMatchObject({ severity: "info", fix: "ৎ" });
     expect(one("হঠাত্ আসে", "FINAL_TA_HASANTA")).toBeDefined();
     expect(codes("সত্য")).toEqual([]);
@@ -212,5 +212,15 @@ describe("normalizeBangla", () => {
       expect(normalizeBangla(s)).toBe(s.normalize("NFC"));
     }
     expect(untouched).toBeGreaterThan(300);
+  });
+
+  describe("review fixes", () => {
+    it("leaves a pipe inside a line of Bangla alone but fixes one at the end of a line", () => {
+      expect(normalizeBangla("সংখ্যা | মান")).toBe("সংখ্যা | মান");
+      expect(normalizeBangla("আমি যাই |\nসে আসে |")).toBe("আমি যাই ।\nসে আসে ।");
+    });
+    it("fixes the legacy khanda-ta before a consonant", () => {
+      expect(normalizeBangla("উত্\u200Dস")).toBe("উৎস");
+    });
   });
 });

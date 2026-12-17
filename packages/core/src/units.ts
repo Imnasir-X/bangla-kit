@@ -190,22 +190,22 @@ function readMeasure(
 ): { parts: { value: Q; unit: string }[]; total: Q } {
   const body = toEnglishDigits(text.normalize("NFC"))
     .replace(/(\d),(?=\d)/g, "$1")
-    .replace(/[,+&]|এবং|\band\b/gi, " ");
-  const tokens = body.match(/\d+(?:\.\d+)?|[^\d\s]+/gu) ?? [];
+    .replace(/[,+&;।]|এবং|\band\b/gi, " ");
+  const tokens = body.match(/\d+(?:\.\d+)?|\.\d+|[^\d\s]+/gu) ?? [];
   const parts: { value: Q; unit: string }[] = [];
   let total: Q = make(0n, 1n);
   const lookup = index(kind);
   for (let i = 0; i < tokens.length;) {
     const num = tokens[i] as string;
     const w1 = tokens[i + 1];
-    if (!/^\d/.test(num) || w1 === undefined || /^\d/.test(w1)) {
+    if (!/^\.?\d/.test(num) || w1 === undefined || /^\.?\d/.test(w1)) {
       throw new TypeError(`Cannot read a ${kind} measure from "${text}"`);
     }
     const w2 = tokens[i + 2];
-    let id = w2 !== undefined && !/^\d/.test(w2) ? lookup.get(norm(w1 + w2)) : undefined;
+    let id = w2 !== undefined && !/^\.?\d/.test(w2) ? lookup.get(norm(w1 + w2)) : undefined;
     i += id === undefined ? 2 : 3;
     id ??= unitId(kind, w1);
-    const value = q(num);
+    const value = q(num.startsWith(".") ? `0${num}` : num);
     parts.push({ value, unit: id });
     total = add(total, mul(value, r.size(id)));
   }

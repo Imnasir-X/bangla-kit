@@ -17,6 +17,9 @@
 export type BijoyEntry = readonly [bijoy: string, unicode: string, flag?: "d" | "e"];
 
 export const BIJOY_TABLE: readonly BijoyEntry[] = [
+  // Added by hand: আঁ as written by the output fix for "vu" -> "uv", and a bare ূ variant.
+  ["Auv", "আঁ", "d"],
+  ["ƒ", "ূ", "d"],
   ["i¨", "র\u200D্য"],
   ["ª¨", "্র্য"],
   ["°", "ক্ক"],

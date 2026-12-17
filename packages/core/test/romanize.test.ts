@@ -166,4 +166,13 @@ describe("slugify", () => {
       expect(slugify(slug, { maxLength: 30 })).toBe(slug);
     }
   });
+
+  describe("review fixes", () => {
+    it("keepBangla slugs do not split at a ZWNJ and explain a too-small maxLength", () => {
+      expect(slugify("ক্\u200Cষ টেস্ট", { keepBangla: true })).toBe("ক্ষ-টেস্ট");
+      expect(() => slugify("স্ত্রী", { keepBangla: true, maxLength: 3 })).toThrow(
+        /first letter cluster/,
+      );
+    });
+  });
 });

@@ -52,6 +52,7 @@ export function slugify(input: string, opts: SlugifyOptions = {}): string {
   let s: string;
   if (opts.keepBangla) {
     s = toEnglishDigits(normalizeBangla(input).toLowerCase())
+      .replace(/\u200C/g, "")
       .replace(/\u200D(?!\u09CD)/g, "")
       .replace(/[^\p{L}\p{M}\p{N}\u200D]+/gu, sep);
   } else {
@@ -62,7 +63,10 @@ export function slugify(input: string, opts: SlugifyOptions = {}): string {
       .replace(/[^a-z0-9]+/g, sep);
   }
   s = s.replace(new RegExp(`^[${sep}\\u200D]+|[${sep}\\u200D]+$`, "g"), "");
+  const before = s;
   s = cut(s, max, sep);
+  if (s === "" && before !== "")
+    throw new RangeError("maxLength is smaller than the first letter cluster");
   if (s === "") throw new RangeError("Nothing to slug: the text has no letters or digits");
 
   const taken = opts.existing;
