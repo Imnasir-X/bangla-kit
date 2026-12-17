@@ -28,6 +28,10 @@ mobile numbers, NID, TIN, BIN, postcodes, bKash/Nagad/Upay/Rocket accounts and d
 | `bd_phone`       | `number`                               | JSON: valid, e164, display, operator           |
 | `validate_bd_id` | `kind`, `value`                        | JSON: valid, NID kind and birth year           |
 | `bd_district`    | `district?`, `division?`               | JSON: Cumilla, কুমিল্লা, Chattogram            |
+| `convert_land`   | `value`, `from?`, `to`, `profile?`     | JSON: 3600 sqft, profile, verified flag        |
+| `convert_gold`   | `value`, `from?`, `to`, `profile?`     | JSON: 11.664 gram, profile, verified flag      |
+| `convert_weight` | `value`, `from?`, `to`, `profile?`     | JSON: 40 সের, profile, verified flag           |
+| `gold_price`     | `weight`, `pricePerVori`, `making?`    | JSON: base, making, vat, total                 |
 
 All tools are read-only and never touch the network.
 

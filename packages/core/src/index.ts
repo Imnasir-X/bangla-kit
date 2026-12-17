@@ -57,3 +57,21 @@ export { banglaSearchKey, banglaSortKey, compareBangla, LOOSE_FOLDS } from "./se
 export type { SearchKeyOptions } from "./searchkey.js";
 export { smsInfo, GSM7_BASIC, GSM7_EXTENDED } from "./sms.js";
 export type { SmsInfo, SmsInfoOptions, SmsLimits, SmsEncoding } from "./sms.js";
+export {
+  convertLand,
+  convertGold,
+  convertWeight,
+  parseMeasure,
+  formatMeasure,
+  goldPrice,
+} from "./units.js";
+export type {
+  ConvertOptions,
+  Quantity,
+  ParsedMeasure,
+  FormatMeasureOptions,
+  GoldPrice,
+  GoldPriceOptions,
+} from "./units.js";
+export { LAND_PROFILES, GOLD_PROFILES, WEIGHT_PROFILES } from "./units-data.js";
+export type { MeasureKind, UnitProfile, LandUnit, GoldUnit, WeightUnit } from "./units-data.js";

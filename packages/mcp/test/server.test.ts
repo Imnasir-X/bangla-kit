@@ -32,10 +32,14 @@ describe("bangla-kit MCP server", () => {
       "clean_text",
       "compact_number",
       "convert_digits",
+      "convert_gold",
+      "convert_land",
+      "convert_weight",
       "format_bangla_datetime",
       "format_lakh",
       "from_bangla_date",
       "from_words",
+      "gold_price",
       "normalize_bangla",
       "parse_amount",
       "relative_time",
@@ -212,5 +216,45 @@ describe("bangla-kit MCP server", () => {
       "GSM-7",
     );
     expect((await call("sms_info", { text: "আ", encoding: "gsm7" })).isError).toBe(true);
+  });
+
+  it("converts land, gold and weight", async () => {
+    const land = JSON.parse(
+      (await call("convert_land", { value: 5, from: "কাঠা", to: "sqft" })).text,
+    );
+    expect(land).toMatchObject({ value: "3600", profile: "standard", verified: false });
+    const text = JSON.parse(
+      (await call("convert_land", { value: "২ বিঘা ৫ কাঠা", to: "কাঠা" })).text,
+    );
+    expect(text.value).toBe("45");
+    expect(
+      JSON.parse((await call("convert_gold", { value: 1, from: "vori", to: "gram" })).text).value,
+    ).toBe("11.664");
+    expect(
+      JSON.parse((await call("convert_weight", { value: 1, from: "মণ", to: "সের" })).text).value,
+    ).toBe("40");
+    expect((await call("convert_land", { value: 1, from: "nope", to: "sqft" })).isError).toBe(true);
+  });
+
+  it("gold_price needs the price and adds no default VAT", async () => {
+    const r = JSON.parse(
+      (
+        await call("gold_price", {
+          weight: "১ ভরি ৮ আনা",
+          pricePerVori: "150000",
+          makingChargePercent: 10,
+          vatPercent: 5,
+        })
+      ).text,
+    );
+    expect(r).toMatchObject({
+      base: "225000.00",
+      making: "22500.00",
+      vat: "12375.00",
+      total: "259875.00",
+    });
+    expect(
+      JSON.parse((await call("gold_price", { weight: "1 vori", pricePerVori: 100 })).text).vat,
+    ).toBe("0.00");
   });
 });

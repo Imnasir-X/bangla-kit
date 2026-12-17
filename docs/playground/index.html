@@ -86,6 +86,11 @@
       }
       input,
       textarea,
+      .hint {
+        font-size: 0.85rem;
+        color: #666;
+        margin: 8px 0 0;
+      }
       select {
         font: inherit;
         width: 100%;
@@ -322,6 +327,32 @@
       </section>
 
       <section>
+        <h2>Land, gold and weight</h2>
+        <div class="row">
+          <div>
+            <label for="unitKind">Kind</label>
+            <select id="unitKind">
+              <option value="land">Land (জমি)</option>
+              <option value="gold">Gold (স্বর্ণ)</option>
+              <option value="weight">Weight (ওজন)</option>
+            </select>
+            <label for="unitProfile" style="margin-top: 8px">Which profile?</label>
+            <select id="unitProfile"></select>
+          </div>
+          <div>
+            <label for="unitVal">Value, with units</label>
+            <input id="unitVal" value="২ বিঘা ৫ কাঠা" />
+            <label for="unitTo" style="margin-top: 8px">Convert to</label>
+            <input id="unitTo" value="sqft" />
+          </div>
+        </div>
+        <dl id="unitOut"></dl>
+        <p class="hint">
+          Local unit sizes differ by region. Check the profile before relying on a result.
+        </p>
+      </section>
+
+      <section>
         <h2>Use it</h2>
         <pre>npm install bangla-kit</pre>
         <p>Or give Claude, Cursor or any MCP client the same functions as tools:</p>
@@ -455,6 +486,41 @@
           ];
         });
       }
+      const UNIT_DEFAULTS = {
+        land: ["২ বিঘা ৫ কাঠা", "sqft"],
+        gold: ["১ ভরি ৮ আনা", "gram"],
+        weight: ["২ মণ ১০ সের", "kg"],
+      };
+      const UNIT_PROFILES = {
+        land: Object.keys(bk.LAND_PROFILES),
+        gold: Object.keys(bk.GOLD_PROFILES),
+        weight: Object.keys(bk.WEIGHT_PROFILES),
+      };
+      function units() {
+        attempt("unitOut", () => {
+          const kind = $("unitKind").value;
+          const profile = $("unitProfile").value;
+          const to = $("unitTo").value.trim();
+          const convert = { land: bk.convertLand, gold: bk.convertGold, weight: bk.convertWeight }[
+            kind
+          ];
+          const r = convert($("unitVal").value, undefined, to, { profile });
+          const p = parseMeasure($("unitVal").value, kind, profile);
+          return [
+            ["Result", r.text],
+            ["Exact", `${r.value} ${r.unit}`],
+            [
+              "Profile",
+              `${r.profile}${r.verified ? " (verified)" : " (not yet verified)"}`,
+              r.verified ? "ok" : "bad",
+            ],
+            ["Total in " + p.baseUnit, p.total],
+          ];
+        });
+      }
+      function parseMeasure(text, kind, profile) {
+        return bk.parseMeasure(text, kind, { profile });
+      }
       function phone() {
         attempt("phoneOut", () => {
           const v = $("phone").value;
@@ -517,6 +583,21 @@
       wire(["hc"], hc);
       $("sms").value = "আপনার OTP কোড 482913। ৫ মিনিটের মধ্যে ব্যবহার করুন।";
       wire(["sms", "smsCost", "smsRcpt"], sms);
+      const fillProfiles = () => {
+        const kind = $("unitKind").value;
+        $("unitProfile").innerHTML = UNIT_PROFILES[kind]
+          .map((n) => `<option>${n}</option>`)
+          .join("");
+      };
+      $("unitKind").addEventListener("change", () => {
+        const [v, t] = UNIT_DEFAULTS[$("unitKind").value];
+        $("unitVal").value = v;
+        $("unitTo").value = t;
+        fillProfiles();
+        units();
+      });
+      fillProfiles();
+      wire(["unitVal", "unitTo", "unitProfile"], units);
       wire(["phone"], phone);
       wire(["idVal", "idKind"], id);
       wire(["dist"], dist);

@@ -30,6 +30,10 @@ import {
   banglaSearchKey,
   compareBangla,
   smsInfo,
+  convertLand,
+  convertGold,
+  convertWeight,
+  goldPrice,
 } from "bangla-kit";
 import pkg from "../package.json" with { type: "json" };
 
@@ -478,6 +482,99 @@ export function createServer(): McpServer {
     },
     async ({ text, costPerSegment, recipients, encoding }) =>
       run(() => json(smsInfo(text, { costPerSegment, recipients, encoding }))),
+  );
+
+  const profileNote =
+    " Local unit sizes differ by region: the result carries the profile used and whether it is verified, so tell the user which profile applied.";
+
+  server.registerTool(
+    "convert_land",
+    {
+      title: "Convert land units",
+      description:
+        'Convert Bangladeshi land units: কাঠা, বিঘা, শতক (decimal), একর, ছটাক, অযুতাংশ, বর্গফুট, বর্গমিটার, হেক্টর, and regional কানি/গণ্ডা/কড়া/ক্রান্তি. The value can be a number with a from unit, or text like "২ বিঘা ৫ কাঠা" (omit from).' +
+        profileNote,
+      inputSchema: {
+        value: numeric.describe('A number, or text with units like "২ বিঘা ৫ কাঠা".'),
+        from: z
+          .string()
+          .optional()
+          .describe("Unit to convert from. Omit when value includes units."),
+        to: z.string().describe("Unit to convert to."),
+        profile: z
+          .enum(["standard", "decimal33", "chattogram"])
+          .optional()
+          .describe("Default standard."),
+        fractionDigits: z.number().int().min(0).max(12).optional().describe("Default 4."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ value, from, to, profile, fractionDigits }) =>
+      run(() => json({ ...convertLand(value, from, to, { profile, fractionDigits }) })),
+  );
+
+  server.registerTool(
+    "convert_gold",
+    {
+      title: "Convert gold weights",
+      description:
+        "Convert gold weights: ভরি, আনা, রতি, পয়েন্ট, গ্রাম, মিলিগ্রাম. Profile bajus (default) uses 1 ভরি = 11.664 g; tola uses 11.6638038 g." +
+        profileNote,
+      inputSchema: {
+        value: numeric.describe('A number, or text with units like "১ ভরি ৮ আনা".'),
+        from: z
+          .string()
+          .optional()
+          .describe("Unit to convert from. Omit when value includes units."),
+        to: z.string().describe("Unit to convert to."),
+        profile: z.enum(["bajus", "tola"]).optional().describe("Default bajus."),
+        fractionDigits: z.number().int().min(0).max(12).optional().describe("Default 4."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ value, from, to, profile, fractionDigits }) =>
+      run(() => json({ ...convertGold(value, from, to, { profile, fractionDigits }) })),
+  );
+
+  server.registerTool(
+    "convert_weight",
+    {
+      title: "Convert traditional weights",
+      description:
+        "Convert traditional weights: মণ, সের, পোয়া, ছটাক, তোলা, কেজি, গ্রাম. Profile standard (1 সের = 80 তোলা) or market (1 সের = 1 kg)." +
+        profileNote,
+      inputSchema: {
+        value: numeric.describe('A number, or text with units like "২ মণ ১০ সের".'),
+        from: z
+          .string()
+          .optional()
+          .describe("Unit to convert from. Omit when value includes units."),
+        to: z.string().describe("Unit to convert to."),
+        profile: z.enum(["standard", "market"]).optional().describe("Default standard."),
+        fractionDigits: z.number().int().min(0).max(12).optional().describe("Default 4."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ value, from, to, profile, fractionDigits }) =>
+      run(() => json({ ...convertWeight(value, from, to, { profile, fractionDigits }) })),
+  );
+
+  server.registerTool(
+    "gold_price",
+    {
+      title: "Price a piece of gold",
+      description:
+        "Price gold jewellery from its weight: metal price, making charge (মজুরি) and VAT, all exact to the paisa. You must supply the price per ভরি; there is no default price and no default VAT, so ask the user for the current rate rather than guessing.",
+      inputSchema: {
+        weight: z.string().describe('Weight with units, e.g. "১ ভরি ৮ আনা".'),
+        pricePerVori: numeric.describe("Price of one ভরি in taka."),
+        makingChargePercent: numeric.optional().describe("Making charge percent. Default 0."),
+        vatPercent: numeric.optional().describe("VAT percent. Default 0."),
+        profile: z.enum(["bajus", "tola"]).optional().describe("Default bajus."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ weight, ...opts }) => run(() => json(goldPrice(weight, opts))),
   );
 
   return server;
