@@ -43,3 +43,15 @@ export { compactNumber } from "./compact.js";
 export type { CompactNumberOptions } from "./compact.js";
 export { parseAmount } from "./amount.js";
 export { GREGORIAN_MONTHS } from "./data.js";
+export { splitGraphemes, graphemeLength, truncateText } from "./graphemes.js";
+export type { TruncateOptions } from "./graphemes.js";
+export { checkBangla, normalizeBangla } from "./health.js";
+export type {
+  BanglaIssue,
+  BanglaIssueCode,
+  BanglaReport,
+  IssueSeverity,
+  NormalizeBanglaOptions,
+} from "./health.js";
+export { banglaSearchKey, banglaSortKey, compareBangla, LOOSE_FOLDS } from "./searchkey.js";
+export type { SearchKeyOptions } from "./searchkey.js";

@@ -85,6 +85,7 @@
         margin-bottom: 4px;
       }
       input,
+      textarea,
       select {
         font: inherit;
         width: 100%;
@@ -134,6 +135,30 @@
         padding: 12px;
         overflow-x: auto;
         font-size: 13px;
+      }
+      textarea {
+        resize: vertical;
+      }
+      .issues {
+        list-style: none;
+        padding: 0;
+        margin: 12px 0 0;
+        font-size: 14px;
+      }
+      .issues li {
+        padding: 6px 0;
+        border-top: 1px solid var(--line);
+      }
+      .issues b {
+        font-family: monospace;
+        font-size: 12px;
+        margin-right: 8px;
+      }
+      .sev-error b {
+        color: var(--bad);
+      }
+      .sev-warning b {
+        color: #b26a00;
       }
       footer {
         margin-top: 32px;
@@ -266,6 +291,20 @@
       </section>
 
       <section>
+        <h2>Text health check</h2>
+        <div class="row">
+          <div>
+            <label for="hc"
+              >Paste Bangla text. The sample hides a zero-width space and a misplaced reph.</label
+            >
+            <textarea id="hc" rows="2"></textarea>
+          </div>
+        </div>
+        <dl id="hcOut"></dl>
+        <ul id="hcIssues" class="issues"></ul>
+      </section>
+
+      <section>
         <h2>Use it</h2>
         <pre>npm install bangla-kit</pre>
         <p>Or give Claude, Cursor or any MCP client the same functions as tools:</p>
@@ -358,6 +397,26 @@
           ];
         });
       }
+      function hc() {
+        attempt("hcOut", () => {
+          const t = $("hc").value;
+          const r = bk.checkBangla(t);
+          const list = $("hcIssues");
+          list.innerHTML = r.issues
+            .map(
+              (i) =>
+                `<li class="sev-${i.severity}"><b>${esc(i.code)}</b>at ${i.index}: ${esc(i.message)}${i.fix !== undefined ? " Fix: " + esc(JSON.stringify(i.fix)) : ""}</li>`,
+            )
+            .join("");
+          return [
+            ["Result", r.ok ? "Looks clean" : "Problems found", r.ok ? "ok" : "bad"],
+            ["Repaired", bk.normalizeBangla(t)],
+            ["Search key", bk.banglaSearchKey(t)],
+            ["Loose key", bk.banglaSearchKey(t, { loose: true })],
+            ["Characters", `${r.stats.graphemes} seen, ${t.length} in .length`],
+          ];
+        });
+      }
       function phone() {
         attempt("phoneOut", () => {
           const v = $("phone").value;
@@ -416,6 +475,8 @@
       wire(["words"], words);
       wire(["date", "time"], date);
       wire(["bdate"], bdate);
+      $("hc").value = "র্যাব\u200B বাড়ি ক্ষমা";
+      wire(["hc"], hc);
       wire(["phone"], phone);
       wire(["idVal", "idKind"], id);
       wire(["dist"], dist);

@@ -25,8 +25,10 @@ describe("bangla-kit MCP server", () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
       "bangla_date",
+      "bangla_search_key",
       "bd_district",
       "bd_phone",
+      "check_bangla",
       "clean_text",
       "compact_number",
       "convert_digits",
@@ -34,8 +36,10 @@ describe("bangla-kit MCP server", () => {
       "format_lakh",
       "from_bangla_date",
       "from_words",
+      "normalize_bangla",
       "parse_amount",
       "relative_time",
+      "sort_bangla",
       "to_ordinal",
       "to_taka",
       "to_words",
@@ -164,5 +168,36 @@ describe("bangla-kit MCP server", () => {
     ).toBe("1.5 crore");
     expect((await call("parse_amount", { text: "১২ লাখ ৫০ হাজার টাকা" })).text).toBe("1250000");
     expect((await call("parse_amount", { text: "5 apples" })).isError).toBe(true);
+  });
+
+  it("check_bangla reports problems with positions", async () => {
+    const r = JSON.parse((await call("check_bangla", { text: "বা\u200Bংলা" })).text);
+    expect(r.ok).toBe(false);
+    expect(r.issues[0]).toMatchObject({ code: "INVISIBLE_CHAR", index: 2, fix: "" });
+    expect(JSON.parse((await call("check_bangla", { text: "বাংলা" })).text).ok).toBe(true);
+  });
+
+  it("normalize_bangla repairs text", async () => {
+    expect((await call("normalize_bangla", { text: "র্যাব\u200B বাড়ি" })).text).toBe(
+      "র\u200D্যাব বাড়ি",
+    );
+    expect((await call("normalize_bangla", { text: "১2৩", digits: "bn" })).text).toBe("১২৩");
+    expect((await call("normalize_bangla", { text: "হঠাত্", khandaTa: "fix-all" })).text).toBe(
+      "হঠাৎ",
+    );
+  });
+
+  it("bangla_search_key matches look-alike text", async () => {
+    const a = (await call("bangla_search_key", { text: "বাড়ি\u200B" })).text;
+    expect(a).toBe((await call("bangla_search_key", { text: "বাড়ি" })).text);
+    const x = (await call("bangla_search_key", { text: "শ্রেণী", loose: true })).text;
+    expect(x).toBe((await call("bangla_search_key", { text: "শ্রেণি", loose: true })).text);
+  });
+
+  it("sort_bangla sorts in dictionary order", async () => {
+    const r = JSON.parse(
+      (await call("sort_bangla", { items: ["কৌ", "কা", "কখন", "কং", "অ"] })).text,
+    );
+    expect(r).toEqual(["অ", "কং", "কখন", "কা", "কৌ"]);
   });
 });

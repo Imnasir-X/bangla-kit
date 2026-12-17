@@ -25,6 +25,10 @@ import {
   relativeTime,
   compactNumber,
   parseAmount,
+  checkBangla,
+  normalizeBangla,
+  banglaSearchKey,
+  compareBangla,
 } from "bangla-kit";
 import pkg from "../package.json" with { type: "json" };
 
@@ -383,6 +387,76 @@ export function createServer(): McpServer {
       annotations: READ_ONLY,
     },
     async ({ text }) => run(() => parseAmount(text).value),
+  );
+
+  server.registerTool(
+    "check_bangla",
+    {
+      title: "Find hidden problems in Bangla text",
+      description:
+        "Find hidden problems in Bangla text that break search, sorting and rendering: invisible characters, misplaced ZWJ/ZWNJ, vowel signs in the wrong order (from PDFs), mixed nukta forms (ড় vs ড়), old khanda-ta, mixed digits. Returns JSON with positions, severity and suggested fixes.",
+      inputSchema: { text: z.string().describe("The Bangla text to check.") },
+      annotations: READ_ONLY,
+    },
+    async ({ text }) => run(() => json(checkBangla(text))),
+  );
+
+  server.registerTool(
+    "normalize_bangla",
+    {
+      title: "Repair Bangla text",
+      description:
+        "Repair Bangla text: remove invisible characters, put vowel signs after their consonant, fix doubled signs, write ৎ properly, turn a pipe into the dari (।) and apply Unicode NFC. Safe to run twice. Optionally convert digits.",
+      inputSchema: {
+        text: z.string().describe("The text to repair."),
+        nukta: z
+          .enum(["nfc", "precomposed"])
+          .optional()
+          .describe(
+            "nfc (default) writes ড় as ড+nukta. precomposed writes the single code points.",
+          ),
+        khandaTa: z
+          .enum(["fix-legacy", "fix-all"])
+          .optional()
+          .describe("fix-all also turns a word-final ত্ into ৎ."),
+        digits: z.enum(["bn", "en"]).optional().describe("Convert all digits to this script."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ text, nukta, khandaTa, digits }) =>
+      run(() => normalizeBangla(text, { nukta, khandaTa, digits })),
+  );
+
+  server.registerTool(
+    "bangla_search_key",
+    {
+      title: "Comparison key for Bangla text",
+      description:
+        "Make a comparison key so two spellings of the same Bangla text match: invisible characters and code point order are ignored, digits become ASCII, punctuation is dropped. Use loose to also match ই/ঈ, ন/ণ, শ/ষ/স and similar for fuzzy de-duplication.",
+      inputSchema: {
+        text: z.string(),
+        loose: z
+          .boolean()
+          .optional()
+          .describe("Also fold commonly confused letters. Default false."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ text, loose }) => run(() => banglaSearchKey(text, { loose })),
+  );
+
+  server.registerTool(
+    "sort_bangla",
+    {
+      title: "Sort words in Bangla dictionary order",
+      description:
+        "Sort a list of words or names in Bangla dictionary order (ঁ ং ঃ, vowels, consonants, vowel signs, conjuncts). Gives the same result on every system. Returns a JSON array.",
+      inputSchema: {
+        items: z.array(z.string()).max(1000).describe("Up to 1000 strings to sort."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ items }) => run(() => json([...items].sort(compareBangla))),
   );
 
   return server;
