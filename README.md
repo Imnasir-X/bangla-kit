@@ -75,6 +75,17 @@ banglaSearchKey("শ্রেণী", { loose: true }) === banglaSearchKey("শ�
 graphemeLength("ক্ষমা"); // 2, while "ক্ষমা".length is 5
 ```
 
+### SMS segments and cost
+
+```ts
+import { smsInfo } from "bangla-kit";
+
+smsInfo("আপনার OTP: 1234").segments; // 1 (Bangla needs UCS-2: 70 characters per SMS)
+smsInfo("ক".repeat(71)); // { encoding: "UCS-2", segments: 2, perSegment: 67, remaining: 63, ... }
+smsInfo("Tk 500 ৳").nonGsmChars; // ["৳"], one character that switches the message to Unicode
+smsInfo("ক".repeat(150), { costPerSegment: "0.25", recipients: 1000 }).cost; // "750.00"
+```
+
 ### Bangladeshi form fields
 
 ```ts
@@ -141,6 +152,7 @@ read-only and needs no API key.
 | `banglaSearchKey(s, opts?)`                                                                    | A key so look-alike spellings match. `loose: true` also folds ই/ঈ, ন/ণ, শ/ষ/স and similar                                                                                                                 |
 | `compareBangla(a, b)` / `banglaSortKey(s)`                                                     | Bangla dictionary order, the same in every browser and Node version (does not depend on ICU)                                                                                                              |
 | `splitGraphemes(s)` / `graphemeLength(s)` / `truncateText(s, max)`                             | Count, split and cut text by what people see: conjuncts, vowel signs and emoji stay whole                                                                                                                 |
+| `smsInfo(text, opts?)`                                                                         | SMS segments (GSM-7 160/153, UCS-2 70/67), characters that force Unicode, remaining space, exact cost for many recipients. Standard 3GPP counting; pass `limits` if your gateway counts differently       |
 | `fromWords(s)`                                                                                 | Bangla number words back to an exact number                                                                                                                                                               |
 | `toOrdinal(n, opts?)`                                                                          | প্রথম, দ্বিতীয় ... or ১ম, ২য়                                                                                                                                                                            |
 | `parsePhone(s)` / `isValidPhone(s)` / `normalizePhone(s)` / `formatPhone(s, opts?)`            | Bangladeshi mobile numbers in any format (+880, 880, 0, Bangla digits, spaces, dashes). Operator by prefix                                                                                                |

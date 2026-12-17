@@ -305,6 +305,23 @@
       </section>
 
       <section>
+        <h2>SMS counter</h2>
+        <div class="row">
+          <div>
+            <label for="sms">Message</label>
+            <textarea id="sms" rows="3"></textarea>
+          </div>
+          <div>
+            <label for="smsCost">Cost per SMS (taka)</label>
+            <input id="smsCost" value="0.25" inputmode="decimal" />
+            <label for="smsRcpt" style="margin-top: 8px">Recipients</label>
+            <input id="smsRcpt" value="1000" inputmode="numeric" />
+          </div>
+        </div>
+        <dl id="smsOut"></dl>
+      </section>
+
+      <section>
         <h2>Use it</h2>
         <pre>npm install bangla-kit</pre>
         <p>Or give Claude, Cursor or any MCP client the same functions as tools:</p>
@@ -417,6 +434,27 @@
           ];
         });
       }
+      function sms() {
+        attempt("smsOut", () => {
+          const r = bk.smsInfo($("sms").value, {
+            costPerSegment: $("smsCost").value,
+            recipients: Number($("smsRcpt").value),
+          });
+          return [
+            [
+              "Encoding",
+              r.encoding === "UCS-2" ? "UCS-2 (Unicode, 70 per SMS)" : "GSM-7 (160 per SMS)",
+            ],
+            ["Segments", `${r.segments} SMS, ${r.remaining} left in the last one`],
+            ["Characters", `${r.characters} (${r.units} units)`],
+            [
+              "Forced Unicode by",
+              r.nonGsmChars.length ? r.nonGsmChars.slice(0, 12).join(" ") : "nothing",
+            ],
+            ["Total cost", "৳ " + bk.formatLakh(r.cost, { digits: "bn" })],
+          ];
+        });
+      }
       function phone() {
         attempt("phoneOut", () => {
           const v = $("phone").value;
@@ -477,6 +515,8 @@
       wire(["bdate"], bdate);
       $("hc").value = "র্যাব\u200B বাড়ি ক্ষমা";
       wire(["hc"], hc);
+      $("sms").value = "আপনার OTP কোড 482913। ৫ মিনিটের মধ্যে ব্যবহার করুন।";
+      wire(["sms", "smsCost", "smsRcpt"], sms);
       wire(["phone"], phone);
       wire(["idVal", "idKind"], id);
       wire(["dist"], dist);

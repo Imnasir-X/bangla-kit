@@ -55,3 +55,5 @@ export type {
 } from "./health.js";
 export { banglaSearchKey, banglaSortKey, compareBangla, LOOSE_FOLDS } from "./searchkey.js";
 export type { SearchKeyOptions } from "./searchkey.js";
+export { smsInfo, GSM7_BASIC, GSM7_EXTENDED } from "./sms.js";
+export type { SmsInfo, SmsInfoOptions, SmsLimits, SmsEncoding } from "./sms.js";

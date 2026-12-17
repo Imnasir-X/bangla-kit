@@ -39,6 +39,7 @@ describe("bangla-kit MCP server", () => {
       "normalize_bangla",
       "parse_amount",
       "relative_time",
+      "sms_info",
       "sort_bangla",
       "to_ordinal",
       "to_taka",
@@ -199,5 +200,17 @@ describe("bangla-kit MCP server", () => {
       (await call("sort_bangla", { items: ["কৌ", "কা", "কখন", "কং", "অ"] })).text,
     );
     expect(r).toEqual(["অ", "কং", "কখন", "কা", "কৌ"]);
+  });
+
+  it("sms_info counts segments and cost", async () => {
+    const r = JSON.parse(
+      (await call("sms_info", { text: "ক".repeat(71), costPerSegment: "0.25", recipients: 1000 }))
+        .text,
+    );
+    expect(r).toMatchObject({ encoding: "UCS-2", segments: 2, perSegment: 67, cost: "500.00" });
+    expect(JSON.parse((await call("sms_info", { text: "Your OTP is 1234" })).text).encoding).toBe(
+      "GSM-7",
+    );
+    expect((await call("sms_info", { text: "আ", encoding: "gsm7" })).isError).toBe(true);
   });
 });

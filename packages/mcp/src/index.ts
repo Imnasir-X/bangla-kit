@@ -29,6 +29,7 @@ import {
   normalizeBangla,
   banglaSearchKey,
   compareBangla,
+  smsInfo,
 } from "bangla-kit";
 import pkg from "../package.json" with { type: "json" };
 
@@ -457,6 +458,26 @@ export function createServer(): McpServer {
       annotations: READ_ONLY,
     },
     async ({ items }) => run(() => json([...items].sort(compareBangla))),
+  );
+
+  server.registerTool(
+    "sms_info",
+    {
+      title: "Count SMS segments and cost",
+      description:
+        "Count SMS segments and cost for a message: GSM-7 (160 per SMS, 153 when split) vs UCS-2 (70 per SMS, 67 when split; all Bangla text), emoji as 2 units, and which characters forced Unicode. Use before sending bulk or OTP SMS in Bangladesh. Gateways differ, so treat the result as the standard 3GPP count.",
+      inputSchema: {
+        text: z.string().describe("The message."),
+        costPerSegment: numeric
+          .optional()
+          .describe("Price of one segment in taka, to get the total cost."),
+        recipients: z.number().int().min(1).optional().describe("Number of recipients. Default 1."),
+        encoding: z.enum(["auto", "gsm7", "ucs2"]).optional().describe("Default auto."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ text, costPerSegment, recipients, encoding }) =>
+      run(() => json(smsInfo(text, { costPerSegment, recipients, encoding }))),
   );
 
   return server;
