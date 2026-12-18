@@ -1,0 +1,383 @@
+{
+  "_note": "Pairs for the Bijoy converter. 'reference' pairs are examples published in the READMEs of MIT converters. 'engine-generated' pairs were produced by this library and only prove it is self-consistent. NOTHING here is owner-verified: a Bangla speaker with the real SutonnyMJ font must check every pair, then add their name to reviewedBy and flip confidence to 'owner-captured'.",
+  "_sources": [
+    "@abdalgolabs/ansi-unicode-converter (MIT)",
+    "bijoy-unicode-converter (MIT)",
+    "@kovapdf/bijoy-unicode README (MIT)"
+  ],
+  "reviewedBy": [],
+  "cases": [
+    {
+      "unicode": "আমার সোনার বাংলা",
+      "bijoy": "Avgvi †mvbvi evsjv",
+      "tags": ["readme-example"],
+      "confidence": "reference"
+    },
+    {
+      "unicode": "শিক্ষা",
+      "bijoy": "wkÿv",
+      "tags": ["readme-example"],
+      "confidence": "reference"
+    },
+    {
+      "unicode": "বাংলাদেশ সরকার",
+      "bijoy": "evsjv‡`k miKvi",
+      "tags": ["readme-example"],
+      "confidence": "reference"
+    },
+    {
+      "unicode": "কে",
+      "bijoy": "†K",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "কো",
+      "bijoy": "†Kv",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "কৌ",
+      "bijoy": "†KŠ",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "কি",
+      "bijoy": "wK",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "কী",
+      "bijoy": "Kx",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "কু",
+      "bijoy": "Kz",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "কূ",
+      "bijoy": "K‚",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "কৃ",
+      "bijoy": "K…",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "ক্ষ",
+      "bijoy": "ÿ",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "জ্ঞ",
+      "bijoy": "Á",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "কর্ম",
+      "bijoy": "Kg©",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "কার্য",
+      "bijoy": "Kvh©",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "কীর্তি",
+      "bijoy": "KxwZ©",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "পূর্বে",
+      "bijoy": "c~‡e©",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "ধর্মে",
+      "bijoy": "a‡g©",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "প্রিয়",
+      "bijoy": "wcÖq",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "প্রেম",
+      "bijoy": "†cÖg",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "গ্রাম",
+      "bijoy": "MÖvg",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "ক্রিকেট",
+      "bijoy": "wµ‡KU",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "র‍্যাব",
+      "bijoy": "i¨ve",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "ব্যাংক",
+      "bijoy": "e¨vsK",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "রু",
+      "bijoy": "iæ",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "রূপ",
+      "bijoy": "iƒc",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "শুভ",
+      "bijoy": "ïf",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "হৃদয়",
+      "bijoy": "ü`q",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "স্বাধীনতা",
+      "bijoy": "¯^vaxbZv",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "সন্ধ্যা",
+      "bijoy": "mÜ¨v",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "উজ্জ্বল",
+      "bijoy": "D¾¡j",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "স্মৃতি",
+      "bijoy": "¯§„wZ",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "রাষ্ট্র",
+      "bijoy": "ivóª",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "উৎসব",
+      "bijoy": "Drme",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "চাঁদ",
+      "bijoy": "Puv`",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "দুঃখ",
+      "bijoy": "`ytL",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "সংবিধান",
+      "bijoy": "msweavb",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "বাড়ি",
+      "bijoy": "evwo",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "আষাঢ়",
+      "bijoy": "Avlvp",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "নয়",
+      "bijoy": "bq",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "১২৩৪৫",
+      "bijoy": "12345",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "মুক্তিযুদ্ধ",
+      "bijoy": "gyw³hy×",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "বিজ্ঞান",
+      "bijoy": "weÁvb",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "একুশে",
+      "bijoy": "GKz‡k",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "ফেব্রুয়ারি",
+      "bijoy": "†deªyqvwi",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "বাংলাদেশ",
+      "bijoy": "evsjv‡`k",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "ঢাকা",
+      "bijoy": "XvKv",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "চট্টগ্রাম",
+      "bijoy": "PÆMÖvg",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "কুমিল্লা",
+      "bijoy": "Kzwgjøv",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "শিক্ষা বোর্ড",
+      "bijoy": "wkÿv †evW©",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "বঙ্গবন্ধু",
+      "bijoy": "e½eÜz",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "সোনার বাংলা",
+      "bijoy": "†mvbvi evsjv",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "আমি তোমাকে ভালোবাসি",
+      "bijoy": "Avwg †Zvgv‡K fv‡jvevwm",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "মাতৃভাষা",
+      "bijoy": "gvZ…fvlv",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "রবীন্দ্রনাথ ঠাকুর",
+      "bijoy": "iex›`ªbv_ VvKzi",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "নজরুল ইসলাম",
+      "bijoy": "bRiæj Bmjvg",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "প্রধানমন্ত্রী",
+      "bijoy": "cÖavbgš¿x",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "বিশ্ববিদ্যালয়",
+      "bijoy": "wek¦we`¨vjq",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "দুর্নীতি",
+      "bijoy": "`yb©xwZ",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "অর্থনীতি",
+      "bijoy": "A_©bxwZ",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "সাংবিধানিক",
+      "bijoy": "mvsweavwbK",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    },
+    {
+      "unicode": "গণপ্রজাতন্ত্রী বাংলাদেশ সরকার",
+      "bijoy": "MYcÖRvZš¿x evsjv‡`k miKvi",
+      "tags": ["engine-generated"],
+      "confidence": "engine-generated"
+    }
+  ]
+}

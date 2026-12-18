@@ -25,13 +25,35 @@ describe("bangla-kit MCP server", () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
       "bangla_date",
+      "bangla_search_key",
+      "bangla_slug",
+      "bd_district",
+      "bd_phone",
+      "bijoy_to_unicode",
+      "check_bangla",
       "clean_text",
+      "compact_number",
       "convert_digits",
+      "convert_gold",
+      "convert_land",
+      "convert_weight",
+      "format_bangla_datetime",
       "format_lakh",
+      "from_bangla_date",
       "from_words",
+      "gold_price",
+      "normalize_bangla",
+      "parse_amount",
+      "relative_time",
+      "repair_bangla_text",
+      "romanize_bangla",
+      "sms_info",
+      "sort_bangla",
       "to_ordinal",
       "to_taka",
       "to_words",
+      "unicode_to_bijoy",
+      "validate_bd_id",
     ]);
     for (const t of tools) {
       expect(t.description?.length).toBeGreaterThan(30);
@@ -73,5 +95,199 @@ describe("bangla-kit MCP server", () => {
     const r = await call("to_words", { number: "abc" });
     expect(r.isError).toBe(true);
     expect(r.text).toMatch(/^Error:/);
+  });
+
+  it("bd_phone normalises and names the operator", async () => {
+    const r = JSON.parse((await call("bd_phone", { number: "০১৭১২-৩৪৫৬৭৮" })).text);
+    expect(r).toMatchObject({
+      valid: true,
+      e164: "+8801712345678",
+      operator: "Grameenphone",
+      display: "01712-345678",
+      displayInternational: "+880 1712-345678",
+      displayBangla: "০১৭১২-৩৪৫৬৭৮",
+    });
+    const bad = JSON.parse((await call("bd_phone", { number: "01212345678" })).text);
+    expect(bad.valid).toBe(false);
+    expect(bad.reason).toMatch(/Not a valid/);
+  });
+
+  it("validate_bd_id checks each kind", async () => {
+    const v = async (kind: string, value: string) =>
+      JSON.parse((await call("validate_bd_id", { kind, value })).text);
+    expect(await v("nid", "19902691234567890")).toMatchObject({ valid: true, birthYear: 1990 });
+    expect((await v("nid", "123")).valid).toBe(false);
+    expect((await v("tin", "123456789012")).valid).toBe(true);
+    expect((await v("bin", "000123456")).valid).toBe(true);
+    expect((await v("postcode", "0123")).valid).toBe(false);
+    expect((await v("bkash", "01812345678")).valid).toBe(true);
+    expect((await v("rocket", "01812345678")).valid).toBe(false);
+  });
+
+  it("bd_district looks up districts and divisions", async () => {
+    expect(JSON.parse((await call("bd_district", { district: "Comilla" })).text)).toMatchObject({
+      en: "Cumilla",
+      bn: "কুমিল্লা",
+      division: "Chattogram",
+    });
+    expect(JSON.parse((await call("bd_district", { division: "Sylhet" })).text)).toHaveLength(4);
+    expect(JSON.parse((await call("bd_district", {})).text)).toHaveLength(8);
+    const miss = await call("bd_district", { district: "Atlantis" });
+    expect(miss.isError).toBe(true);
+  });
+
+  it("from_bangla_date reads text or parts", async () => {
+    expect(JSON.parse((await call("from_bangla_date", { text: "২২ কার্তিক ১৪৩৩" })).text).iso).toBe(
+      "2026-11-07",
+    );
+    const parts = await call("from_bangla_date", { year: 1433, month: 1, day: 1 });
+    expect(JSON.parse(parts.text).iso).toBe("2026-04-14");
+    expect((await call("from_bangla_date", { year: 1433 })).isError).toBe(true);
+  });
+
+  it("format_bangla_datetime writes dates and times", async () => {
+    const f = async (a: Record<string, unknown>) => (await call("format_bangla_datetime", a)).text;
+    expect(await f({ datetime: "2026-12-16" })).toBe("বুধবার, ১৬ ডিসেম্বর ২০২৬");
+    expect(await f({ datetime: "2026-12-16", weekday: false })).toBe("১৬ ডিসেম্বর ২০২৬");
+    expect(await f({ datetime: "2026-12-14T16:30:00+06:00" })).toBe(
+      "সোমবার, ১৪ ডিসেম্বর ২০২৬, বিকাল ৪:৩০",
+    );
+    expect(await f({ datetime: "2026-12-14T16:30:00+06:00", timeStyle: "none" })).toBe(
+      "সোমবার, ১৪ ডিসেম্বর ২০২৬",
+    );
+    expect(await f({ datetime: "07:00", timeStyle: "words" })).toBe("সকাল ৭টা");
+    expect(await f({ datetime: "19:45" })).toBe("সন্ধ্যা ৭:৪৫");
+    expect(await f({})).toMatch(/,/);
+  });
+
+  it("relative_time, compact_number and parse_amount", async () => {
+    expect(
+      (
+        await call("relative_time", {
+          datetime: "2026-12-11T12:00:00Z",
+          base: "2026-12-14T12:00:00Z",
+        })
+      ).text,
+    ).toBe("৩ দিন আগে");
+    expect((await call("relative_time", { datetime: new Date().toISOString() })).text).toBe(
+      "এইমাত্র",
+    );
+    expect((await call("compact_number", { number: 12500000 })).text).toBe("১.৩ কোটি");
+    expect(
+      (await call("compact_number", { number: "15000000", digits: "en", units: "en" })).text,
+    ).toBe("1.5 crore");
+    expect((await call("parse_amount", { text: "১২ লাখ ৫০ হাজার টাকা" })).text).toBe("1250000");
+    expect((await call("parse_amount", { text: "5 apples" })).isError).toBe(true);
+  });
+
+  it("check_bangla reports problems with positions", async () => {
+    const r = JSON.parse((await call("check_bangla", { text: "বা\u200Bংলা" })).text);
+    expect(r.ok).toBe(false);
+    expect(r.issues[0]).toMatchObject({ code: "INVISIBLE_CHAR", index: 2, fix: "" });
+    expect(JSON.parse((await call("check_bangla", { text: "বাংলা" })).text).ok).toBe(true);
+  });
+
+  it("normalize_bangla repairs text", async () => {
+    expect((await call("normalize_bangla", { text: "র্যাব\u200B বাড়ি" })).text).toBe(
+      "র\u200D্যাব বাড়ি",
+    );
+    expect((await call("normalize_bangla", { text: "১2৩", digits: "bn" })).text).toBe("১২৩");
+    expect((await call("normalize_bangla", { text: "হঠাত্", khandaTa: "fix-all" })).text).toBe(
+      "হঠাৎ",
+    );
+  });
+
+  it("bangla_search_key matches look-alike text", async () => {
+    const a = (await call("bangla_search_key", { text: "বাড়ি\u200B" })).text;
+    expect(a).toBe((await call("bangla_search_key", { text: "বাড়ি" })).text);
+    const x = (await call("bangla_search_key", { text: "শ্রেণী", loose: true })).text;
+    expect(x).toBe((await call("bangla_search_key", { text: "শ্রেণি", loose: true })).text);
+  });
+
+  it("sort_bangla sorts in dictionary order", async () => {
+    const r = JSON.parse(
+      (await call("sort_bangla", { items: ["কৌ", "কা", "কখন", "কং", "অ"] })).text,
+    );
+    expect(r).toEqual(["অ", "কং", "কখন", "কা", "কৌ"]);
+  });
+
+  it("sms_info counts segments and cost", async () => {
+    const r = JSON.parse(
+      (await call("sms_info", { text: "ক".repeat(71), costPerSegment: "0.25", recipients: 1000 }))
+        .text,
+    );
+    expect(r).toMatchObject({ encoding: "UCS-2", segments: 2, perSegment: 67, cost: "500.00" });
+    expect(JSON.parse((await call("sms_info", { text: "Your OTP is 1234" })).text).encoding).toBe(
+      "GSM-7",
+    );
+    expect((await call("sms_info", { text: "আ", encoding: "gsm7" })).isError).toBe(true);
+  });
+
+  it("converts land, gold and weight", async () => {
+    const land = JSON.parse(
+      (await call("convert_land", { value: 5, from: "কাঠা", to: "sqft" })).text,
+    );
+    expect(land).toMatchObject({ value: "3600", profile: "standard", verified: false });
+    const text = JSON.parse(
+      (await call("convert_land", { value: "২ বিঘা ৫ কাঠা", to: "কাঠা" })).text,
+    );
+    expect(text.value).toBe("45");
+    expect(
+      JSON.parse((await call("convert_gold", { value: 1, from: "vori", to: "gram" })).text).value,
+    ).toBe("11.664");
+    expect(
+      JSON.parse((await call("convert_weight", { value: 1, from: "মণ", to: "সের" })).text).value,
+    ).toBe("40");
+    expect((await call("convert_land", { value: 1, from: "nope", to: "sqft" })).isError).toBe(true);
+  });
+
+  it("gold_price needs the price and adds no default VAT", async () => {
+    const r = JSON.parse(
+      (
+        await call("gold_price", {
+          weight: "১ ভরি ৮ আনা",
+          pricePerVori: "150000",
+          makingChargePercent: 10,
+          vatPercent: 5,
+        })
+      ).text,
+    );
+    expect(r).toMatchObject({
+      base: "225000.00",
+      making: "22500.00",
+      vat: "12375.00",
+      total: "259875.00",
+    });
+    expect(
+      JSON.parse((await call("gold_price", { weight: "1 vori", pricePerVori: 100 })).text).vat,
+    ).toBe("0.00");
+  });
+
+  it("romanises and slugs", async () => {
+    expect((await call("romanize_bangla", { text: "কুমিল্লা" })).text).toBe("Cumilla");
+    expect((await call("romanize_bangla", { text: "বাংলাদেশ", scheme: "iso" })).text).toBe(
+      "bāṁlādēśa",
+    );
+    expect((await call("romanize_bangla", { text: "আমার বাংলা", capitalize: "words" })).text).toBe(
+      "Amar Bangla",
+    );
+    expect((await call("bangla_slug", { text: "আমার সোনার বাংলা" })).text).toBe(
+      "amar-sonar-bangla",
+    );
+    expect((await call("bangla_slug", { text: "a b", existing: ["a-b"] })).text).toBe("a-b-2");
+    expect((await call("bangla_slug", { text: "!!!" })).isError).toBe(true);
+  });
+
+  it("converts Bijoy both ways and repairs pasted text", async () => {
+    expect((await call("bijoy_to_unicode", { text: "Avgvi †mvbvi evsjv" })).text).toBe(
+      "আমার সোনার বাংলা",
+    );
+    expect((await call("unicode_to_bijoy", { text: "আমার সোনার বাংলা" })).text).toBe(
+      "Avgvi †mvbvi evsjv",
+    );
+    expect((await call("unicode_to_bijoy", { text: "abc", latin: "error" })).isError).toBe(true);
+    expect((await call("bijoy_to_unicode", { text: "w", strict: true })).isError).toBe(true);
+    const r = JSON.parse((await call("repair_bangla_text", { text: "evsjv‡`k wkÿv" })).text);
+    expect(r).toEqual({ text: "বাংলাদেশ শিক্ষা", mode: "bijoy", changed: true });
   });
 });
