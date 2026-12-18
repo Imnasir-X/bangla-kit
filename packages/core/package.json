@@ -1,6 +1,6 @@
 {
   "name": "bangla-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Accurate, zero-dependency Bangla and Bangladesh utilities: number to words, taka cheque text, lakh/crore formatting, digits, text cleanup, the Bangladesh calendar, SMS counts, land and gold units, romanisation, a beta Bijoy converter, plus phone, NID, TIN, BIN, postcode, mobile wallet and district validation.",
   "license": "MIT",
   "author": "Nasir Khan (https://github.com/Imnasir-X)",
