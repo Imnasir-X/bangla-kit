@@ -1,6 +1,6 @@
 # bangla-kit
 
-Accurate Bangla numbers, taka, digits, text and dates, plus the Bangladeshi form fields every app needs (mobile numbers, NID, TIN, BIN, postcodes, bKash/Nagad accounts, districts). For JavaScript, and as an MCP server so AI assistants get them right too.
+Accurate Bangla numbers, taka, digits, text and dates, plus the Bangladeshi form fields every app needs (mobile numbers, NID, TIN, BIN, postcodes, bKash/Nagad accounts, districts). It also finds hidden characters in Bangla text, counts SMS segments and cost, converts land, gold and weight units, writes place names in English letters, makes URL slugs, and converts Bijoy text (beta). For JavaScript, and as an MCP server with 30 tools so AI assistants get them right too.
 
 **[Try it in the browser](https://imnasir-x.github.io/bangla-kit/)**
 
@@ -181,10 +181,10 @@ const Checkout = z.object({
 Then ask: "Write ৳12,50,000.75 on a cheque in Bangla." The assistant calls `to_taka` and gets
 `বারো লক্ষ পঞ্চাশ হাজার টাকা পঁচাত্তর পয়সা মাত্র`, exactly.
 
-It can also check a customer's phone number ("is 01612-345678 valid, and which operator?"),
-look up a district from an old spelling, or check the format of an NID, TIN or bKash number,
-so an assistant filling in or reviewing a Bangladeshi form doesn't guess. Every tool is local,
-read-only and needs no API key.
+The server exposes 30 tools. It can check a customer's phone number ("is 01612-345678 valid, and which operator?"),
+look up a district from an old spelling, count the SMS segments in a Bangla message, convert কাঠা to square feet,
+or turn Bijoy text from an old Word file into Unicode. Every tool is local, read-only and needs no API key.
+The full list is in [packages/mcp/README.md](packages/mcp/README.md).
 
 ## API
 
@@ -256,7 +256,7 @@ pnpm build
 ## Roadmap
 
 - West Bengal calendar option (needs astronomical month boundaries, planned with verified tables)
-- Bijoy (SutonnyMJ) to Unicode conversion, Bangla slugs and search normalisation
+- A second native-speaker check of the Bijoy glyph table and the regional land, gold and weight values
 - Upazila data
 - PHP and Python ports
 
