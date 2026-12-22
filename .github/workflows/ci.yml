@@ -30,7 +30,7 @@ jobs:
       - run: pnpm coverage
 
   python:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # the newest image that still has Python 3.9
     strategy:
       fail-fast: false
       matrix:
