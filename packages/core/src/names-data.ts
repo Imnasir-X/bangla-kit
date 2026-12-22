@@ -338,3 +338,15 @@ export const LATIN_ACCENTS: Readonly<Record<string, string>> = Object.fromEntrie
     .split(" ")
     .map((p) => [[...p][0] as string, [...p][1] as string]),
 );
+
+/** Sounds that share a letter in the keys used to find candidate pairs. */
+export const COARSE: Readonly<Record<string, string>> = {
+  Q: "S",
+  C: "S",
+  Z: "J",
+  V: "B",
+  F: "P",
+  X: "N",
+  G: "K",
+  D: "T",
+};

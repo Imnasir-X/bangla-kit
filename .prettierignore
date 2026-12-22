@@ -2,3 +2,5 @@ dist
 coverage
 pnpm-lock.yaml
 CHANGELOG.md
+spec/cases
+**/data.json

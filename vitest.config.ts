@@ -5,7 +5,7 @@ export default defineConfig({
     alias: { "bangla-kit": new URL("./packages/core/src/index.ts", import.meta.url).pathname },
   },
   test: {
-    include: ["packages/*/test/**/*.test.ts"],
+    include: ["packages/*/test/**/*.test.ts", "spec/*.test.ts"],
     coverage: {
       provider: "v8",
       include: ["packages/*/src/**/*.ts"],

@@ -1,5 +1,6 @@
 import {
   BN_SOUNDS,
+  COARSE,
   LATIN_ACCENTS,
   LATIN_SOUNDS,
   LETTER_NAMES,
@@ -658,17 +659,6 @@ export function matchNames(a: string, b: string, opts: MatchNamesOptions = {}): 
     return evidence >= 70 ? "match" : "review";
   }
 }
-
-const COARSE: Readonly<Record<string, string>> = {
-  Q: "S",
-  C: "S",
-  Z: "J",
-  V: "B",
-  F: "P",
-  X: "N",
-  G: "K",
-  D: "T",
-};
 
 /**
  * Keys for finding candidate pairs in a large list without comparing every name with every other.

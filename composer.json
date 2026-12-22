@@ -1,0 +1,24 @@
+{
+    "name": "bangla-kit/bangla-kit",
+    "description": "Match names across Bangla and English, cut SMS cost, convert Bijoy documents to Unicode, and write numbers, taka, phone and NID numbers. Offline.",
+    "type": "library",
+    "keywords": ["bangla", "bengali", "bangladesh", "bijoy", "unicode", "name-matching", "sms", "taka", "nid"],
+    "homepage": "https://github.com/Imnasir-X/bangla-kit",
+    "license": "MIT",
+    "authors": [{ "name": "Nasir Khan" }],
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "ext-mbstring": "*"
+    },
+    "suggest": {
+        "ext-zip": "Needed to convert Word, Excel and PowerPoint files",
+        "ext-intl": "Unicode normalisation for letters outside Bangla"
+    },
+    "autoload": {
+        "psr-4": { "BanglaKit\\": "packages/php/src/" }
+    },
+    "scripts": {
+        "test": "php packages/php/tests/run.php"
+    }
+}
