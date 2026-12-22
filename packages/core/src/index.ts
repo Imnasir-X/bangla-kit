@@ -87,3 +87,13 @@ export type {
   RepairOptions,
   RepairResult,
 } from "./bijoy.js";
+export { matchNames, nameKeys } from "./names.js";
+export type {
+  MatchNamesOptions,
+  NameMatch,
+  NameReason,
+  NameReasonCode,
+  NameVerdict,
+} from "./names.js";
+export { optimizeSms } from "./sms-optimize.js";
+export type { OptimizeSmsOptions, SmsChange, SmsChangeCode, SmsPlan } from "./sms-optimize.js";

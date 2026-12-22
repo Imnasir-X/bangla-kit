@@ -1,11 +1,13 @@
 import { defineConfig } from "tsup";
 
-export default defineConfig({
-  entry: ["src/index.ts", "src/zod.ts"],
-  format: ["esm", "cjs"],
-  dts: true,
-  sourcemap: true,
-  clean: true,
-  treeshake: true,
-  target: "es2022",
-});
+const shared = { sourcemap: true, treeshake: true, target: "es2022" } as const;
+
+export default defineConfig([
+  {
+    ...shared,
+    entry: ["src/index.ts", "src/zod.ts", "src/office.ts"],
+    format: ["esm", "cjs"],
+    dts: true,
+  },
+  { ...shared, entry: ["src/cli.ts"], format: ["esm"], sourcemap: false, platform: "node" },
+]);
