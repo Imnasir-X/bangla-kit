@@ -30,9 +30,11 @@ jobs:
       - run: pnpm --filter bangla-kit build
       - name: Assemble site
         run: |
-          mkdir -p _site/lib
-          cp docs/playground/index.html _site/
+          mkdir -p _site
+          cp -r docs/playground/. _site/
+          mkdir -p _site/lib _site/data
           cp packages/core/dist/*.js _site/lib/
+          cp packages/core/test/fixtures/*.json _site/data/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

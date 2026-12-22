@@ -27,6 +27,11 @@ has yet checked each glyph against the real SutonnyMJ font. Specifically unverif
 
 ## How to verify (needs a Windows or LibreOffice machine with SutonnyMJ, or any old Bijoy .doc)
 
+The quick way: open the [review page](https://imnasir-x.github.io/bangla-kit/review/#bijoy) on a
+computer that has SutonnyMJ. It draws each Bijoy word in your font next to the Unicode word, and you
+say whether they match. That checks reading Bijoy. To check **writing** Bijoy (points 2 and 3 above),
+type the words yourself:
+
 1. Open the golden file. For each Unicode word, type it with a Bijoy keyboard in SutonnyMJ.
 2. Switch the font to Arial and copy the visible characters. Those are the Bijoy characters.
 3. Compare with the `bijoy` value. Fix the table, or the fixture, where they differ.

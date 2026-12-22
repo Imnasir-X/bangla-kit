@@ -2,6 +2,8 @@ import { describe, expect, it, beforeAll } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createServer } from "../src/index.js";
+import pkg from "../package.json";
+import server from "../server.json";
 
 let client: Client;
 
@@ -289,5 +291,11 @@ describe("bangla-kit MCP server", () => {
     expect((await call("bijoy_to_unicode", { text: "w", strict: true })).isError).toBe(true);
     const r = JSON.parse((await call("repair_bangla_text", { text: "evsjv‡`k wkÿv" })).text);
     expect(r).toEqual({ text: "বাংলাদেশ শিক্ষা", mode: "bijoy", changed: true });
+  });
+
+  it("server.json is accepted by the MCP registry", () => {
+    expect(server.description.length).toBeLessThanOrEqual(100);
+    expect(server.name).toBe(pkg.mcpName);
+    expect(server.packages[0]?.identifier).toBe(pkg.name);
   });
 });

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bangla SMS calculator: characters, parts and cost | বাংলা এসএমএস হিসাব</title>
+    <meta
+      name="description"
+      content="Count the parts and the cost of a Bangla or English SMS before you send it, and find the hidden character that doubles the bill. বাংলা এসএমএসের অক্ষর ও খরচ হিসাব।"
+    />
+    <link rel="canonical" href="https://imnasir-x.github.io/bangla-kit/sms-calculator/" />
+    <meta property="og:title" content="Bangla SMS calculator: characters, parts and cost" />
+    <meta
+      property="og:description"
+      content="A Bangla SMS holds 70 characters, not 160. Check before you send. বাংলা এসএমএসের খরচ হিসাব।"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://imnasir-x.github.io/bangla-kit/sms-calculator/" />
+    <meta property="og:image" content="https://imnasir-x.github.io/bangla-kit/og/sms.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="../site.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Bangla SMS calculator</h1>
+        <p lang="bn">পাঠানোর আগেই জানুন আপনার বার্তা কয়টি এসএমএস হবে এবং কত খরচ হবে।</p>
+        <p>Your message stays in your browser: nothing is sent or stored.</p>
+        <nav>
+          <a href="../">All tools</a>
+          <a href="../bijoy-to-unicode/">Bijoy to Unicode</a>
+          <a href="https://github.com/Imnasir-X/bangla-kit">Source code</a>
+        </nav>
+      </header>
+
+      <section>
+        <label for="msg">Message</label>
+        <textarea id="msg" rows="5"></textarea>
+        <div class="three">
+          <div>
+            <label for="rcpt">Recipients</label>
+            <input id="rcpt" value="1000" inputmode="numeric" />
+          </div>
+          <div>
+            <label for="bnRate">Price per Bangla SMS (taka)</label>
+            <input id="bnRate" value="0.25" inputmode="decimal" />
+          </div>
+          <div>
+            <label for="enRate">Price per English SMS (taka)</label>
+            <input id="enRate" value="0.25" inputmode="decimal" />
+          </div>
+        </div>
+        <p class="hint">The prices are examples. Enter the rates your SMS provider charges you.</p>
+      </section>
+
+      <section aria-live="polite">
+        <div class="total" id="total"></div>
+        <dl id="out" style="margin-top: 12px"></dl>
+        <div id="tip" hidden>
+          <p class="notice" id="tipText"></p>
+          <div class="actions"><button class="primary" id="fix">Use the cheaper text</button></div>
+        </div>
+        <ol class="parts" id="parts"></ol>
+      </section>
+
+      <section>
+        <h2>How SMS length works</h2>
+        <p>
+          An SMS made only of basic English characters holds 160. If it is longer, each part holds
+          153. One Bangla letter, a curly quote, the ৳ sign or an emoji switches the whole message
+          to Unicode, which holds 70, or 67 per part. Vowel signs and hasanta count as characters,
+          so ক্ষি counts as 4.
+        </p>
+        <p>
+          This follows the 3GPP standard most gateways use. A few providers count differently, so
+          compare one invoice before you plan a large campaign.
+        </p>
+      </section>
+
+      <section lang="bn">
+        <h2>সাধারণ প্রশ্ন</h2>
+        <h3>একটি বাংলা এসএমএসে কত অক্ষর যায়?</h3>
+        <p>
+          ৭০টি। বার্তা এর চেয়ে বড় হলে প্রতি অংশে ৬৭টি। কার, ফলা ও হসন্তও আলাদা অক্ষর হিসেবে গোনা
+          হয়।
+        </p>
+        <h3>ইংরেজি বার্তার খরচ হঠাৎ বেড়ে যায় কেন?</h3>
+        <p>
+          বার্তায় একটি বাংলা অক্ষর, ৳ চিহ্ন, ইমোজি বা Word থেকে আসা বাঁকা উদ্ধৃতি চিহ্ন থাকলেই পুরো
+          বার্তা ইউনিকোড হয়ে যায়। তখন ১৬০ অক্ষরের বদলে ৭০ অক্ষরে একটি এসএমএস ধরা হয়।
+        </p>
+      </section>
+
+      <footer>
+        Made with <a href="https://github.com/Imnasir-X/bangla-kit">bangla-kit</a>, an open-source
+        Bangla library. Developers: <code>smsInfo()</code> in <code>npm install bangla-kit</code>
+      </footer>
+    </main>
+
+    <script type="module">
+      import { smsInfo, formatLakh } from "../lib/index.js";
+
+      const $ = (id) => document.getElementById(id);
+      const digits = (id) => $(id).value.replace(/[\s,]/g, "");
+
+      // Characters that force Unicode and have a plain twin with the same meaning.
+      const PLAIN = {
+        "\u201C": '"',
+        "\u201D": '"',
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u2013": "-",
+        "\u2014": "-",
+        "\u2026": "...",
+        "\u2022": "-",
+        "\u00A0": " ",
+        "\u200B": "",
+        "\uFEFF": "",
+        "\u2060": "",
+        "\u09F3": "Tk ",
+      };
+      const NAMES = {
+        "\u200B": "hidden space",
+        "\uFEFF": "hidden mark",
+        "\u2060": "hidden joiner",
+        "\u00A0": "non-breaking space",
+      };
+      const plain = (s) => [...s].map((c) => PLAIN[c] ?? c).join("");
+      const price = (text) => {
+        const rate = smsInfo(text).encoding === "UCS-2" ? "bnRate" : "enRate";
+        return smsInfo(text, {
+          costPerSegment: digits(rate) || "0",
+          recipients: Number(digits("rcpt")),
+          parts: true,
+        });
+      };
+      const row = (k, v) => {
+        const dt = document.createElement("dt");
+        const dd = document.createElement("dd");
+        dt.textContent = k;
+        dd.textContent = v;
+        return [dt, dd];
+      };
+
+      let cheaper = "";
+      function update() {
+        $("tip").hidden = true;
+        $("parts").replaceChildren();
+        $("out").replaceChildren();
+        const text = $("msg").value;
+        try {
+          const r = price(text);
+          $("total").textContent = `${r.segments} SMS each, ৳${formatLakh(r.cost)} in total`;
+          const unicode = r.encoding === "UCS-2";
+          $("out").append(
+            ...row("Type", unicode ? "Unicode" : "Basic English"),
+            ...row("Length", `${r.units} characters, ${r.remaining} left in the last SMS`),
+          );
+          const bangla = /[\u0980-\u09F2\u09F4-\u09FF]/.test(text);
+          if (unicode && !bangla)
+            $("out").append(
+              ...row("Made Unicode by", r.nonGsmChars.map((c) => NAMES[c] ?? c).join("  ")),
+            );
+          cheaper = plain(text);
+          const c = price(cheaper);
+          if (c.segments < r.segments || Number(c.cost) < Number(r.cost)) {
+            $("tip").hidden = false;
+            $("tipText").textContent =
+              `Replace the special characters with plain ones: ${c.segments} SMS each, ` +
+              `৳${formatLakh(c.cost)} in total.`;
+          }
+          if (r.segments > 1)
+            $("parts").replaceChildren(
+              ...r.parts.map((p) => {
+                const li = document.createElement("li");
+                li.textContent = p;
+                return li;
+              }),
+            );
+        } catch {
+          $("total").textContent = "Check the numbers above";
+        }
+      }
+      $("fix").addEventListener("click", () => {
+        $("msg").value = cheaper;
+        update();
+        $("msg").focus();
+      });
+      for (const id of ["msg", "rcpt", "bnRate", "enRate"]) $(id).addEventListener("input", update);
+      $("msg").value =
+        "Dear customer, your bill of ৳1,250 is due on 25 December. Please pay before the date to avoid a late fee. Thank you.";
+      update();
+    </script>
+  </body>
+</html>

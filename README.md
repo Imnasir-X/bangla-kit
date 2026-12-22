@@ -4,6 +4,10 @@ Accurate Bangla numbers, taka, digits, text and dates, plus the Bangladeshi form
 
 **[Try it in the browser](https://imnasir-x.github.io/bangla-kit/)**
 
+Free tools, nothing is uploaded: **[Bijoy to Unicode, Word files too](https://imnasir-x.github.io/bangla-kit/bijoy-to-unicode/)** · **[Bangla SMS cost calculator](https://imnasir-x.github.io/bangla-kit/sms-calculator/)**
+
+![The Bijoy converter turning old text into Unicode, and the SMS calculator halving the cost of a message](docs/demo.gif)
+
 [![npm](https://img.shields.io/npm/v/bangla-kit.svg)](https://www.npmjs.com/package/bangla-kit)
 [![CI](https://github.com/Imnasir-X/bangla-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Imnasir-X/bangla-kit/actions/workflows/ci.yml)
 [![coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](#tests)
@@ -259,6 +263,11 @@ pnpm build
 - A second native-speaker check of the Bijoy glyph table and the regional land, gold and weight values
 - Upazila data
 - PHP and Python ports
+
+## Help check the data
+
+Know Bangla, land measures, gold, or the old Bijoy font? You can check a list in about ten minutes,
+with no coding: see [docs/VERIFY.md](docs/VERIFY.md). Reviewers are credited by name.
 
 ## Contributing
 

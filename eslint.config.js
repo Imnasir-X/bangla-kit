@@ -9,5 +9,15 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { languageOptions: { globals: nodeGlobals } },
+  {
+    files: ["docs/playground/**/*.js"],
+    languageOptions: {
+      globals: Object.fromEntries(
+        "Blob Response DOMParser XMLSerializer TextDecoder TextEncoder CompressionStream DecompressionStream"
+          .split(" ")
+          .map((name) => [name, "readonly"]),
+      ),
+    },
+  },
   prettier,
 );
