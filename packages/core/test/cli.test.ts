@@ -2,6 +2,7 @@ import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { OFFICE_PLACES } from "../src/cli/convert.js";
 import { run } from "../src/cli/run.js";
 import { parseCsv, writeCsv } from "../src/internal/csv.js";
 import { zipFiles } from "../src/office.js";
@@ -96,6 +97,22 @@ describe("bangla-kit convert", () => {
       "a.docx",
       "a.docx-unicode.docx",
     ]);
+  });
+
+  it("converts one file by name", async () => {
+    await writeFile(join(dir, "a.docx"), await docx("evsjv"));
+    expect((await cli("convert", join(dir, "a.docx"))).out).toContain("1 converted");
+    expect(await readdir(dir)).toEqual(["a-unicode.docx", "a.docx"]);
+  });
+
+  it("says what to do with an old file when LibreOffice is not installed", async () => {
+    await writeFile(join(dir, "a.doc"), "x");
+    const places = OFFICE_PLACES.splice(0);
+    try {
+      expect((await cli("convert", dir)).out).toContain("Install LibreOffice");
+    } finally {
+      OFFICE_PLACES.push(...places);
+    }
   });
 
   it("explains mistakes", async () => {

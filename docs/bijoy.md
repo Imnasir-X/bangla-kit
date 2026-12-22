@@ -10,6 +10,21 @@
 - Round trips: 3,000 seeded random words go Unicode → Bijoy → Unicode unchanged, and canonical Bijoy
   survives Bijoy → Unicode → Bijoy. The converted text passes `checkBangla` with no errors.
 
+## Whole files
+
+`convertOffice` (in `bangla-kit/office`), `npx bangla-kit convert` and the
+[web page](https://imnasir-x.github.io/bangla-kit/bijoy-to-unicode/) convert .docx, .xlsx and .pptx
+files. The Python, PHP and Java versions do the same.
+
+- Only text in a Bijoy font is changed. The font comes from the text itself, its style, the document
+  default or the theme. Names ending in MJ are known. Name others with `--bijoy-font`.
+- Some things cannot be converted safely, so they are counted in the report: number cells in a Bijoy
+  font (they now show 123, not ১২৩), automatic list numbers, text inside formulas, and inserted symbols.
+- Old .doc, .xls and .ppt files need LibreOffice, or open them in Office and choose Save As.
+- **Tested with** files made by python-docx, openpyxl, python-pptx and LibreOffice. **Not yet tested**
+  with a real old Bijoy document, or by opening the result in Microsoft Office. If you have one, please
+  tell us what happened.
+
 ## What is not verified
 
 The glyph table (`packages/core/src/bijoy-data.ts`) was assembled from the glyph lists of published MIT

@@ -1,6 +1,7 @@
 # bangla-kit-mcp
 
-An MCP server with 30 read-only tools for Bangla. It writes number words and cheque text, formats
+An MCP server with 33 read-only tools for Bangla. It matches names across Bangla and English letters,
+makes SMS cheaper, writes number words and cheque text, formats
 lakh and crore, converts digits, cleans text, converts Bangla calendar dates both ways, writes dates
 and times in Bangla, says relative time, shortens numbers (১.৩ কোটি), reads amounts like "1.5 crore",
 finds hidden characters, sorts in dictionary order, counts SMS segments and cost, converts land, gold
@@ -40,6 +41,9 @@ mobile numbers, NID, TIN, BIN, postcodes, bKash/Nagad/Upay/Rocket accounts and d
 | `bangla_search_key`      | `text`, `loose?`                         | a key so look-alike spellings match            |
 | `sort_bangla`            | `items`                                  | JSON array in dictionary order                 |
 | `sms_info`               | `text`, `costPerSegment?`, `recipients?` | JSON: encoding, segments, cost                 |
+| `optimize_sms`           | `text`, `costPerSegment?`, `recipients?` | JSON: cheaper text, changes, cost              |
+| `match_names`            | `a`, `b`                                 | JSON: score, verdict, reasons                  |
+| `find_same_names`        | `names`, `other?`, `limit?`              | JSON: pairs, best first                        |
 | `convert_land`           | `value`, `from?`, `to`, `profile?`       | JSON: 3600 sqft, profile, verified flag        |
 | `convert_gold`           | `value`, `from?`, `to`, `profile?`       | JSON: 11.664 gram, profile, verified flag      |
 | `convert_weight`         | `value`, `from?`, `to`, `profile?`       | JSON: 40 সের, profile, verified flag           |
@@ -50,6 +54,8 @@ mobile numbers, NID, TIN, BIN, postcodes, bKash/Nagad/Upay/Rocket accounts and d
 | `unicode_to_bijoy`       | `text`, `strict?`, `latin?`              | Avgvi †mvbvi evsjv (beta)                      |
 | `repair_bangla_text`     | `text`, `mode?`                          | JSON: text, mode, changed                      |
 
-All tools are read-only and never touch the network.
+All tools are read-only and never touch the network. `match_names` and `find_same_names` rank pairs for
+a person to check. Two people can share a name, so do not use them alone to accept or refuse anyone:
+see [docs/names.md](https://github.com/Imnasir-X/bangla-kit/blob/main/docs/names.md).
 
 Test it with the MCP Inspector: `npx @modelcontextprotocol/inspector npx -y bangla-kit-mcp`.

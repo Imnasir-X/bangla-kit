@@ -534,8 +534,11 @@ final class Names
      * @param list<Word> $b
      * @return array{int, list<Pair>}
      */
-    private static function align(array $a, array $b, bool $turned): array
+    private static function align(array $a, array $b, string $moved = ''): array
     {
+        // $moved names the side whose first word came from the end: it has no neighbour to join.
+        $lowA = $moved === 'a' ? 1 : 0;
+        $lowB = $moved === 'b' ? 1 : 0;
         $best = [];
         for ($i = 0; $i <= count($a); $i++) {
             for ($j = 0; $j <= count($b); $j++) {
@@ -552,20 +555,20 @@ final class Names
                     }
                 };
                 if ($i > 0 && $j > 0) {
-                    [$score, $code] = self::wordScore($a[$i - 1], $b[$j - 1], $turned);
+                    [$score, $code] = self::wordScore($a[$i - 1], $b[$j - 1], $moved !== '');
                     if ($score >= self::KEEP) {
                         $take(1, 1, $score, $code);
                     }
                 }
                 // Two or three words on one side against one on the other: নুর উদ্দিন and Nuruddin.
                 for ($n = 2; $n <= 3; $n++) {
-                    if ($i >= $n && $j >= 1) {
+                    if ($i >= $n + $lowA && $j >= 1) {
                         $score = self::joinScore(array_slice($a, $i - $n, $n), $b[$j - 1]);
                         if ($score >= self::JOIN) {
                             $take($n, 1, $score, 'joined');
                         }
                     }
-                    if ($j >= $n && $i >= 1) {
+                    if ($j >= $n + $lowB && $i >= 1) {
                         $score = self::joinScore(array_slice($b, $j - $n, $n), $a[$i - 1]);
                         if ($score >= self::JOIN) {
                             $take(1, $n, $score, 'joined');
@@ -627,7 +630,7 @@ final class Names
         }
 
         $total = self::weight($left, 0, count($left)) + self::weight($right, 0, count($right));
-        [$gain, $pairs] = self::align($left, $right, false);
+        [$gain, $pairs] = self::align($left, $right);
         $turned = false;
         // Rahman, Abdur: try moving the last word to the front, on either side.
         if (
@@ -635,8 +638,8 @@ final class Names
             && array_sum(array_column($pairs, 'nj')) < count($right)
         ) {
             $turn = static fn (array $w): array => [...array_slice($w, -1), ...array_slice($w, 0, -1)];
-            foreach ([[$turn($left), $right], [$left, $turn($right)]] as [$x, $y]) {
-                [$g, $p] = self::align($x, $y, true);
+            foreach ([[$turn($left), $right, 'a'], [$left, $turn($right), 'b']] as [$x, $y, $moved]) {
+                [$g, $p] = self::align($x, $y, $moved);
                 if ($g - $total * 5 > $gain) {
                     [$gain, $pairs, $left, $right, $turned] = [$g - $total * 5, $p, $x, $y, true];
                 }

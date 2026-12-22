@@ -1,7 +1,7 @@
 {
   "name": "bangla-kit",
   "version": "0.2.0",
-  "description": "Accurate, zero-dependency Bangla and Bangladesh utilities: number to words, taka cheque text, lakh/crore formatting, digits, text cleanup, the Bangladesh calendar, SMS counts, land and gold units, romanisation, a beta Bijoy converter, plus phone, NID, TIN, BIN, postcode, mobile wallet and district validation.",
+  "description": "Accurate, zero-dependency Bangla and Bangladesh utilities: number to words, taka cheque text, lakh/crore formatting, digits, text cleanup, name matching across Bangla and English, SMS counts and cheaper texts, a beta Bijoy converter for text and Office files, the Bangladesh calendar, land and gold units, romanisation, plus phone, NID, TIN, BIN, postcode, mobile wallet and district validation.",
   "license": "MIT",
   "author": "Nasir Khan (https://github.com/Imnasir-X)",
   "repository": {
@@ -26,7 +26,13 @@
     "nid",
     "validation",
     "zod",
-    "district"
+    "district",
+    "bijoy",
+    "unicode",
+    "docx",
+    "sms",
+    "name-matching",
+    "deduplication"
   ],
   "type": "module",
   "sideEffects": false,

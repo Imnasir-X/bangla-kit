@@ -243,6 +243,10 @@ const INPUTS: Record<keyof typeof FUNCTIONS, unknown[][]> = {
     ["a".repeat(301), "a"],
     ["নাসির আহমেদ", "Nazir Ahmed", { match: 95, review: 80 }],
     ["ক্ষ ".repeat(40), "kkh ".repeat(40)],
+    ["মোঃ করিম", "Mst Karima"],
+    ["Uddin Nur", "Nuruddin"],
+    ["নুর উদ্দিন খান", "Khan, Nuruddin"],
+    ["Khan, Nuruddin", "নুর উদ্দিন খান"],
     ...many(1100, () => {
       const a = name();
       return [a, rnd(2) ? twist(a) : name()];

@@ -517,10 +517,11 @@ interface Side {
   joins: (string | undefined)[][];
 }
 
-function sideOf(words: Word[]): Side {
+/** `moved` says that the first word came from the end, so it has no neighbour to join. */
+function sideOf(words: Word[], moved = false): Side {
   const joins = [2, 3].map((n) => {
     const out: (string | undefined)[] = [];
-    for (let i = n; i <= words.length; i++) {
+    for (let i = moved ? n + 1 : n; i <= words.length; i++) {
       const part = words.slice(i - n, i);
       if (part.every((w) => w.initial === "")) out[i] = squeeze(part.map((w) => w.sound).join(""));
     }
@@ -641,7 +642,7 @@ export function matchParsed(x: ParsedName, y: ParsedName, opts: MatchNamesOption
   // Rahman, Abdur: try moving the last word to the front, on either side.
   if (idle(found.pairs, x.words, "ni") && idle(found.pairs, y.words, "nj")) {
     const turn = (n: ParsedName): Side =>
-      (n.turned ??= sideOf([...n.words.slice(-1), ...n.words.slice(0, -1)]));
+      (n.turned ??= sideOf([...n.words.slice(-1), ...n.words.slice(0, -1)], true));
     for (const [l, r] of [
       [turn(x), y.side],
       [x.side, turn(y)],

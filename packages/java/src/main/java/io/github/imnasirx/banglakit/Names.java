@@ -552,7 +552,11 @@ public final class Names {
     int gain;
     final List<Pair> pairs = new ArrayList<>();
 
-    Alignment(List<Word> a, List<Word> b, boolean turned) {
+    /** moved is 'a' or 'b' when the first word of that side came from its end, else 0. */
+    Alignment(List<Word> a, List<Word> b, char moved) {
+      // A moved word has no neighbour to join.
+      int lowA = moved == 'a' ? 1 : 0;
+      int lowB = moved == 'b' ? 1 : 0;
       this.a = a;
       this.b = b;
       gains = new int[a.size() + 1][b.size() + 1];
@@ -560,16 +564,16 @@ public final class Names {
       for (int i = 0; i <= a.size(); i++) {
         for (int j = 0; j <= b.size(); j++) {
           if (i > 0 && j > 0) {
-            Pair p = wordScore(a.get(i - 1), b.get(j - 1), turned);
+            Pair p = wordScore(a.get(i - 1), b.get(j - 1), moved != 0);
             if (p.score >= KEEP) take(i, j, 1, 1, p.score, p.code);
           }
           // Two or three words on one side against one on the other: নুর উদ্দিন and Nuruddin.
           for (int n = 2; n <= 3; n++) {
-            if (i >= n && j >= 1) {
+            if (i >= n + lowA && j >= 1) {
               int s = joinScore(a.subList(i - n, i), b.get(j - 1));
               if (s >= JOIN) take(i, j, n, 1, s, "joined");
             }
-            if (j >= n && i >= 1) {
+            if (j >= n + lowB && i >= 1) {
               int s = joinScore(b.subList(j - n, j), a.get(i - 1));
               if (s >= JOIN) take(i, j, 1, n, s, "joined");
             }
@@ -645,12 +649,12 @@ public final class Names {
     if (pa.words.isEmpty() || pb.words.isEmpty()) return new Match(0, "different", reasons);
 
     int total = weight(pa.words, 0, pa.words.size()) + weight(pb.words, 0, pb.words.size());
-    Alignment best = new Alignment(pa.words, pb.words, false);
+    Alignment best = new Alignment(pa.words, pb.words, (char) 0);
     boolean turned = false;
     // Rahman, Abdur: try moving the last word to the front, on either side.
     if (best.leavesWordsOnBothSides()) {
       Alignment[] others = {
-        new Alignment(turn(pa.words), pb.words, true), new Alignment(pa.words, turn(pb.words), true)
+        new Alignment(turn(pa.words), pb.words, 'a'), new Alignment(pa.words, turn(pb.words), 'b')
       };
       for (Alignment other : others) {
         other.gain -= total * 5;

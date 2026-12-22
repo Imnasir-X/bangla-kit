@@ -179,4 +179,13 @@ describe("explainNameMatch", () => {
   ])("%s and %s: %s", (a, b, text) => {
     expect(explainNameMatch(matchNames(a, b))).toContain(text);
   });
+
+  it("does not glue a moved word to its new neighbour", () => {
+    expect(matchNames("মোঃ করিম", "Mst Karima").verdict).toBe("different");
+    expect(matchNames("নুর উদ্দিন খান", "Khan, Nuruddin").verdict).toBe("match");
+  });
+
+  it("reads c before e, i and y as s", () => {
+    expect(matchNames("সেলিনা আক্তার", "Celina Akter").verdict).toBe("match");
+  });
 });

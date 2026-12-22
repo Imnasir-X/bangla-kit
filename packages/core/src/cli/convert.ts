@@ -43,17 +43,18 @@ const exists = (path: string): Promise<boolean> =>
     () => false,
   );
 
+/** Where LibreOffice is normally installed on Linux, macOS and Windows. */
+export const OFFICE_PLACES = [
+  "/usr/bin/soffice",
+  "/usr/local/bin/soffice",
+  "/opt/libreoffice/program/soffice",
+  "/Applications/LibreOffice.app/Contents/MacOS/soffice",
+  "C:\\Program Files\\LibreOffice\\program\\soffice.exe",
+  "C:\\Program Files (x86)\\LibreOffice\\program\\soffice.exe",
+];
+
 async function findOffice(given: string | undefined): Promise<string | undefined> {
-  const places = given
-    ? [given]
-    : [
-        "/usr/bin/soffice",
-        "/usr/local/bin/soffice",
-        "/opt/libreoffice/program/soffice",
-        "/Applications/LibreOffice.app/Contents/MacOS/soffice",
-        "C:\\Program Files\\LibreOffice\\program\\soffice.exe",
-        "C:\\Program Files (x86)\\LibreOffice\\program\\soffice.exe",
-      ];
+  const places = given ? [given] : OFFICE_PLACES;
   for (const p of places) if (await exists(p)) return p;
   if (given) throw new UsageError(`There is no program at ${given}`);
   return undefined;

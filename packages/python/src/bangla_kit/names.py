@@ -412,7 +412,9 @@ def _join_score(words: list[_Word], one: _Word) -> int:
     return 0 if abs(len(sound) - len(one.sound)) > 4 else _sound_score(sound, one.sound, _JOIN)
 
 
-def _align(a: list[_Word], b: list[_Word], turned: bool) -> tuple[int, list[_Pair]]:
+def _align(a: list[_Word], b: list[_Word], moved: str = "") -> tuple[int, list[_Pair]]:
+    """``moved`` names the side whose first word came from the end: it has no neighbour to join."""
+    lo_a, lo_b = int(moved == "a"), int(moved == "b")
     best: list[list[tuple[int, Optional[_Pair], int, int]]] = []
     for i in range(len(a) + 1):
         best.append([])
@@ -425,15 +427,15 @@ def _align(a: list[_Word], b: list[_Word], turned: bool) -> tuple[int, list[_Pai
                 options.append((best[i - ni][j - nj][0] + w * score, pair, i - ni, j - nj))
 
             if i and j:
-                score, code = _word_score(a[i - 1], b[j - 1], turned)
+                score, code = _word_score(a[i - 1], b[j - 1], moved != "")
                 if score >= _KEEP:
                     take(1, 1, score, code)
             for n in (2, 3):
-                if i >= n and j:
+                if i >= n + lo_a and j:
                     score = _join_score(a[i - n : i], b[j - 1])
                     if score >= _JOIN:
                         take(n, 1, score, "joined")
-                if j >= n and i:
+                if j >= n + lo_b and i:
                     score = _join_score(b[j - n : j], a[i - 1])
                     if score >= _JOIN:
                         take(1, n, score, "joined")
@@ -482,12 +484,15 @@ def match_names(a: str, b: str, *, match: int = 88, review: int = 70) -> NameMat
         return NameMatch(0, "different", reasons)
 
     total = _weight(left, 0, len(left)) + _weight(right, 0, len(right))
-    gain, pairs = _align(left, right, False)
+    gain, pairs = _align(left, right)
     turned = False
     if sum(p.ni for p in pairs) < len(left) and sum(p.nj for p in pairs) < len(right):
         first, second = left, right
-        for x, y in ((first[-1:] + first[:-1], second), (first, second[-1:] + second[:-1])):
-            g, ps = _align(x, y, True)
+        for x, y, moved in (
+            (first[-1:] + first[:-1], second, "a"),
+            (first, second[-1:] + second[:-1], "b"),
+        ):
+            g, ps = _align(x, y, moved)
             if g - total * 5 > gain:
                 gain, pairs, left, right, turned = g - total * 5, ps, x, y, True
     score = max(0, gain) // total

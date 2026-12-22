@@ -1,10 +1,10 @@
 # bangla-kit
 
-Accurate Bangla numbers, taka, digits, text and dates, plus the Bangladeshi form fields every app needs (mobile numbers, NID, TIN, BIN, postcodes, bKash/Nagad accounts, districts). It also finds hidden characters in Bangla text, counts SMS segments and cost, converts land, gold and weight units, writes place names in English letters, makes URL slugs, and converts Bijoy text (beta). For JavaScript, and as an MCP server with 30 tools so AI assistants get them right too.
+Accurate Bangla numbers, taka, digits, text and dates, plus the Bangladeshi form fields every app needs (mobile numbers, NID, TIN, BIN, postcodes, bKash/Nagad accounts, districts). It matches names across Bangla and English letters, makes SMS cheaper, converts old Bijoy documents to Unicode (beta), finds hidden characters, converts land, gold and weight units, and makes URL slugs. For JavaScript, Python, PHP and Java, on the command line, and as an MCP server with 33 tools for AI assistants. Everything runs on your own computer, with no API key.
 
 **[Try it in the browser](https://imnasir-x.github.io/bangla-kit/)**
 
-Free tools, nothing is uploaded: **[Bijoy to Unicode, Word files too](https://imnasir-x.github.io/bangla-kit/bijoy-to-unicode/)** · **[Bangla SMS cost calculator](https://imnasir-x.github.io/bangla-kit/sms-calculator/)**
+Free tools, nothing is uploaded: **[Bijoy to Unicode for Word, Excel and PowerPoint](https://imnasir-x.github.io/bangla-kit/bijoy-to-unicode/)** · **[Bangla SMS cost calculator](https://imnasir-x.github.io/bangla-kit/sms-calculator/)** · **[Match names in Bangla and English](https://imnasir-x.github.io/bangla-kit/name-match/)**
 
 ![The Bijoy converter turning old text into Unicode, and the SMS calculator halving the cost of a message](docs/demo.gif)
 
@@ -19,13 +19,29 @@ Free tools, nothing is uploaded: **[Bijoy to Unicode, Word files too](https://im
 | -------------------------------- | ------------------------------------------------------- |
 | [`bangla-kit`](packages/core)    | Zero-dependency, fully typed core library (ESM and CJS) |
 | `bangla-kit/zod`                 | Ready-made Zod schemas for Bangladeshi form fields      |
-| [`bangla-kit-mcp`](packages/mcp) | MCP server exposing every function as a tool            |
+| `bangla-kit/office`              | Convert Bijoy Word, Excel and PowerPoint files          |
+| [`bangla-kit-mcp`](packages/mcp) | MCP server with 33 tools                                |
+| [Python](packages/python)        | Names, SMS, Bijoy files, numbers, taka, phone, NID      |
+| [PHP](packages/php)              | The same                                                |
+| [Java](packages/java)            | The same                                                |
+
+All four languages pass the same test cases, so a Laravel site, a Java bank system and a Python script get the same answer.
 
 ## Install
 
 ```bash
 npm install bangla-kit
 ```
+
+```bash
+pip install bangla-kit
+```
+
+```bash
+composer require bangla-kit/bangla-kit
+```
+
+For Java, see [packages/java](packages/java).
 
 ## Examples
 
@@ -79,16 +95,40 @@ banglaSearchKey("শ্রেণী", { loose: true }) === banglaSearchKey("শ�
 graphemeLength("ক্ষমা"); // 2, while "ক্ষমা".length is 5
 ```
 
+### The same name in Bangla and English
+
+```ts
+import { matchNames, findNamePairs } from "bangla-kit";
+
+matchNames("মোঃ রফিকুল ইসলাম", "Mohammad Rafiqul Islam").verdict; // "match"
+matchNames("এ কে এম ফজলুল হক", "A.K.M. Fazlul Haque").verdict; // "match"
+matchNames("নাসির উদ্দিন", "Nazir Uddin").verdict; // "review", a person should look
+findNamePairs(["মোঃ রহিম উদ্দিন", "সালমা খাতুন", "Md. Raheem Uddin"]); // [{ a: 0, b: 2, match: { score: 98, ... } }]
+```
+
+On 3,886 real pairs that were kept aside for testing, 89.7% came out as `match`, 8.3% as `review` and 2.0% were missed. Two people can share a name, so use it to sort records for a person to check, never to decide on its own. [How it was measured, and where it fails](docs/names.md).
+
 ### SMS segments and cost
 
 ```ts
-import { smsInfo } from "bangla-kit";
+import { smsInfo, optimizeSms } from "bangla-kit";
 
 smsInfo("আপনার OTP: 1234").segments; // 1 (Bangla needs UCS-2: 70 characters per SMS)
 smsInfo("ক".repeat(71)); // { encoding: "UCS-2", segments: 2, perSegment: 67, remaining: 63, ... }
 smsInfo("Tk 500 ৳").nonGsmChars; // ["৳"], one character that switches the message to Unicode
 smsInfo("ক".repeat(150), { costPerSegment: "0.25", recipients: 1000 }).cost; // "750.00"
+
+// One ৳ or curly quote can double the price of an English message
+const plan = optimizeSms(
+  "Dear customer, your bill of ৳1,250 is due on 25 December. Please pay before the date. Don’t share your PIN – ever.",
+  { costPerSegment: "0.35", recipients: 100000 },
+);
+plan.before.cost; // "70000.00"
+plan.after.cost; // "35000.00"
+plan.text; // "Dear customer, your bill of Tk 1,250 is due on 25 December. ... Don't share your PIN - ever."
 ```
+
+`optimizeSms` never changes your words, only characters such as ৳, curly quotes and hidden spaces, and it lists every change. The price here is an example: use your own provider's rate, and pass two rates if Bangla and English cost different amounts.
 
 ### Romanisation and slugs
 
@@ -117,6 +157,14 @@ repairBanglaText("evsjv‡`k wkÿv").text; // "বাংলাদেশ শি�
 ```
 
 > **Beta.** The glyph table comes from published open-source converters and has not been checked against the real SutonnyMJ font by this project's maintainer yet. Round trips are tested, but a glyph could still be wrong. See [docs/bijoy.md](docs/bijoy.md) for what is verified and how to help. English words mixed into Bijoy text cannot be told apart in plain text, so do not pass English through `bijoyToUnicode`.
+
+### Whole Bijoy documents (beta)
+
+```bash
+npx bangla-kit convert "old files" --out converted --report report.csv
+```
+
+This converts every Word, Excel and PowerPoint file in a folder. Only text in a Bijoy font is changed, so English, tables, formulas and pictures stay, and the originals are never touched. The report lists what to check in each file. Old .doc, .xls and .ppt files work when LibreOffice is installed. In code, use `convertOffice` from `bangla-kit/office`. Read an important document against the original before you use it: see [docs/bijoy.md](docs/bijoy.md).
 
 ### Land, gold and weight
 
@@ -185,7 +233,7 @@ const Checkout = z.object({
 Then ask: "Write ৳12,50,000.75 on a cheque in Bangla." The assistant calls `to_taka` and gets
 `বারো লক্ষ পঞ্চাশ হাজার টাকা পঁচাত্তর পয়সা মাত্র`, exactly.
 
-The server exposes 30 tools. It can check a customer's phone number ("is 01612-345678 valid, and which operator?"),
+The server exposes 33 tools. It can say whether two records carry the same name, make an SMS cheaper, check a customer's phone number ("is 01612-345678 valid, and which operator?"),
 look up a district from an old spelling, count the SMS segments in a Bangla message, convert কাঠা to square feet,
 or turn Bijoy text from an old Word file into Unicode. Every tool is local, read-only and needs no API key.
 The full list is in [packages/mcp/README.md](packages/mcp/README.md).
@@ -213,6 +261,10 @@ The full list is in [packages/mcp/README.md](packages/mcp/README.md).
 | `smsInfo(text, opts?)`                                                                           | SMS segments (GSM-7 160/153, UCS-2 70/67), characters that force Unicode, remaining space, exact cost for many recipients. Standard 3GPP counting; pass `limits` if your gateway counts differently                            |
 | `convertLand` / `convertGold` / `convertWeight` / `parseMeasure` / `formatMeasure` / `goldPrice` | Land (কাঠা, বিঘা, শতক, একর...), gold (ভরি, আনা, রতি) and traditional weights (মণ, সের, তোলা). Exact arithmetic, named regional profiles, text like "২ বিঘা ৫ কাঠা", deed-style output, gold pricing with making charge and VAT |
 | `romanize(s, opts?)` / `slugify(s, opts?)`                                                       | Bangla in Latin letters (readable `simple` scheme or strict `iso`), and URL slugs with a length limit, `keepBangla` and `-2, -3` collision handling                                                                            |
+| `optimizeSms(text, opts?)`                                                                       | A cheaper text with the same words, every change, and the cost before and after                                                                                                                                                |
+| `matchNames(a, b, opts?)`                                                                        | Compare two names in Bangla or English letters: score, verdict and reasons. For review by a person, see docs/names.md                                                                                                          |
+| `findNamePairs(names, other?, opts?)` / `nameKeys(name)` / `explainNameMatch(match)`             | Same names inside a list or between two lists, keys for your own database, and the reasons in one line                                                                                                                         |
+| `convertOffice(file, opts?)` from `bangla-kit/office`                                            | Bijoy .docx, .xlsx or .pptx to Unicode, with the words and places to check. **Beta**                                                                                                                                           |
 | `bijoyToUnicode` / `unicodeToBijoy` / `detectBanglaEncoding` / `repairBanglaText`                | Legacy Bijoy (SutonnyMJ) text to Unicode and back, detect the encoding, best-effort repair of pasted PDF text. **Beta**, see docs/bijoy.md                                                                                     |
 | `fromWords(s)`                                                                                   | Bangla number words back to an exact number                                                                                                                                                                                    |
 | `toOrdinal(n, opts?)`                                                                            | প্রথম, দ্বিতীয় ... or ১ম, ২য়                                                                                                                                                                                                 |
@@ -262,7 +314,7 @@ pnpm build
 - West Bengal calendar option (needs astronomical month boundaries, planned with verified tables)
 - A second native-speaker check of the Bijoy glyph table and the regional land, gold and weight values
 - Upazila data
-- PHP and Python ports
+- The rest of the library in Python, PHP and Java (dates, units and romanisation are only in JavaScript today)
 
 ## Help check the data
 
