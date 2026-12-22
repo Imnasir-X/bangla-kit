@@ -1,11 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
+import { explainNameMatch } from "../name-pairs.js";
 import { matchNames } from "../names.js";
 import { optimizeSms } from "../sms-optimize.js";
 import { convertCommand } from "./convert.js";
 import { UsageError } from "./io.js";
 import type { Io } from "./io.js";
-import { describe, namesCommand } from "./names.js";
+import { namesCommand } from "./names.js";
 
 export const HELP = `bangla-kit: Bangla tools that run on your own computer. Nothing is uploaded.
 
@@ -63,7 +64,7 @@ export async function run(argv: readonly string[], io: Io): Promise<number> {
       if (rest.length !== 2) throw new UsageError("Give two names, each in quotes");
       const m = matchNames(rest[0] as string, rest[1] as string);
       io.out(`${m.verdict}, score ${m.score}`);
-      if (m.reasons.length > 0) io.out(describe(m));
+      if (m.reasons.length > 0) io.out(explainNameMatch(m));
       return 0;
     }
     if (command === "sms") {

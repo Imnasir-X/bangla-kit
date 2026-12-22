@@ -39,12 +39,15 @@ describe("bangla-kit MCP server", () => {
       "convert_gold",
       "convert_land",
       "convert_weight",
+      "find_same_names",
       "format_bangla_datetime",
       "format_lakh",
       "from_bangla_date",
       "from_words",
       "gold_price",
+      "match_names",
       "normalize_bangla",
+      "optimize_sms",
       "parse_amount",
       "relative_time",
       "repair_bangla_text",
@@ -223,6 +226,36 @@ describe("bangla-kit MCP server", () => {
       "GSM-7",
     );
     expect((await call("sms_info", { text: "আ", encoding: "gsm7" })).isError).toBe(true);
+  });
+
+  it("optimize_sms saves money and keeps the words", async () => {
+    const text =
+      "Your bill is ৳1,250 – please pay by 25 December to avoid a late fee of ৳50. Thanks.";
+    const plan = async (args: object) =>
+      JSON.parse((await call("optimize_sms", { text, ...args })).text);
+    expect(await plan({ costPerSegment: "0.35", recipients: 1000 })).toMatchObject({
+      text: "Your bill is Tk 1,250 - please pay by 25 December to avoid a late fee of Tk 50. Thanks.",
+      before: { cost: "700.00" },
+      after: { cost: "350.00" },
+      savedSegments: 1,
+    });
+    // One English SMS at 0.50 costs the same as two Bangla ones at 0.25, so nothing changes.
+    expect((await plan({ costPerSegment: "0.50", banglaCostPerSegment: "0.25" })).text).toBe(text);
+    expect((await plan({})).savedSegments).toBe(1);
+  });
+
+  it("match_names and find_same_names work across scripts", async () => {
+    const names = ["মোঃ রফিকুল ইসলাম", "Salma Khatun", "Mohammad Rafiqul Islam"];
+    const one = JSON.parse((await call("match_names", { a: names[0], b: names[2] })).text);
+    expect(one).toMatchObject({ verdict: "match", score: 99 });
+    const inside = JSON.parse((await call("find_same_names", { names })).text);
+    expect(inside).toEqual({
+      total: 1,
+      pairs: [{ a: 0, b: 2, nameA: names[0], nameB: names[2], score: 99, verdict: "match" }],
+    });
+    const other = ["সালমা খাতুন"];
+    const between = JSON.parse((await call("find_same_names", { names, other, limit: 5 })).text);
+    expect(between.pairs).toMatchObject([{ a: 1, b: 0, nameB: other[0] }]);
   });
 
   it("converts land, gold and weight", async () => {

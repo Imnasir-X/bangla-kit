@@ -114,9 +114,9 @@ describe("bangla-kit names", () => {
     await writeFile(f, list);
     const r = await cli("names", f);
     expect(parseCsv(r.out)).toHaveLength(4);
-    expect(r.err).toContain("3 with the same name, 0 to review");
+    expect(r.err).toContain("3 pairs with the same name, 0 to review");
     const same = await cli("names", f, "--same", "dob", "--out", join(dir, "p.csv"));
-    expect(same.err).toContain("1 with the same name");
+    expect(same.err).toContain("1 pairs with the same name");
     const pairs = parseCsv(await readFile(join(dir, "p.csv"), "utf8"));
     expect(pairs[1]?.slice(0, 6)).toEqual([
       "match",

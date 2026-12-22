@@ -6,8 +6,8 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { bijoyToUnicode, detectBanglaEncoding } from "../bijoy.js";
 import { writeCsv } from "../internal/csv.js";
-import { convertOffice } from "../office.js";
-import type { ConvertOfficeOptions, OfficeNoteCode } from "../office.js";
+import { convertOffice, OFFICE_NOTES } from "../office.js";
+import type { ConvertOfficeOptions } from "../office.js";
 import { UsageError } from "./io.js";
 import type { Io } from "./io.js";
 
@@ -19,13 +19,6 @@ const OLD: Readonly<Record<string, string>> = {
   ".xls": ".xlsx",
   ".ppt": ".pptx",
 };
-const NOTES: Record<OfficeNoteCode, string> = {
-  numbers: "number cells now show 123, not ১২৩",
-  "list-numbers": "automatic list numbers now show 1, not ১",
-  "formula-text": "formulas contain text in quotes, check them",
-  symbols: "inserted symbols were left as they are",
-};
-
 export interface ConvertArgs extends ConvertOfficeOptions {
   out?: string;
   report?: string;
@@ -174,7 +167,7 @@ export async function convertCommand(
       if (r.words === 0) return { ...base, status: "no Bijoy text" };
       base.words = r.words;
       base.check = r.check;
-      base.notes = r.notes.map((n) => `${n.count} ${NOTES[n.code]}`).join("; ");
+      base.notes = r.notes.map((n) => `${n.count} ${OFFICE_NOTES[n.code]}`).join("; ");
       data = r.file;
     }
     await mkdir(dirname(target), { recursive: true });

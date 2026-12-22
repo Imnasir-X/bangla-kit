@@ -88,6 +88,8 @@ export type {
   RepairResult,
 } from "./bijoy.js";
 export { matchNames, nameKeys } from "./names.js";
+export { explainNameMatch, findNamePairs } from "./name-pairs.js";
+export type { NamePair } from "./name-pairs.js";
 export type {
   MatchNamesOptions,
   NameMatch,

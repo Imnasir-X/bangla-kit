@@ -31,6 +31,14 @@ export type OfficeNoteCode =
   /** Symbols inserted from a Bijoy font that could not be read. */
   | "symbols";
 
+/** Plain English for each note, to put after its count. */
+export const OFFICE_NOTES: Readonly<Record<OfficeNoteCode, string>> = {
+  numbers: "number cells now show 123, not ১২৩",
+  "list-numbers": "automatic list numbers now show 1, not ১",
+  "formula-text": "formulas contain text in quotes, check them",
+  symbols: "inserted symbols were left as they are",
+};
+
 export interface ConvertOfficeOptions {
   /** The Unicode font for the converted text. Default "Nirmala UI", which Windows 8 and later has. */
   font?: string;

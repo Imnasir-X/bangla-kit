@@ -26,6 +26,8 @@ public final class Names {
   private static final int MAX_WORDS = 12;
   /** Words below this are not paired at all. */
   private static final int KEEP = 62;
+  /** Joined words below this are not paired. */
+  private static final int JOIN = 85;
   /** Words from this up count as spellings of one name. */
   private static final int SAME = 87;
 
@@ -458,11 +460,12 @@ public final class Names {
     return n;
   }
 
-  /** 0 to 100 for two sound codes. */
-  private static int soundScore(String a, String b) {
+  /** 0 to 100 for two sound codes. It stops with 0 as soon as the score cannot reach least. */
+  private static int soundScore(String a, String b, int least) {
     if (a.equals(b)) return 100;
     if (a.isEmpty() || b.isEmpty()) return 0;
     int n = b.length();
+    int size = Math.max(size(a), size(b));
     int[] gaps = new int[n];
     int[] row = new int[n + 1];
     for (int j = 0; j < n; j++) {
@@ -473,13 +476,17 @@ public final class Names {
       int g = gap(a, i);
       int[] next = new int[n + 1];
       next[0] = row[0] + g;
+      int low = next[0];
       for (int j = 0; j < n; j++) {
         int same = row[j] + change(a.charAt(i), b.charAt(j), i == 0 && j == 0);
         next[j + 1] = Math.min(same, Math.min(row[j + 1] + g, next[j] + gaps[j]));
+        low = Math.min(low, next[j + 1]);
       }
+      if (low * 160 >= (101 - least) * size) return 0;
       row = next;
     }
-    return Math.max(0, 100 - row[n] * 160 / Math.max(size(a), size(b)));
+    int score = 100 - row[n] * 160 / size;
+    return score < least ? 0 : score;
   }
 
   /** Compares two words. The indexes stay 0 here: align() fills them in. */
@@ -497,8 +504,9 @@ public final class Names {
       int cost = x == y ? 0 : cost(x, y);
       return score(cost >= 0 && cost <= 20 ? 90 : 0, "initial");
     }
-    int score = soundScore(a.sound, b.sound);
-    if (!a.cls.isEmpty() && !b.cls.isEmpty()) score = Math.min(score, 50);
+    // Two words from different known lists are different names, however close they sound.
+    if (!a.cls.isEmpty() && !b.cls.isEmpty()) return score(0, "similar");
+    int score = soundScore(a.sound, b.sound, KEEP);
     return score(score, score >= SAME ? "spelling" : "similar");
   }
 
@@ -529,7 +537,7 @@ public final class Names {
     for (Word w : words) if (w.initial != 0) return 0;
     String sound = joinSound(words);
     // Far apart in length means far apart in sound. This check saves most of the work.
-    return Math.abs(sound.length() - one.sound.length()) > 4 ? 0 : soundScore(sound, one.sound);
+    return Math.abs(sound.length() - one.sound.length()) > 4 ? 0 : soundScore(sound, one.sound, JOIN);
   }
 
   /** The best way to pair the words of two names, keeping their order. */
@@ -559,11 +567,11 @@ public final class Names {
           for (int n = 2; n <= 3; n++) {
             if (i >= n && j >= 1) {
               int s = joinScore(a.subList(i - n, i), b.get(j - 1));
-              if (s >= 85) take(i, j, n, 1, s, "joined");
+              if (s >= JOIN) take(i, j, n, 1, s, "joined");
             }
             if (j >= n && i >= 1) {
               int s = joinScore(b.subList(j - n, j), a.get(i - 1));
-              if (s >= 85) take(i, j, 1, n, s, "joined");
+              if (s >= JOIN) take(i, j, 1, n, s, "joined");
             }
           }
           if (i > 0) take(i, j, 1, 0, 0, "");

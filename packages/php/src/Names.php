@@ -21,6 +21,8 @@ final class Names
     private const MAX_WORDS = 12;
     /** Words below this are not paired at all. */
     private const KEEP = 62;
+    /** Joined words below this are not paired. */
+    private const JOIN = 85;
     /** Words from this up count as spellings of one name. */
     private const SAME = 87;
     private const SEEN_LIMIT = 20000;
@@ -420,8 +422,8 @@ final class Names
         return $n;
     }
 
-    /** 0 to 100 for two sound codes. */
-    private static function soundScore(string $a, string $b): int
+    /** 0 to 100 for two sound codes. It stops with 0 as soon as the score cannot reach $least. */
+    private static function soundScore(string $a, string $b, int $least): int
     {
         if ($a === $b) {
             return 100;
@@ -429,6 +431,7 @@ final class Names
         if ($a === '' || $b === '') {
             return 0;
         }
+        $size = max(self::size($a), self::size($b));
         $gaps = [];
         $row = [0];
         for ($j = 0; $j < strlen($b); $j++) {
@@ -445,9 +448,13 @@ final class Names
                     $next[$j] + $h,
                 );
             }
+            if (min($next) * 160 >= (101 - $least) * $size) {
+                return 0;
+            }
             $row = $next;
         }
-        return max(0, 100 - intdiv($row[strlen($b)] * 160, max(self::size($a), self::size($b))));
+        $score = 100 - intdiv($row[strlen($b)] * 160, $size);
+        return $score < $least ? 0 : $score;
     }
 
     /**
@@ -480,10 +487,11 @@ final class Names
             $cost = $x === $y ? 0 : (self::cost($x, $y) ?? 100);
             return [$cost <= 20 ? 90 : 0, 'initial'];
         }
-        $score = self::soundScore($a['sound'], $b['sound']);
+        // Two words from different known lists are different names, however close they sound.
         if ($ca !== '' && $cb !== '') {
-            $score = min($score, 50);
+            return [0, 'similar'];
         }
+        $score = self::soundScore($a['sound'], $b['sound'], self::KEEP);
         return [$score, $score >= self::SAME ? 'spelling' : 'similar'];
     }
 
@@ -516,7 +524,7 @@ final class Names
         }
         $sound = self::joinSound($words);
         // Far apart in length means far apart in sound. This check saves most of the work.
-        return abs(strlen($sound) - strlen($one['sound'])) > 4 ? 0 : self::soundScore($sound, $one['sound']);
+        return abs(strlen($sound) - strlen($one['sound'])) > 4 ? 0 : self::soundScore($sound, $one['sound'], self::JOIN);
     }
 
     /**
@@ -553,13 +561,13 @@ final class Names
                 for ($n = 2; $n <= 3; $n++) {
                     if ($i >= $n && $j >= 1) {
                         $score = self::joinScore(array_slice($a, $i - $n, $n), $b[$j - 1]);
-                        if ($score >= 85) {
+                        if ($score >= self::JOIN) {
                             $take($n, 1, $score, 'joined');
                         }
                     }
                     if ($j >= $n && $i >= 1) {
                         $score = self::joinScore(array_slice($b, $j - $n, $n), $a[$i - 1]);
-                        if ($score >= 85) {
+                        if ($score >= self::JOIN) {
                             $take(1, $n, $score, 'joined');
                         }
                     }

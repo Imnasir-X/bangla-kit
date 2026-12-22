@@ -333,7 +333,20 @@ function readWord(text: string): Word[] {
   return [{ text, sound: soundOf(text), cls: "", weight: 100, initial: "" }];
 }
 
-function parseName(input: string): { words: Word[]; late: boolean } {
+/** A name that was read once, to compare many times. */
+export interface ParsedName {
+  input: string;
+  words: Word[];
+  late: boolean;
+  side: Side;
+  /** The same name with its last word first. */
+  turned?: Side;
+}
+
+export function parseName(input: string): ParsedName {
+  if (typeof input !== "string") throw new TypeError("A name must be a string");
+  if (input.length > MAX_LENGTH)
+    throw new RangeError(`A name can have at most ${MAX_LENGTH} characters`);
   const { cls, titles, late } = load();
   let isLate = false;
   const words: Word[] = [];
@@ -356,7 +369,8 @@ function parseName(input: string): { words: Word[]; late: boolean } {
     }
     for (const word of wordsOf(part)) if (word.sound !== "") words.push(word);
   }
-  return { words: words.slice(0, MAX_WORDS), late: isLate };
+  const kept = words.slice(0, MAX_WORDS);
+  return { input, words: kept, late: isLate, side: sideOf(kept) };
 }
 
 const isFinalA = (s: string, i: number): boolean =>
@@ -375,14 +389,19 @@ function gap(s: string, i: number): number {
   return i === 0 ? 180 : 100;
 }
 
-function swap(a: string, i: number, b: string, j: number): number {
-  const x = a[i] as string;
-  const y = b[j] as string;
-  if (x === y) return 0;
-  const cost = SOUND_COSTS[x < y ? x + y : y + x];
-  const c = cost ?? (isVowel(x) !== isVowel(y) ? 160 : 100);
-  // Rafiqul and Shafiqul differ in one sound, but the first sound carries the name.
-  return i === 0 && j === 0 && c >= 40 && !isVowel(x) ? c * 2 : c;
+/** The cost of every pair of sounds, by character code, so that long lists stay fast. */
+let costs: Int16Array | undefined;
+function costTable(): Int16Array {
+  if (costs) return costs;
+  costs = new Int16Array(128 * 128);
+  for (let i = 0; i < 128; i++)
+    for (let j = 0; j < 128; j++) {
+      const x = String.fromCharCode(Math.min(i, j));
+      const y = String.fromCharCode(Math.max(i, j));
+      const other = isVowel(x) !== isVowel(y) ? 160 : 100;
+      costs[i * 128 + j] = i === j ? 0 : (SOUND_COSTS[x + y] ?? other);
+    }
+  return costs;
 }
 
 function soundSize(s: string): number {
@@ -399,26 +418,46 @@ function soundSize(s: string): number {
   return n;
 }
 
-/** 0 to 100 for two sound codes. */
-function soundScore(a: string, b: string): number {
+/**
+ * 0 to 100 for two sound codes. It stops with 0 as soon as the score cannot reach `least`, which
+ * is what happens for most pairs in a list.
+ */
+function soundScore(a: string, b: string, least: number): number {
   if (a === b) return 100;
-  let row: number[] = [0];
-  for (let j = 0; j < b.length; j++) row.push((row[j] as number) + gap(b, j));
-  for (let i = 0; i < a.length; i++) {
-    const next = [(row[0] as number) + gap(a, i)];
-    for (let j = 0; j < b.length; j++)
-      next.push(
-        Math.min(
-          (row[j] as number) + swap(a, i, b, j),
-          (row[j + 1] as number) + gap(a, i),
-          (next[j] as number) + gap(b, j),
-        ),
-      );
-    row = next;
-  }
   const size = Math.max(soundSize(a), soundSize(b));
   if (size === 0) return 0;
-  return Math.max(0, 100 - Math.floor(((row[b.length] as number) * 160) / size));
+  const limit = (101 - least) * size;
+  const table = costTable();
+  const n = b.length;
+  const gaps: number[] = [];
+  let row: number[] = [0];
+  for (let j = 0; j < n; j++) {
+    gaps.push(gap(b, j));
+    row.push((row[j] as number) + (gaps[j] as number));
+  }
+  for (let i = 0; i < a.length; i++) {
+    const g = gap(a, i);
+    const code = a.charCodeAt(i) * 128;
+    let last = (row[0] as number) + g;
+    let low = last;
+    const next = [last];
+    for (let j = 0; j < n; j++) {
+      let cost = table[code + b.charCodeAt(j)] as number;
+      // Rafiqul and Shafiqul differ in one sound, but the first sound carries the name.
+      if (i === 0 && j === 0 && cost >= 40 && !isVowel(a[0])) cost *= 2;
+      last = Math.min(
+        (row[j] as number) + cost,
+        (row[j + 1] as number) + g,
+        last + (gaps[j] as number),
+      );
+      if (last < low) low = last;
+      next.push(last);
+    }
+    if (low * 160 >= limit) return 0;
+    row = next;
+  }
+  const score = 100 - Math.floor(((row[n] as number) * 160) / size);
+  return score < least ? 0 : score;
 }
 
 interface Pair {
@@ -432,6 +471,8 @@ interface Pair {
 
 /** Words below this are not paired at all. */
 const KEEP = 62;
+/** Joined words below this are not paired. */
+const JOIN = 85;
 /** Words from this up count as spellings of one name. */
 const SAME = 87;
 
@@ -452,9 +493,9 @@ function wordScore(
     const cost = x === y ? 0 : (SOUND_COSTS[x < y ? x + y : y + x] ?? 100);
     return { score: cost <= 20 ? 90 : 0, code: "initial" };
   }
-  let score = soundScore(a.sound, b.sound);
   // Two words from different known lists are different names, however close they sound.
-  if (a.cls !== "" && b.cls !== "") score = Math.min(score, 50);
+  if (a.cls !== "" && b.cls !== "") return { score: 0, code: "similar" };
+  const score = soundScore(a.sound, b.sound, KEEP);
   return { score, code: score >= SAME ? "spelling" : "similar" };
 }
 
@@ -469,90 +510,94 @@ const textOf = (words: Word[], from: number, n: number): string =>
     .map((w) => w.text)
     .join(" ");
 
+/** The words of one name, with what align() needs of them worked out once. */
+interface Side {
+  words: Word[];
+  /** joins[n - 2][i] is the sound of the n words that end before i, written as one word. */
+  joins: (string | undefined)[][];
+}
+
+function sideOf(words: Word[]): Side {
+  const joins = [2, 3].map((n) => {
+    const out: (string | undefined)[] = [];
+    for (let i = n; i <= words.length; i++) {
+      const part = words.slice(i - n, i);
+      if (part.every((w) => w.initial === "")) out[i] = squeeze(part.map((w) => w.sound).join(""));
+    }
+    return out;
+  });
+  return { words, joins };
+}
+
+function joinScore(joined: string | undefined, one: Word): number {
+  if (joined === undefined || one.initial !== "") return 0;
+  // Far apart in length means far apart in sound. This check saves most of the work.
+  return Math.abs(joined.length - one.sound.length) > 4 ? 0 : soundScore(joined, one.sound, JOIN);
+}
+
 /** The best way to pair the words of two names, keeping their order. */
-function align(a: Word[], b: Word[], turned: boolean): { gain: number; pairs: Pair[] } {
-  const best: { gain: number; pair: Pair | undefined; pi: number; pj: number }[][] = [];
-  for (let i = 0; i <= a.length; i++) {
-    best.push([]);
+function align(left: Side, right: Side, turned: boolean): { gain: number; pairs: Pair[] } {
+  const a = left.words;
+  const b = right.words;
+  const wide = b.length + 1;
+  const gains: number[] = [];
+  // The last step to each cell: a pair, or 1 when it skips a word of a and 0 a word of b.
+  const steps: (Pair | 0 | 1)[] = [];
+  for (let i = 0; i <= a.length; i++)
     for (let j = 0; j <= b.length; j++) {
-      let cell = { gain: 0, pair: undefined as Pair | undefined, pi: -1, pj: -1 };
-      const take = (pi: number, pj: number, add: number, pair?: Pair): void => {
-        const gain = (best[pi]?.[pj]?.gain as number) + add;
-        if (cell.pi === -1 || gain > cell.gain) cell = { gain, pair, pi, pj };
+      let gain = -1;
+      let step: Pair | 0 | 1 = 0;
+      const pair = (ni: number, nj: number, score: number, code: Pair["code"]): void => {
+        const w = weightOf(a, i - ni, ni) + weightOf(b, j - nj, nj);
+        const g = (gains[(i - ni) * wide + j - nj] as number) + w * score;
+        if (g <= gain) return;
+        gain = g;
+        step = { i: i - ni, ni, j: j - nj, nj, score, code };
       };
       if (i > 0 && j > 0) {
-        const s = wordScore(a[i - 1] as Word, b[j - 1] as Word, turned);
-        if (s.score >= KEEP) {
-          const w = weightOf(a, i - 1, 1) + weightOf(b, j - 1, 1);
-          take(i - 1, j - 1, w * s.score, { i: i - 1, ni: 1, j: j - 1, nj: 1, ...s });
+        const x = a[i - 1] as Word;
+        const y = b[j - 1] as Word;
+        const s = wordScore(x, y, turned);
+        if (s.score >= KEEP) pair(1, 1, s.score, s.code);
+        // Two or three words on one side against one on the other: নুর উদ্দিন and Nuruddin.
+        for (let n = 2; n <= 3; n++) {
+          const p = joinScore(left.joins[n - 2]?.[i], y);
+          if (p >= JOIN) pair(n, 1, p, "joined");
+          const q = joinScore(right.joins[n - 2]?.[j], x);
+          if (q >= JOIN) pair(1, n, q, "joined");
         }
       }
-      // Two or three words on one side against one on the other: নুর উদ্দিন and Nuruddin.
-      for (let n = 2; n <= 3; n++) {
-        if (i >= n && j >= 1 && whole(a, i - n, n) && whole(b, j - 1, 1)) {
-          const score = joinScore(a, i - n, n, b[j - 1] as Word);
-          if (score >= 85) {
-            const w = weightOf(a, i - n, n) + weightOf(b, j - 1, 1);
-            take(i - n, j - 1, w * score, {
-              i: i - n,
-              ni: n,
-              j: j - 1,
-              nj: 1,
-              score,
-              code: "joined",
-            });
-          }
-        }
-        if (j >= n && i >= 1 && whole(b, j - n, n) && whole(a, i - 1, 1)) {
-          const score = joinScore(b, j - n, n, a[i - 1] as Word);
-          if (score >= 85) {
-            const w = weightOf(a, i - 1, 1) + weightOf(b, j - n, n);
-            take(i - 1, j - n, w * score, {
-              i: i - 1,
-              ni: 1,
-              j: j - n,
-              nj: n,
-              score,
-              code: "joined",
-            });
-          }
-        }
+      const up = i > 0 ? (gains[(i - 1) * wide + j] as number) : -1;
+      if (up > gain) {
+        gain = up;
+        step = 1;
       }
-      if (i > 0) take(i - 1, j, 0);
-      if (j > 0) take(i, j - 1, 0);
-      (best[i] as (typeof best)[number]).push(cell);
+      const back = j > 0 ? (gains[i * wide + j - 1] as number) : -1;
+      if (back > gain) {
+        gain = back;
+        step = 0;
+      }
+      gains.push(Math.max(0, gain));
+      steps.push(step);
     }
-  }
   const pairs: Pair[] = [];
   let i = a.length;
   let j = b.length;
   while (i > 0 || j > 0) {
-    const cell = best[i]?.[j] as (typeof best)[number][number];
-    if (cell.pair) pairs.unshift(cell.pair);
-    i = cell.pi;
-    j = cell.pj;
+    const step = steps[i * wide + j] as Pair | 0 | 1;
+    if (step === 0) j--;
+    else if (step === 1) i--;
+    else {
+      pairs.unshift(step);
+      ({ i, j } = step);
+    }
   }
-  return { gain: (best[a.length]?.[b.length] as { gain: number }).gain, pairs };
+  return { gain: gains[gains.length - 1] as number, pairs };
 }
 
-function joinScore(words: Word[], from: number, n: number, one: Word): number {
-  const sound = joinSound(words, from, n);
-  // Far apart in length means far apart in sound. This check saves most of the work.
-  return Math.abs(sound.length - one.sound.length) > 4 ? 0 : soundScore(sound, one.sound);
-}
-
-const whole = (words: Word[], from: number, n: number): boolean =>
-  words.slice(from, from + n).every((w) => w.initial === "");
-
-/** True when one side still has a word without a partner. */
-const idle = (found: { pairs: Pair[] }, words: Word[], side: "a" | "b"): boolean =>
-  found.pairs.reduce((n, p) => n + (side === "a" ? p.ni : p.nj), 0) < words.length;
-
-const joinSound = (words: Word[], from: number, n: number): string => {
-  let s = "";
-  for (let k = from; k < from + n; k++) s += (words[k] as Word).sound;
-  return squeeze(s);
-};
+/** True when a side still has a word without a partner. */
+const idle = (pairs: Pair[], words: Word[], side: "ni" | "nj"): boolean =>
+  pairs.reduce((n, p) => n + p[side], 0) < words.length;
 
 /**
  * Compare two names of people, in Bangla or English letters or one of each, and say why.
@@ -568,35 +613,39 @@ const joinSound = (words: Word[], from: number, n: number): string => {
  * @example matchNames("রহিম উদ্দিন", "Karim Uddin").verdict // "different"
  */
 export function matchNames(a: string, b: string, opts: MatchNamesOptions = {}): NameMatch {
-  if (typeof a !== "string" || typeof b !== "string")
-    throw new TypeError("matchNames expects two strings");
-  if (a.length > MAX_LENGTH || b.length > MAX_LENGTH)
-    throw new RangeError(`A name can have at most ${MAX_LENGTH} characters`);
+  return matchParsed(parseName(a), parseName(b), opts);
+}
+
+export function matchParsed(x: ParsedName, y: ParsedName, opts: MatchNamesOptions): NameMatch {
   const match = opts.match ?? 88;
   const review = opts.review ?? 70;
   if (!(review >= 0 && review <= match && match <= 100))
     throw new RangeError("Thresholds need 0 <= review <= match <= 100");
 
-  const x = parseName(a);
-  const y = parseName(b);
   const reasons: NameReason[] = [];
   if (x.late !== y.late)
-    reasons.push({ code: "late", a: x.late ? a.trim() : "", b: y.late ? b.trim() : "", score: 0 });
+    reasons.push({
+      code: "late",
+      a: x.late ? x.input.trim() : "",
+      b: y.late ? y.input.trim() : "",
+      score: 0,
+    });
   if (x.words.length === 0 || y.words.length === 0)
     return { score: 0, verdict: "different", reasons };
 
   const total = weightOf(x.words, 0, x.words.length) + weightOf(y.words, 0, y.words.length);
-  let left = x.words;
-  let right = y.words;
+  let left = x.side;
+  let right = y.side;
   let found = align(left, right, false);
   let turned = false;
   // Rahman, Abdur: try moving the last word to the front, on either side.
-  if (idle(found, x.words, "a") && idle(found, y.words, "b")) {
-    const turn = (w: Word[]): Word[] => [w[w.length - 1] as Word, ...w.slice(0, -1)];
+  if (idle(found.pairs, x.words, "ni") && idle(found.pairs, y.words, "nj")) {
+    const turn = (n: ParsedName): Side =>
+      (n.turned ??= sideOf([...n.words.slice(-1), ...n.words.slice(0, -1)]));
     for (const [l, r] of [
-      [turn(x.words), y.words],
-      [x.words, turn(y.words)],
-    ] as [Word[], Word[]][]) {
+      [turn(x), y.side],
+      [x.side, turn(y)],
+    ] as const) {
       const t = align(l, r, true);
       t.gain -= total * 5;
       if (t.gain > found.gain) {
@@ -617,14 +666,14 @@ export function matchNames(a: string, b: string, opts: MatchNamesOptions = {}): 
     if (p.code !== "same")
       reasons.push({
         code: p.code,
-        a: textOf(left, p.i, p.ni),
-        b: textOf(right, p.j, p.nj),
+        a: textOf(left.words, p.i, p.ni),
+        b: textOf(right.words, p.j, p.nj),
         score: p.score,
       });
   }
   const lone = (words: Word[], used: Set<number>): Word[] => words.filter((_, k) => !used.has(k));
-  const onlyA = lone(left, usedA);
-  const onlyB = lone(right, usedB);
+  const onlyA = lone(left.words, usedA);
+  const onlyB = lone(right.words, usedB);
   for (const w of onlyA) reasons.push({ code: "missing", a: w.text, b: "", score: 0 });
   for (const w of onlyB) reasons.push({ code: "missing", a: "", b: w.text, score: 0 });
   if (turned) reasons.push({ code: "order", a: "", b: "", score: 0 });
@@ -652,7 +701,7 @@ export function matchNames(a: string, b: string, opts: MatchNamesOptions = {}): 
     if ([...onlyA, ...onlyB].some((w) => w.weight >= 50)) return "review";
     let evidence = 0;
     for (const p of found.pairs) {
-      const w = Math.max(weightOf(left, p.i, p.ni), weightOf(right, p.j, p.nj));
+      const w = Math.max(weightOf(left.words, p.i, p.ni), weightOf(right.words, p.j, p.nj));
       if (w >= 50 && (p.code === "initial" || p.score < SAME)) return "review";
       if (p.code !== "initial" && w > 20) evidence += w;
     }
@@ -668,10 +717,10 @@ export function matchNames(a: string, b: string, opts: MatchNamesOptions = {}): 
  * @example nameKeys("মোঃ রহিম উদ্দিন") // ["RM"]
  */
 export function nameKeys(name: string): string[] {
-  if (typeof name !== "string") throw new TypeError("nameKeys expects a string");
-  if (name.length > MAX_LENGTH)
-    throw new RangeError(`A name can have at most ${MAX_LENGTH} characters`);
-  const { words } = parseName(name);
+  return keysOf(parseName(name));
+}
+
+export function keysOf({ words }: ParsedName): string[] {
   const skeleton = (sound: string): string => {
     let out = "";
     for (const c of sound) {
@@ -692,7 +741,7 @@ export function nameKeys(name: string): string[] {
   for (const w of rare) add(w.sound);
   for (let k = 0; k + 1 < real.length; k++)
     if ((real[k] as Word).weight > 20 && (real[k + 1] as Word).weight > 20)
-      add(joinSound(real, k, 2));
+      add(squeeze((real[k] as Word).sound + (real[k + 1] as Word).sound));
   if (rare.length === 0)
     for (const w of real) if (w.weight > 20 || real.length === 1) keys.add(w.cls);
   return [...keys].sort();

@@ -26,6 +26,7 @@ _SETS = frozenset(_T["initialSets"])
 _MAX_LENGTH = 300
 _MAX_WORDS = 12
 _KEEP = 62
+_JOIN = 85
 _SAME = 87
 _VOWELS = frozenset("aeiou*+")
 _IGNORED = frozenset("'\u2019\u2018`\u2060\ufeff\u00ad")
@@ -340,9 +341,14 @@ def _size(s: str) -> int:
 
 
 @lru_cache(maxsize=50000)
-def _sound_score(a: str, b: str) -> int:
+def _sound_score(a: str, b: str, least: int) -> int:
+    """0 to 100. It stops with 0 as soon as the score cannot reach ``least``."""
     if a == b:
         return 100
+    size = max(_size(a), _size(b))
+    if not size:
+        return 0
+    limit = (101 - least) * size
     gaps = [_gap(b, j) for j in range(len(b))]
     row = [0]
     for g in gaps:
@@ -354,9 +360,11 @@ def _sound_score(a: str, b: str) -> int:
             nxt.append(
                 min(row[j] + _swap(x, y, i == 0 and j == 0), row[j + 1] + g, nxt[j] + gaps[j])
             )
+        if min(nxt) * 160 >= limit:
+            return 0
         row = nxt
-    size = max(_size(a), _size(b))
-    return max(0, 100 - row[-1] * 160 // size) if size else 0
+    score = 100 - row[-1] * 160 // size
+    return score if score >= least else 0
 
 
 def _word_score(a: _Word, b: _Word, turned: bool) -> tuple[int, str]:
@@ -374,9 +382,10 @@ def _word_score(a: _Word, b: _Word, turned: bool) -> tuple[int, str]:
             return 0, "initial"
         cost = 0 if x == y else _cost(x, y)
         return (90 if cost is not None and cost <= 20 else 0), "initial"
-    score = _sound_score(a.sound, b.sound)
+    # Two words from different known lists are different names, however close they sound.
     if a.cls and b.cls:
-        score = min(score, 50)
+        return 0, "similar"
+    score = _sound_score(a.sound, b.sound, _KEEP)
     return score, "spelling" if score >= _SAME else "similar"
 
 
@@ -400,7 +409,7 @@ def _join_score(words: list[_Word], one: _Word) -> int:
     if not _whole(words) or one.initial:
         return 0
     sound = _join(words)
-    return 0 if abs(len(sound) - len(one.sound)) > 4 else _sound_score(sound, one.sound)
+    return 0 if abs(len(sound) - len(one.sound)) > 4 else _sound_score(sound, one.sound, _JOIN)
 
 
 def _align(a: list[_Word], b: list[_Word], turned: bool) -> tuple[int, list[_Pair]]:
@@ -422,11 +431,11 @@ def _align(a: list[_Word], b: list[_Word], turned: bool) -> tuple[int, list[_Pai
             for n in (2, 3):
                 if i >= n and j:
                     score = _join_score(a[i - n : i], b[j - 1])
-                    if score >= 85:
+                    if score >= _JOIN:
                         take(n, 1, score, "joined")
                 if j >= n and i:
                     score = _join_score(b[j - n : j], a[i - 1])
-                    if score >= 85:
+                    if score >= _JOIN:
                         take(1, n, score, "joined")
             if i:
                 options.append((best[i - 1][j][0], None, i - 1, j))

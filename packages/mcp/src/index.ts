@@ -39,6 +39,9 @@ import {
   bijoyToUnicode,
   unicodeToBijoy,
   repairBanglaText,
+  matchNames,
+  findNamePairs,
+  optimizeSms,
 } from "bangla-kit";
 import pkg from "../package.json" with { type: "json" };
 
@@ -487,6 +490,89 @@ export function createServer(): McpServer {
     },
     async ({ text, costPerSegment, recipients, encoding }) =>
       run(() => json(smsInfo(text, { costPerSegment, recipients, encoding }))),
+  );
+
+  server.registerTool(
+    "optimize_sms",
+    {
+      title: "Make an SMS cheaper",
+      description:
+        "Rewrite an SMS so that it needs fewer segments, without changing its words: curly quotes, long dashes and ৳ (which cut an English message from 160 characters to 70) are replaced, and hidden characters and extra spaces are removed. The text only changes when that saves money. Returns the counts before and after, every change, and how many units to cut by hand for the next saving.",
+      inputSchema: {
+        text: z.string().describe("The message."),
+        costPerSegment: numeric
+          .optional()
+          .describe("Price of one segment in taka. The same price for Bangla and English."),
+        banglaCostPerSegment: numeric
+          .optional()
+          .describe("Price of one Unicode (Bangla) segment, when it differs from the English one."),
+        recipients: z.number().int().min(1).optional().describe("Number of recipients. Default 1."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ text, costPerSegment, banglaCostPerSegment, recipients }) =>
+      run(() => {
+        const unicode = banglaCostPerSegment ?? costPerSegment;
+        const prices = {
+          ...(costPerSegment !== undefined && { "GSM-7": costPerSegment }),
+          ...(unicode !== undefined && { "UCS-2": unicode }),
+        };
+        return json(optimizeSms(text, { costPerSegment: prices, recipients }));
+      }),
+  );
+
+  const nameNote =
+    " The score ranks pairs; it is not a probability. Two people can share a name, so never treat a match as proof of identity: tell the user to check another detail, such as a date of birth.";
+
+  server.registerTool(
+    "match_names",
+    {
+      title: "Compare two names",
+      description:
+        "Compare two names of people written in Bangla or English letters (মোঃ রফিকুল ইসলাম and Mohammad Rafiqul Islam). Knows Bangladeshi spellings, titles, initials and joined words. Returns a score from 0 to 100, a verdict (match, review or different) and the reason for every word." +
+        nameNote,
+      inputSchema: {
+        a: z.string().max(300).describe("The first name."),
+        b: z.string().max(300).describe("The second name."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ a, b }) => run(() => json(matchNames(a, b))),
+  );
+
+  server.registerTool(
+    "find_same_names",
+    {
+      title: "Find the same names in lists",
+      description:
+        "Find names that may be the same person inside one list, or between two lists, across Bangla and English letters. For cleaning duplicate records and joining two lists. Returns the best pairs with their place in the list (from 0)." +
+        nameNote,
+      inputSchema: {
+        names: z.array(z.string().max(300)).min(1).max(2000).describe("The list of names."),
+        other: z
+          .array(z.string().max(300))
+          .max(2000)
+          .optional()
+          .describe("A second list. Omit to look for duplicates inside the first one."),
+        limit: z.number().int().min(1).max(1000).optional().describe("Most pairs. Default 100."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ names, other, limit }) =>
+      run(() => {
+        const pairs = findNamePairs(names, other);
+        return json({
+          total: pairs.length,
+          pairs: pairs.slice(0, limit ?? 100).map(({ a, b, match }) => ({
+            a,
+            b,
+            nameA: names[a],
+            nameB: (other ?? names)[b],
+            score: match.score,
+            verdict: match.verdict,
+          })),
+        });
+      }),
   );
 
   const profileNote =

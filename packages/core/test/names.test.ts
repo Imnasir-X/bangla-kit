@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchNames, nameKeys } from "../src/index.js";
+import { explainNameMatch, findNamePairs, matchNames, nameKeys } from "../src/index.js";
 import { NAME_CLASSES } from "../src/names-data.js";
 
 const codes = (a: string, b: string) => matchNames(a, b).reasons.map((r) => r.code);
@@ -149,5 +149,34 @@ describe("nameKeys", () => {
     expect(nameKeys("")).toEqual([]);
     expect(() => nameKeys(5 as never)).toThrow(TypeError);
     expect(() => nameKeys("a".repeat(301))).toThrow(RangeError);
+  });
+});
+
+describe("findNamePairs", () => {
+  const list = ["মোঃ রফিকুল ইসলাম", "Salma Khatun", "", "Md. Rafiqul Islam", "রহিম উদ্দিন"];
+
+  it("finds repeats inside one list, best first, each pair once", () => {
+    const pairs = findNamePairs([...list, "Rahim Uddin Khan"]);
+    expect(pairs.map((p) => [p.a, p.b, p.match.verdict])).toEqual([
+      [0, 3, "match"],
+      [4, 5, "review"],
+    ]);
+  });
+
+  it("compares two lists, also when one is empty", () => {
+    expect(findNamePairs(list, ["সালমা খাতুন"]).map((p) => [p.a, p.b])).toEqual([[1, 0]]);
+    expect(findNamePairs(list, [])).toEqual([]);
+  });
+});
+
+describe("explainNameMatch", () => {
+  it.each([
+    ["রহিম উদ্দিন", "Rahim Uddin Khan", "only on one side: khan"],
+    ["আবদুর রহমান", "Rahman, Abdur", "words in another order"],
+    ["মরহুম আব্দুল করিম", "Abdul Karim", "one says the person has died"],
+    ["মোঃ শিরিন", "Mst. Shirin", "man or woman: মোঃ / mst"],
+    ["নাসির উদ্দিন", "Nazir Uddin", "similar: নাসির / nazir"],
+  ])("%s and %s: %s", (a, b, text) => {
+    expect(explainNameMatch(matchNames(a, b))).toContain(text);
   });
 });

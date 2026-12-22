@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Match names in Bangla and English | বাংলা ও ইংরেজি নাম মিলান</title>
+    <meta
+      name="description"
+      content="Check whether মোঃ রফিকুল ইসলাম and Mohammad Rafiqul Islam are the same name, or find repeats in a whole list. Free, nothing is uploaded. বাংলা ও ইংরেজি নাম মিলিয়ে দেখুন।"
+    />
+    <link rel="canonical" href="https://imnasir-x.github.io/bangla-kit/name-match/" />
+    <meta property="og:title" content="Match names in Bangla and English" />
+    <meta
+      property="og:description"
+      content="Compare two names or two whole lists across Bangla and English letters. Free, in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://imnasir-x.github.io/bangla-kit/name-match/" />
+    <meta property="og:image" content="https://imnasir-x.github.io/bangla-kit/og/names.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="../site.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Match names in Bangla and English</h1>
+        <p lang="bn">একই নাম বাংলায় এক রকম, ইংরেজিতে আরেক রকম লেখা থাকলে মিলিয়ে দেখুন।</p>
+        <p>Free. The names stay on your computer: nothing is uploaded.</p>
+        <nav>
+          <a href="../">All tools</a>
+          <a href="../bijoy-to-unicode/">Bijoy to Unicode</a>
+          <a href="../sms-calculator/">SMS calculator</a>
+          <a href="https://github.com/Imnasir-X/bangla-kit">Source code</a>
+        </nav>
+      </header>
+
+      <section>
+        <h2>Two names</h2>
+        <div class="two">
+          <div>
+            <label for="a">First name</label>
+            <input id="a" value="মোঃ রফিকুল ইসলাম" maxlength="300" />
+          </div>
+          <div>
+            <label for="b">Second name</label>
+            <input id="b" value="Mohammad Rafiqul Islam" maxlength="300" />
+          </div>
+        </div>
+        <div aria-live="polite">
+          <div class="total" id="verdict" style="margin-top: 16px"></div>
+          <p id="score"></p>
+          <div class="scroll"><table id="why"></table></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>A whole list</h2>
+        <p>
+          Paste one name on each line. You can copy a column from Excel. Leave the second box empty
+          to find names that repeat inside the first list.
+        </p>
+        <div class="two">
+          <div>
+            <label for="left">List 1</label>
+            <textarea id="left" rows="9" spellcheck="false"></textarea>
+          </div>
+          <div>
+            <label for="right">List 2 (optional)</label>
+            <textarea id="right" rows="9" spellcheck="false"></textarea>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="find">Find the same names</button>
+          <button id="copy" hidden>Copy the result for Excel</button>
+        </div>
+        <p class="notice" id="msg" role="status" hidden></p>
+        <div class="scroll"><table id="pairs"></table></div>
+        <p class="hint">
+          For large files use the command line. It reads a CSV and can also compare the date of
+          birth: <code>npx bangla-kit names list.csv --same dob --out pairs.csv</code>
+        </p>
+      </section>
+
+      <section>
+        <h2>What the answer means</h2>
+        <p>
+          <b>Match</b> means both sides are spellings of one name. It does not mean they are one
+          person: many people in Bangladesh share a name. <b>Review</b> means a person should look,
+          for example Nasir and Nazir, or a surname on one side only.
+        </p>
+        <p>
+          The score puts pairs in order. It is not a probability. Always check another detail, such
+          as the date of birth, and never use this alone to accept or refuse someone.
+          <a href="https://github.com/Imnasir-X/bangla-kit/blob/main/docs/names.md"
+            >How it was measured</a
+          >.
+        </p>
+      </section>
+
+      <section lang="bn">
+        <h2>সাধারণ প্রশ্ন</h2>
+        <h3>“মিল” মানে কি একই মানুষ?</h3>
+        <p>
+          না। এর মানে দুটি একই নামের বানান। একই নামে অনেক মানুষ থাকতে পারেন, তাই জন্মতারিখ বা অন্য
+          তথ্য মিলিয়ে দেখুন।
+        </p>
+        <h3>নামগুলো কি কোথাও পাঠানো হয়?</h3>
+        <p>না। পুরো কাজ আপনার ব্রাউজারে হয়।</p>
+      </section>
+
+      <footer>
+        Made with <a href="https://github.com/Imnasir-X/bangla-kit">bangla-kit</a>, an open-source
+        Bangla library. Developers: <code>matchNames()</code> in
+        <code>npm install bangla-kit</code>, and the same in Python, PHP and Java.
+      </footer>
+    </main>
+
+    <script type="module">
+      import { matchNames, findNamePairs, explainNameMatch } from "../lib/index.js";
+
+      const $ = (id) => document.getElementById(id);
+      const LABEL = { match: "Match", review: "Review", different: "Different" };
+      const WHY = {
+        spelling: "Same name, spelled another way",
+        similar: "Sounds close, but may be another name",
+        initial: "The letter fits this name",
+        joined: "Written as one word on one side",
+        missing: "Only on one side",
+        order: "The words are in another order",
+        "prefix-conflict": "One is for a man, the other for a woman",
+        late: "One says the person has died",
+      };
+      const SHOWN = 200;
+
+      function fill(table, head, rows) {
+        table.replaceChildren();
+        if (rows.length === 0) return;
+        const add = (cells, tag) => {
+          const tr = table.insertRow();
+          for (const c of cells) {
+            const cell = document.createElement(tag);
+            cell.textContent = c.text ?? c;
+            cell.className = c.className ?? "";
+            tr.append(cell);
+          }
+        };
+        add(head, "th");
+        for (const r of rows) add(r, "td");
+      }
+      const verdict = (m) => ({ text: LABEL[m.verdict], className: `verdict-${m.verdict}` });
+
+      function two() {
+        const m = matchNames($("a").value, $("b").value);
+        const empty = !$("a").value.trim() || !$("b").value.trim();
+        $("verdict").textContent = empty ? "" : LABEL[m.verdict];
+        $("score").textContent = empty ? "Type two names." : `Score ${m.score} out of 100`;
+        fill(
+          $("why"),
+          ["First", "Second", "Why"],
+          empty ? [] : m.reasons.map((r) => [r.a, r.b, WHY[r.code]]),
+        );
+      }
+      $("a").addEventListener("input", two);
+      $("b").addEventListener("input", two);
+
+      // Excel gives tabs between columns. The name is the first cell with something in it.
+      const lines = (id) =>
+        $(id)
+          .value.split(/\r?\n/)
+          .map((l) =>
+            (l.split("\t").find((c) => c.trim()) ?? "")
+              .trim()
+              .replace(/^"(.*)"$/, "$1")
+              .slice(0, 300),
+          )
+          .filter(Boolean);
+
+      let result = [];
+      function say(text) {
+        $("msg").hidden = false;
+        $("msg").textContent = text;
+      }
+      $("find").addEventListener("click", async () => {
+        const left = lines("left");
+        const right = lines("right");
+        $("copy").hidden = true;
+        fill($("pairs"), [], []);
+        if (left.length === 0) return say("Paste at least one name in List 1.");
+        if (left.length * (right.length || left.length) > 100_000_000)
+          return say("That is a long list for a browser. Please use the command line below.");
+        say("Comparing...");
+        $("find").disabled = true;
+        await new Promise((r) => setTimeout(r, 30)); // let the page draw the message first
+        const pairs = findNamePairs(left, right.length ? right : null);
+        $("find").disabled = false;
+        const other = right.length ? right : left;
+        result = pairs.map((p) => [p.match, left[p.a], other[p.b], explainNameMatch(p.match)]);
+        const same = pairs.filter((p) => p.match.verdict === "match").length;
+        say(
+          pairs.length === 0
+            ? "No names in common were found."
+            : `${same} with the same name, ${pairs.length - same} to review.` +
+                (pairs.length > SHOWN ? ` The first ${SHOWN} are shown. Copy to get all.` : ""),
+        );
+        $("copy").hidden = pairs.length === 0;
+        fill(
+          $("pairs"),
+          ["", "Score", "Name", "Name", "Why"],
+          result.slice(0, SHOWN).map(([m, a, b, why]) => [verdict(m), m.score, a, b, why]),
+        );
+      });
+      $("copy").addEventListener("click", async (e) => {
+        const button = e.currentTarget;
+        const label = button.textContent;
+        // A cell that starts with one of these would run as a formula in Excel.
+        const safe = (s) => (/^[=+\-@]/.test(s) ? `'${s}` : s);
+        const text = [["Verdict", "Score", "Name 1", "Name 2", "Why"]]
+          .concat(result.map(([m, a, b, why]) => [m.verdict, m.score, safe(a), safe(b), safe(why)]))
+          .map((r) => r.join("\t"))
+          .join("\n");
+        try {
+          await navigator.clipboard.writeText(text);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Your browser did not allow copying";
+        }
+        setTimeout(() => (button.textContent = label), 1600);
+      });
+
+      $("left").value =
+        "মোঃ রফিকুল ইসলাম\nশেখ আব্দুর রহমান\nনাছিমা আক্তার\nএ কে এম ফজলুল হক\nসালমা খাতুন";
+      $("right").value =
+        "Sk. Abdur Rahman\nAKM Fazlul Haque\nMd Rafiqul Islam\nNasima Akter\nRahima Khatun";
+      two();
+    </script>
+  </body>
+</html>
