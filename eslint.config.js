@@ -5,7 +5,7 @@ import prettier from "eslint-config-prettier";
 const nodeGlobals = { console: "readonly", process: "readonly", URL: "readonly" };
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/coverage/**", "**/node_modules/**"] },
+  { ignores: ["**/dist/**", "**/coverage/**", "**/node_modules/**", "**/target/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { languageOptions: { globals: nodeGlobals } },

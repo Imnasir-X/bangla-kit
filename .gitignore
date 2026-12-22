@@ -4,3 +4,10 @@ coverage
 *.log
 .DS_Store
 .env
+__pycache__
+*.egg-info
+.venv
+.mypy_cache
+.ruff_cache
+target
+vendor

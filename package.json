@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "version": "0.0.0",
-  "description": "Accurate Bangla number, currency, digit, text, calendar, SMS, unit and Bijoy utilities, plus an MCP server with 30 tools so AI assistants get Bangla right.",
+  "description": "Accurate Bangla number, currency, digit, text, calendar, SMS, unit, name matching and Bijoy utilities for JavaScript, Python, PHP and Java, plus an MCP server with 33 tools.",
   "license": "MIT",
   "packageManager": "pnpm@9.15.0",
   "engines": {

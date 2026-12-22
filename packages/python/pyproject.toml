@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bangla-kit"
+version = "0.3.0"
+description = "Match names across Bangla and English, cut SMS cost, convert Bijoy documents to Unicode, and write numbers, taka, phone and NID numbers. Offline, no dependencies."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Nasir Khan" }]
+keywords = ["bangla", "bengali", "bangladesh", "bijoy", "unicode", "sutonnymj", "name-matching", "sms", "taka", "nid"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Natural Language :: Bengali",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Text Processing :: Linguistic",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/Imnasir-X/bangla-kit"
+Issues = "https://github.com/Imnasir-X/bangla-kit/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bangla_kit"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "README.md", "LICENSE"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "C4", "RUF"]
+ignore = [
+  "RUF001", "RUF002", "RUF003", # Bangla and Bijoy text is full of look-alike letters
+  "UP006", "UP007", "UP045", # "X | None" needs Python 3.10 at run time
+  "B023", # the inner functions run at once, inside the loop
+  "B905", # zip(strict=) needs Python 3.10
+]

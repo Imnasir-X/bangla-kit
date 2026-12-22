@@ -1,0 +1,11 @@
+[
+{"args":["1234567890"],"want":{"digits":"1234567890","kind":"smart"}},
+{"args":["১২৩৪৫৬৭৮৯০"],"want":{"digits":"1234567890","kind":"smart"}},
+{"args":["1234567890123"],"want":{"digits":"1234567890123","kind":"old"}},
+{"args":["19901234567890123"],"want":{"digits":"19901234567890123","kind":"old-with-year","birthYear":1990}},
+{"args":["18991234567890123"],"want":null},
+{"args":["123"],"want":null},
+{"args":["12 34-567890"],"want":{"digits":"1234567890","kind":"smart"}},
+{"args":["abc"],"want":null},
+{"args":[""],"want":null}
+]

@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Help check bangla-kit</title>
+    <meta
+      name="description"
+      content="Check Bangla spellings, Bijoy characters and land units in ten minutes. No coding needed."
+    />
+    <link rel="stylesheet" href="../site.css" />
+    <style>
+      .item {
+        display: grid;
+        grid-template-columns: 2.5em 1fr auto;
+        gap: 6px 12px;
+        align-items: center;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+      }
+      .item .n {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .item .q {
+        font-size: 19px;
+        overflow-wrap: anywhere;
+      }
+      .item .q small {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .mj {
+        font-family: SutonnyMJ, monospace;
+        font-size: 24px;
+      }
+      .item input {
+        grid-column: 2 / -1;
+      }
+      .item button[aria-pressed="true"] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--card);
+      }
+      .item button.no[aria-pressed="true"] {
+        background: var(--bad);
+        border-color: var(--bad);
+      }
+      .bar {
+        position: sticky;
+        bottom: 0;
+        background: var(--card);
+        border-top: 1px solid var(--line);
+        margin: 16px -22px -20px;
+        padding: 12px 22px;
+        border-radius: 0 0 12px 12px;
+      }
+      .bar .actions {
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Help check bangla-kit</h1>
+        <p lang="bn">আপনি বাংলা জানলে দশ মিনিটেই সাহায্য করতে পারেন। কোডিং জানার দরকার নেই।</p>
+        <p>
+          Pick a list, mark each line right or wrong, and send your answers. Skip what you are not
+          sure about: a skipped line is more useful than a guess.
+        </p>
+        <nav>
+          <a href="../">All tools</a>
+          <a href="https://github.com/Imnasir-X/bangla-kit/blob/main/docs/VERIFY.md">Details</a>
+        </nav>
+      </header>
+
+      <section>
+        <label for="list">List</label>
+        <select id="list"></select>
+        <p class="notice" id="ask"></p>
+        <p class="notice warn" id="font" hidden>
+          SutonnyMJ is not installed on this device, so you cannot do this list here. Please open
+          this page on a computer that has it, or pick another list.
+        </p>
+        <div id="items" style="margin-top: 14px"></div>
+        <div class="bar">
+          <span id="count" role="status"></span>
+          <div class="actions">
+            <a class="button primary" id="send" target="_blank" rel="noopener">Send on GitHub</a>
+            <button id="copy">Copy answers</button>
+          </div>
+          <p class="hint">
+            Sending opens a GitHub issue with your answers filled in. It is public and needs a free
+            GitHub account. Your answers are also kept in this browser, so you can stop and come
+            back.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script type="module">
+      import * as bk from "../lib/index.js";
+
+      const $ = (id) => document.getElementById(id);
+      const load = async (f) => {
+        const r = await fetch(`../data/${f}.json`);
+        if (!r.ok) throw new Error(`Could not load the list (${r.status}).`);
+        return r.json();
+      };
+      const unitRows = (profiles, base, baseName) =>
+        Object.values(profiles).flatMap((p) =>
+          Object.keys(p.units)
+            .filter((u) => !base.includes(u))
+            .map((u) => {
+              const convert = profiles === bk.LAND_PROFILES ? bk.convertLand : bk.convertGold;
+              const run = profiles === bk.WEIGHT_PROFILES ? bk.convertWeight : convert;
+              return {
+                q: run(1, u, baseName, { profile: p.name, digits: "bn" }),
+                unit: u,
+                note: p.description,
+                profile: p.name,
+              };
+            }),
+        );
+      const unitList = (profiles, base, baseName, bnUnits) => () =>
+        unitRows(profiles, base, baseName).map((r) => ({
+          key: `${r.profile}: 1 ${r.unit} = ${r.q.value} ${baseName}`,
+          q: `১ ${bnUnits[r.unit] ?? r.unit} = ${r.q.text}`,
+          note: `${r.profile} profile. ${r.note}`,
+        }));
+
+      const LAND_BN = {
+        katha: "কাঠা",
+        bigha: "বিঘা",
+        chhatak: "ছটাক",
+        kani: "কানি",
+        ganda: "গণ্ডা",
+        kora: "কড়া",
+        kranti: "ক্রান্তি",
+      };
+      const GOLD_BN = { vori: "ভরি", ana: "আনা", roti: "রতি", point: "পয়েন্ট" };
+      const WEIGHT_BN = { maund: "মণ", seer: "সের", poa: "পোয়া", chhatak: "ছটাক", tola: "তোলা" };
+
+      const LISTS = {
+        numbers: {
+          name: "Number words, 0 to 99",
+          ask: "Is each number spelled the way you would print it in a book or on a cheque?",
+          rows: async () =>
+            Object.entries((await load("words-0-99")).words).map(([n, w]) => ({
+              key: `${n} = ${w}`,
+              q: w,
+              note: bk.toBanglaDigits(n),
+            })),
+        },
+        romanize: {
+          name: "Bangla words in English letters",
+          ask: "Would a Bangladeshi reader accept this English spelling? It does not have to be the only one.",
+          rows: async () =>
+            (await load("romanize-golden")).words.map((w) => ({
+              key: `${w.bn} = ${w.simple}`,
+              q: `${w.bn}  →  ${w.simple}`,
+            })),
+        },
+        sort: {
+          name: "Dictionary order",
+          ask: "Does each word come after the one above it in a Bangla dictionary?",
+          rows: async () =>
+            (await load("sort-golden")).words.slice(1).map((w, i, all) => {
+              const before = i === 0 ? "অ" : all[i - 1];
+              return { key: `${before} < ${w}`, q: `${before}  →  ${w}` };
+            }),
+        },
+        land: {
+          name: "Land: কাঠা, বিঘা, কানি",
+          ask: "Is this value used where you live or work? In the box, please write the district.",
+          always: true,
+          rows: unitList(
+            bk.LAND_PROFILES,
+            ["sqft", "sqm", "sqyd", "acre", "hectare", "decimal", "ojutangsho"],
+            "sqft",
+            LAND_BN,
+          ),
+        },
+        gold: {
+          name: "Gold: ভরি, আনা, রতি",
+          ask: "Do jewellers use these weights? A link or a photo of a memo helps a lot.",
+          rows: unitList(bk.GOLD_PROFILES, ["gram", "mg"], "gram", GOLD_BN),
+        },
+        weight: {
+          name: "Weight: মণ, সের, পোয়া",
+          ask: "Is this value right for the way the profile describes?",
+          rows: unitList(bk.WEIGHT_PROFILES, ["kg", "g"], "g", WEIGHT_BN),
+        },
+        bijoy: {
+          name: "Bijoy words (needs SutonnyMJ)",
+          ask: "Do the two words on each line look the same? The first is drawn with your SutonnyMJ font.",
+          font: true,
+          rows: async () =>
+            (await load("bijoy-golden")).cases.map((c) => ({
+              key: `${c.bijoy} = ${c.unicode}`,
+              mj: c.bijoy,
+              q: c.unicode,
+            })),
+        },
+        glyphs: {
+          name: "Bijoy characters (needs SutonnyMJ)",
+          ask: "Do the two characters on each line look the same? The first is drawn with your SutonnyMJ font.",
+          font: true,
+          rows: async () =>
+            (await load("bijoy-glyphs")).glyphs.map((g) => ({
+              key: `${g.bijoy} = ${g.unicode}`,
+              mj: g.bijoy,
+              q: g.unicode,
+            })),
+        },
+      };
+
+      // Without the font the browser falls back to monospace, and the two widths are equal.
+      function hasSutonny() {
+        const c = document.createElement("canvas").getContext("2d");
+        const width = (f) => {
+          c.font = `40px ${f}`;
+          return c.measureText("Avgvi evsjv").width;
+        };
+        return width("SutonnyMJ, monospace") !== width("monospace");
+      }
+
+      let id;
+      let rows = [];
+      let answers = {};
+      const store = () => {
+        try {
+          localStorage.setItem(`bk-review-${id}`, JSON.stringify(answers));
+        } catch {
+          // Private browsing: the answers still live on this page.
+        }
+      };
+
+      function report() {
+        const by = (a) => rows.filter((r) => answers[r.key]?.a === a);
+        const yes = by("yes");
+        const no = by("no");
+        const note = (r) => answers[r.key]?.note?.trim();
+        const line = (r) => `- \`${r.key}\`${note(r) ? `: ${note(r)}` : ""}`;
+        const notes = yes.filter(note);
+        const skipped = rows.filter((r) => !answers[r.key]?.a);
+        return [
+          `**List:** ${LISTS[id].name}`,
+          `**Right:** ${yes.length}, **wrong:** ${no.length}, **skipped:** ${skipped.length} of ${rows.length}`,
+          no.length ? `\n**Wrong**\n${no.map(line).join("\n")}` : "",
+          notes.length ? `\n**Notes on right answers**\n${notes.map(line).join("\n")}` : "",
+          skipped.length && yes.length + no.length
+            ? `\n**Skipped**\n${skipped.map((r) => `- \`${r.key}\``).join("\n")}`
+            : "",
+          "\n**Name to credit (optional):** ",
+          "**How you know (native speaker, jeweller, surveyor, link to a source):** ",
+        ]
+          .filter((s) => s !== "")
+          .join("\n");
+      }
+      function progress() {
+        const done = rows.filter((r) => answers[r.key]?.a).length;
+        $("count").textContent = `${done} of ${rows.length} checked`;
+        const q = new URLSearchParams({ title: `Review: ${LISTS[id].name}`, body: report() });
+        let url = `https://github.com/Imnasir-X/bangla-kit/issues/new?${q}`;
+        if (url.length > 7500) {
+          q.set("body", "My answers are too long for a link. Press Copy answers, then paste here.");
+          url = `https://github.com/Imnasir-X/bangla-kit/issues/new?${q}`;
+        }
+        $("send").href = url;
+      }
+
+      function item(r, i) {
+        const el = document.createElement("div");
+        el.className = "item";
+        const n = document.createElement("span");
+        n.className = "n";
+        n.textContent = i + 1;
+        const q = document.createElement("div");
+        q.className = "q";
+        if (r.mj) {
+          const mj = document.createElement("span");
+          mj.className = "mj";
+          mj.textContent = r.mj;
+          q.append(mj, "  |  ");
+        }
+        const text = document.createElement("span");
+        text.lang = "bn";
+        text.textContent = r.q;
+        q.append(text);
+        if (r.note) {
+          const s = document.createElement("small");
+          s.textContent = r.note;
+          q.append(s);
+        }
+        const buttons = document.createElement("div");
+        buttons.className = "actions";
+        buttons.style.margin = 0;
+        const input = document.createElement("input");
+        input.setAttribute("aria-label", `Correction or note for line ${i + 1}`);
+        input.placeholder = LISTS[id].always
+          ? "District, or the right value"
+          : "What should it be?";
+        input.value = answers[r.key]?.note ?? "";
+        const pair = [
+          ["yes", "Right"],
+          ["no", "Wrong"],
+        ].map(([a, label]) => {
+          const b = document.createElement("button");
+          b.className = a;
+          b.textContent = label;
+          b.addEventListener("click", () => {
+            const now = answers[r.key]?.a === a ? undefined : a;
+            answers[r.key] = { ...answers[r.key], a: now };
+            sync();
+            store();
+            progress();
+            if (now === "no") input.focus();
+          });
+          return b;
+        });
+        const sync = () => {
+          const a = answers[r.key]?.a;
+          pair.forEach((b) => b.setAttribute("aria-pressed", String(b.className === a)));
+          input.hidden = !(a === "no" || (LISTS[id].always && a));
+        };
+        input.addEventListener("input", () => {
+          answers[r.key] = { ...answers[r.key], note: input.value };
+          store();
+          progress();
+        });
+        buttons.append(...pair);
+        el.append(n, q, buttons, input);
+        sync();
+        return el;
+      }
+
+      async function show(next) {
+        id = LISTS[next] ? next : "numbers";
+        const mine = id;
+        $("list").value = id;
+        $("ask").textContent = LISTS[id].ask;
+        $("font").hidden = !LISTS[id].font || hasSutonny();
+        $("items").replaceChildren();
+        try {
+          answers = JSON.parse(localStorage.getItem(`bk-review-${id}`)) ?? {};
+        } catch {
+          answers = {};
+        }
+        rows = [];
+        try {
+          const loaded = await LISTS[id].rows();
+          if (mine !== id) return; // another list was picked while this one loaded
+          rows = $("font").hidden ? loaded : [];
+          $("items").replaceChildren(...rows.map(item));
+        } catch (e) {
+          $("items").textContent = e.message;
+        }
+        progress();
+      }
+
+      $("list").append(...Object.entries(LISTS).map(([k, l]) => new Option(l.name, k)));
+      $("list").addEventListener("change", (e) => {
+        history.replaceState(null, "", `#${e.target.value}`);
+        show(e.target.value);
+      });
+      addEventListener("hashchange", () => show(location.hash.slice(1)));
+      $("copy").addEventListener("click", async () => {
+        await navigator.clipboard.writeText(report());
+        $("copy").textContent = "Copied";
+        setTimeout(() => ($("copy").textContent = "Copy answers"), 1200);
+      });
+      show(location.hash.slice(1));
+    </script>
+  </body>
+</html>

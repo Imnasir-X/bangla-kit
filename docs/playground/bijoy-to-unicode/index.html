@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bijoy to Unicode converter for Word, Excel and PowerPoint | বিজয় থেকে ইউনিকোড</title>
+    <meta
+      name="description"
+      content="Convert Bijoy (SutonnyMJ) text, or many Word, Excel and PowerPoint files at once, to Unicode Bangla. Free, nothing is uploaded, English is left alone. বিজয় থেকে ইউনিকোড কনভার্টার।"
+    />
+    <link rel="canonical" href="https://imnasir-x.github.io/bangla-kit/bijoy-to-unicode/" />
+    <meta property="og:title" content="Bijoy to Unicode converter for Word, Excel and PowerPoint" />
+    <meta
+      property="og:description"
+      content="Free, in your browser, nothing is uploaded. বিজয় থেকে ইউনিকোড।"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://imnasir-x.github.io/bangla-kit/bijoy-to-unicode/" />
+    <meta property="og:image" content="https://imnasir-x.github.io/bangla-kit/og/bijoy.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="../site.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Bijoy to Unicode converter</h1>
+        <p lang="bn">
+          বিজয় (SutonnyMJ) লেখা বা পুরো Word, Excel ও PowerPoint ফাইল ইউনিকোড বাংলায় রূপান্তর
+          করুন।
+        </p>
+        <p>Free. Your text and files stay on your computer: nothing is uploaded.</p>
+        <nav>
+          <a href="../">All tools</a>
+          <a href="../sms-calculator/">SMS calculator</a>
+          <a href="../name-match/">Match names</a>
+          <a href="https://github.com/Imnasir-X/bangla-kit">Source code</a>
+        </nav>
+      </header>
+
+      <section>
+        <h2>Paste text</h2>
+        <div class="two">
+          <div>
+            <label for="bj">Bijoy</label>
+            <textarea id="bj" rows="8" spellcheck="false"></textarea>
+          </div>
+          <div>
+            <label for="uni">Unicode</label>
+            <textarea id="uni" rows="8" lang="bn" spellcheck="false"></textarea>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="copy">Copy Unicode</button>
+          <button id="copyBj">Copy Bijoy</button>
+          <button id="clear">Clear</button>
+        </div>
+        <p class="hint">
+          Type in either box. Pasted text has no font information, so English words in the Bijoy box
+          turn into Bangla too. For mixed documents use the file converter below.
+        </p>
+        <p class="notice warn" id="warn" hidden></p>
+      </section>
+
+      <section>
+        <h2>Convert files: Word, Excel and PowerPoint</h2>
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept=".docx,.xlsx,.pptx" multiple />
+          Choose files or drop them here (.docx, .xlsx, .pptx)<br />
+          <span lang="bn">এক বা একাধিক ফাইল বাছাই করুন, অথবা এখানে ছেড়ে দিন</span>
+        </label>
+        <p class="hint">
+          Only text in a Bijoy font (SutonnyMJ and other “MJ” fonts) is converted. English, tables,
+          formulas, pictures and formatting stay as they are. For an old .doc, .xls or .ppt file,
+          open it in Office and choose Save As, or convert whole folders with the command line:
+          <code>npx bangla-kit convert "my folder"</code>
+        </p>
+        <div id="fileOut" hidden>
+          <p class="notice" id="fileMsg" role="status"></p>
+          <ul class="files" id="files"></ul>
+          <div class="actions">
+            <a class="button primary" id="download" hidden>Download all (.zip)</a>
+          </div>
+          <label for="preview" style="margin-top: 16px" id="previewLabel"
+            >Preview of the text</label
+          >
+          <textarea id="preview" rows="8" lang="bn" readonly></textarea>
+        </div>
+      </section>
+
+      <section>
+        <h2>Please check the result</h2>
+        <p>
+          This converter is in beta. Its character table has not been fully checked against the real
+          SutonnyMJ font, so read a certificate, a deed or a legal paper against the original before
+          you use it. If a word is wrong,
+          <a
+            href="https://github.com/Imnasir-X/bangla-kit/issues/new?labels=bug&title=Bijoy%3A%20wrong%20word"
+            >tell us the word</a
+          >. If you have SutonnyMJ installed, you can
+          <a href="../review/#bijoy">help check the table</a>.
+        </p>
+      </section>
+
+      <section lang="bn">
+        <h2>সাধারণ প্রশ্ন</h2>
+        <h3>বিজয় লেখা কেন হিজিবিজি দেখায়?</h3>
+        <p>
+          বিজয়ে বাংলা অক্ষরগুলো ইংরেজি অক্ষরের জায়গায় রাখা থাকে। SutonnyMJ ফন্ট না থাকলে “আমার
+          সোনার বাংলা” লেখাটি “Avgvi †mvbvi evsjv” দেখায়।
+        </p>
+        <h3>আমার ফাইল কি কোথাও আপলোড হয়?</h3>
+        <p>না। পুরো কাজ আপনার ব্রাউজারে হয়। ফাইল আপনার কম্পিউটার থেকে বের হয় না।</p>
+        <h3>রূপান্তরের পর কোন ফন্ট ব্যবহার করব?</h3>
+        <p>
+          যেকোনো ইউনিকোড বাংলা ফন্ট, যেমন Nirmala UI, Kalpurush, Nikosh বা Noto Sans Bengali।
+          SutonnyMJ ফন্টে ইউনিকোড লেখা ঠিকমতো দেখা যাবে না।
+        </p>
+      </section>
+
+      <footer>
+        Made with <a href="https://github.com/Imnasir-X/bangla-kit">bangla-kit</a>, an open-source
+        Bangla library. Developers: <code>npm install bangla-kit</code>
+      </footer>
+    </main>
+
+    <script type="module">
+      import { bijoyToUnicode, unicodeToBijoy, detectBanglaEncoding } from "../lib/index.js";
+      import { convertOffice, officeMimeType, zipFiles, OFFICE_NOTES } from "../lib/office.js";
+
+      const $ = (id) => document.getElementById(id);
+
+      function warn(message) {
+        $("warn").hidden = !message;
+        $("warn").textContent = message;
+      }
+      function fromBijoy() {
+        const text = $("bj").value;
+        const kind = detectBanglaEncoding(text).encoding;
+        if (kind === "unicode") {
+          $("uni").value = text;
+          warn("This text is already Unicode, so nothing was changed.");
+          return;
+        }
+        $("uni").value = bijoyToUnicode(text);
+        // What the table does not know stays as it was, which is easy to miss in a long text.
+        const odd = $("uni").value.match(/\S*[A-Za-z\u0080-\u024F\u02C6\u2020-\u2030]\S*/g) ?? [];
+        warn(
+          odd.length
+            ? `Check these, they were not fully converted: ${[...new Set(odd)].slice(0, 12).join(", ")}`
+            : "",
+        );
+      }
+      $("bj").addEventListener("input", fromBijoy);
+      $("uni").addEventListener("input", () => {
+        $("bj").value = unicodeToBijoy($("uni").value);
+        warn("");
+      });
+      async function copy(button, id) {
+        const label = button.textContent;
+        try {
+          await navigator.clipboard.writeText($(id).value);
+        } catch {
+          $(id).select();
+          document.execCommand("copy");
+        }
+        button.textContent = "Copied";
+        setTimeout(() => (button.textContent = label), 1200);
+      }
+      $("copy").addEventListener("click", (e) => copy(e.currentTarget, "uni"));
+      $("copyBj").addEventListener("click", (e) => copy(e.currentTarget, "bj"));
+      $("clear").addEventListener("click", () => {
+        $("bj").value = $("uni").value = "";
+        warn("");
+        $("bj").focus();
+      });
+
+      let urls = [];
+      const link = (data, type) => {
+        const url = URL.createObjectURL(new Blob([data], { type }));
+        urls.push(url);
+        return url;
+      };
+      function line(name, text, bad) {
+        const li = document.createElement("li");
+        const b = document.createElement("b");
+        const span = document.createElement("span");
+        b.textContent = name;
+        span.textContent = text;
+        span.className = bad ? "bad" : "";
+        li.append(b, span);
+        $("files").append(li);
+        return li;
+      }
+      function show(name, text) {
+        $("previewLabel").textContent = `Preview of the text in ${name}`;
+        $("preview").value = text.trim();
+      }
+      let run = 0;
+      async function open(list) {
+        if (list.length === 0) return;
+        const me = ++run; // a newer choice of files stops this one
+        for (const url of urls) URL.revokeObjectURL(url);
+        urls = [];
+        $("fileOut").hidden = false;
+        $("download").hidden = true;
+        $("files").replaceChildren();
+        $("preview").value = "";
+        $("previewLabel").textContent = "Preview of the text";
+        const done = [];
+        let words = 0;
+        for (const [i, file] of [...list].entries()) {
+          $("fileMsg").textContent = `Converting ${i + 1} of ${list.length}...`;
+          let r;
+          try {
+            r = await convertOffice(await file.arrayBuffer());
+          } catch (e) {
+            if (me !== run) return;
+            line(file.name, e.message, true);
+            continue;
+          }
+          if (me !== run) return;
+          if (r.words === 0) {
+            line(file.name, "No text in a Bijoy font was found, so nothing was changed.");
+            continue;
+          }
+          words += r.words;
+          let name = file.name.replace(/(\.\w+)$/, "-unicode$1");
+          for (let k = 2; done.some((d) => d.name === name); k++)
+            name = file.name.replace(/(\.\w+)$/, `-unicode-${k}$1`);
+          done.push({ name, data: r.file });
+          const notes = [
+            `${r.words.toLocaleString("en-US")} words set in ${r.fonts.join(", ")}.`,
+            ...r.notes.map((n) => `Please check: ${n.count} ${OFFICE_NOTES[n.code]}.`),
+          ];
+          if (r.check.length) notes.push(`Not fully converted: ${r.check.slice(0, 12).join(", ")}`);
+          const li = line(file.name, notes.join(" "));
+          const get = document.createElement("a");
+          get.className = "button";
+          get.textContent = "Download";
+          get.href = link(r.file, officeMimeType(r.kind));
+          get.download = name;
+          const see = document.createElement("button");
+          see.textContent = "Preview";
+          see.addEventListener("click", () => show(file.name, r.text));
+          const actions = document.createElement("div");
+          actions.className = "actions";
+          actions.append(get, see);
+          li.append(actions);
+          if (done.length === 1) show(file.name, r.text);
+        }
+        $("fileMsg").textContent =
+          `Converted ${done.length} of ${list.length} ${list.length === 1 ? "file" : "files"}, ` +
+          `${words.toLocaleString("en-US")} words. Your original files were not changed.`;
+        if (done.length > 1) {
+          const zip = await zipFiles(done);
+          if (me !== run) return;
+          $("download").href = link(zip, "application/zip");
+          $("download").download = "unicode-files.zip";
+          $("download").hidden = false;
+        }
+      }
+      $("file").addEventListener("change", (e) => {
+        open([...e.target.files]);
+        e.target.value = "";
+      });
+      for (const type of ["dragenter", "dragover"])
+        $("drop").addEventListener(type, (e) => {
+          e.preventDefault();
+          $("drop").classList.add("over");
+        });
+      for (const type of ["dragleave", "drop"])
+        $("drop").addEventListener(type, () => $("drop").classList.remove("over"));
+      $("drop").addEventListener("drop", (e) => {
+        e.preventDefault();
+        open([...e.dataTransfer.files]);
+      });
+
+      $("bj").value = "Avgvi †mvbvi evsjv";
+      fromBijoy();
+    </script>
+  </body>
+</html>

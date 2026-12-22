@@ -1,0 +1,13 @@
+# Composer downloads a zip of this repository. Leave out what PHP does not need.
+/.changeset export-ignore
+/.github export-ignore
+/docs export-ignore
+/packages/core export-ignore
+/packages/java export-ignore
+/packages/mcp export-ignore
+/packages/php/tests export-ignore
+/packages/python export-ignore
+/spec export-ignore
+/pnpm-lock.yaml export-ignore
+spec/cases/*.json linguist-generated
+**/data.json linguist-generated

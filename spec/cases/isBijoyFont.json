@@ -1,0 +1,8 @@
+[
+{"args":["SutonnyMJ"],"want":true},
+{"args":[" SulekhaMJ "],"want":true},
+{"args":["SutonnyOMJ"],"want":false},
+{"args":["Arial"],"want":false},
+{"args":["sutonnymj"],"want":true},
+{"args":[""],"want":false}
+]

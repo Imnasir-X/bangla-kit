@@ -1,0 +1,95 @@
+name: Release Python, PHP and Java
+
+# Run by hand after the version was raised in packages/python/pyproject.toml and packages/java/pom.xml.
+# It tests all three, makes the tag and the GitHub release (Packagist reads the tag, Java users
+# download the jar), then publishes to PyPI.
+#
+# PyPI needs one setup step and no password: https://pypi.org/manage/account/publishing/
+# Project bangla-kit, owner Imnasir-X, repository bangla-kit, workflow release-ports.yml.
+on:
+  workflow_dispatch:
+
+concurrency: release-ports
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, zip, intl
+          coverage: none
+      - id: version
+        name: Check that both versions are the same
+        run: |
+          python=$(sed -n 's/^version = "\(.*\)"/\1/p' packages/python/pyproject.toml)
+          java=$(mvn -q -f packages/java/pom.xml help:evaluate -Dexpression=project.version -DforceStdout)
+          echo "Python $python, Java $java"
+          test -n "$python" && test "$python" = "$java"
+          echo "version=$python" >> "$GITHUB_OUTPUT"
+      - run: composer test
+      - run: mvn -B -ntp package
+        working-directory: packages/java
+      - run: |
+          pip install build
+          python -m build --outdir dist packages/python
+          pip install dist/*.whl
+          python -m unittest discover -s packages/python/tests
+          mkdir jars && cp packages/java/target/*.jar jars/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jars
+          path: jars
+
+  github:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+      - name: Make the tag and the release, unless they exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.build.outputs.version }}
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 && exit 0
+          gh release create "$TAG" files/dist/* files/jars/* --target "$GITHUB_SHA" \
+            --title "Python, PHP and Java $TAG" \
+            --notes "Install: \`pip install bangla-kit\`, \`composer require bangla-kit/bangla-kit\`, or download the jar below."
+
+  pypi:
+    needs: github
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # trusted publishing, so there is no password to store
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
