@@ -31,9 +31,7 @@ function centsToString(cents: bigint): string {
 }
 
 function readFigure(raw: string): Cents | Failure {
-  const cleaned = toEnglishDigits(raw.normalize("NFC"))
-    .replace(CURRENCY, " ")
-    .trim();
+  const cleaned = toEnglishDigits(raw.normalize("NFC")).replace(CURRENCY, " ").trim();
   if (!cleaned) return { error: "No figure found" };
   // Spaces may stand after the sign, never between digits: "1 BDT 2" is not twelve.
   const match = /^([+-])?\s*(\d[\d,]*)(?:\.(\d+))?$/.exec(cleaned);
