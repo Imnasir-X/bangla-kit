@@ -85,5 +85,7 @@ describe("verifyAmount", () => {
   it("never throws, even for non-strings", () => {
     const result = verifyAmount(undefined as unknown as string, null as unknown as string);
     expect(result.status).toBe("unreadable");
+    const noText = Object.create(null) as unknown as string; // String() throws on this
+    expect(verifyAmount(noText, "এক টাকা").status).toBe("unreadable");
   });
 });

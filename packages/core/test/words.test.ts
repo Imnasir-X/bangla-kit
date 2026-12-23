@@ -83,6 +83,7 @@ describe("toWords", () => {
     expect(toWords("9.999", { maxFractionDigits: 2 })).toBe("দশ");
     expect(toWords("-0.004", { maxFractionDigits: 2 })).toBe("শূন্য");
     expect(toWords("12.05", { maxFractionDigits: 1 })).toBe("বারো দশমিক এক");
+    expect(toWords("1.5", { maxFractionDigits: 0 })).toBe("দুই");
   });
 
   it("rejects a bad maxFractionDigits", () => {
