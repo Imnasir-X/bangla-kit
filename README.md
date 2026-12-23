@@ -4,7 +4,7 @@ Accurate Bangla numbers, taka, digits, text and dates, plus the Bangladeshi form
 
 **[Try it in the browser](https://imnasir-x.github.io/bangla-kit/)**
 
-Free tools, nothing is uploaded: **[Bijoy to Unicode for Word, Excel and PowerPoint](https://imnasir-x.github.io/bangla-kit/bijoy-to-unicode/)** · **[Bangla SMS cost calculator](https://imnasir-x.github.io/bangla-kit/sms-calculator/)** · **[SMS campaign checker](https://imnasir-x.github.io/bangla-kit/sms-campaign/)** · **[Match names in Bangla and English](https://imnasir-x.github.io/bangla-kit/name-match/)**
+Free tools, nothing is uploaded: **[Bijoy to Unicode for Word, Excel and PowerPoint](https://imnasir-x.github.io/bangla-kit/bijoy-to-unicode/)** · **[Bangla SMS cost calculator](https://imnasir-x.github.io/bangla-kit/sms-calculator/)** · **[SMS campaign checker](https://imnasir-x.github.io/bangla-kit/sms-campaign/)** · **[Customer complaint reader](https://imnasir-x.github.io/bangla-kit/customer-voice/)** · **[Match names in Bangla and English](https://imnasir-x.github.io/bangla-kit/name-match/)**
 
 ![The Bijoy converter turning old text into Unicode, and the SMS calculator halving the cost of a message](docs/demo.gif)
 
@@ -21,6 +21,7 @@ Free tools, nothing is uploaded: **[Bijoy to Unicode for Word, Excel and PowerPo
 | `bangla-kit/zod`                 | Ready-made Zod schemas for Bangladeshi form fields      |
 | `bangla-kit/office`              | Convert Bijoy Word, Excel and PowerPoint files          |
 | `bangla-kit/campaign`            | Check the cost and the numbers of an SMS list           |
+| `bangla-kit/messages`            | Read customer messages in Bangla, Banglish and English  |
 | [`bangla-kit-mcp`](packages/mcp) | MCP server with 34 tools                                |
 | [Python](packages/python)        | Names, SMS, Bijoy files, numbers, taka, phone, NID      |
 | [PHP](packages/php)              | The same                                                |
@@ -143,6 +144,22 @@ const report = checkCampaign(
 report.cost; // { before, after, saved, savedPercent, byText, byRepeats, ... }
 report.groups[0]; // the message template that wastes the most
 ```
+
+### Read what customers write
+
+People write one complaint in many ways: টাকা কেটে নিছে, taka kete nise, tk kete nilo. This compares words by sound, so they count as one.
+
+```ts
+import { readMessages, soundKey, TELCO_PACK } from "bangla-kit/messages";
+
+soundKey("টাকা") === soundKey("taka"); // true
+
+const report = readMessages(["net khub slow", "টাকা কেটে নিছে", "tk kete nilo"], TELCO_PACK);
+report.topics[0]; // { id: "money-cut", label: "Money taken from the balance", count: 2, ... }
+report.unread; // what it did not understand, for a person to read
+```
+
+It uses word lists and rules, not AI. On 98 new messages that we wrote ourselves, it was right 47 of the 49 times it named a problem, and found 47 of 66 problems. It has not been measured on a real operator's messages yet, so check examples before you decide anything. `TELCO_PACK` is only data: a pack for a bank, a shop or a hospital has the same shape.
 
 `optimizeSms` never changes your words, only characters such as ৳, curly quotes and hidden spaces, and it lists every change. The price here is an example: use your own provider's rate, and pass two rates if Bangla and English cost different amounts.
 
@@ -285,6 +302,7 @@ have had. There is a matching [skill](skills/bangla-amount-check/SKILL.md) you c
 | `matchNames(a, b, opts?)`                                                                        | Compare two names in Bangla or English letters: score, verdict and reasons. For review by a person, see docs/names.md                                                                                                          |
 | `findNamePairs(names, other?, opts?)` / `nameKeys(name)` / `explainNameMatch(match)`             | Same names inside a list or between two lists, keys for your own database, and the reasons in one line                                                                                                                         |
 | `checkCampaign(rows, opts)` from `bangla-kit/campaign`                                           | Cost of an SMS list or log, wrong and repeated numbers, cheaper texts, and the templates that waste the most. It checks how a number is written, not whether it is in use                                                      |
+| `readMessages(messages, pack)` from `bangla-kit/messages`                                        | What a list of customer messages is about, with counts, examples and what was not understood. Also `createMessageReader`, `extendPack`, `soundKey`. **Beta**                                                                   |
 | `convertOffice(file, opts?)` from `bangla-kit/office`                                            | Bijoy .docx, .xlsx or .pptx to Unicode, with the words and places to check. **Beta**                                                                                                                                           |
 | `bijoyToUnicode` / `unicodeToBijoy` / `detectBanglaEncoding` / `repairBanglaText`                | Legacy Bijoy (SutonnyMJ) text to Unicode and back, detect the encoding, best-effort repair of pasted PDF text. **Beta**, see docs/bijoy.md                                                                                     |
 | `fromWords(s)`                                                                                   | Bangla number words back to an exact number, and cheque-style taka and poisha: "এক হাজার টাকা পঞ্চাশ পয়সা মাত্র" gives "1000.50"                                                                                              |

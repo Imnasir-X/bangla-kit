@@ -5,7 +5,7 @@ const shared = { sourcemap: true, treeshake: true, target: "es2022" } as const;
 export default defineConfig([
   {
     ...shared,
-    entry: ["src/index.ts", "src/zod.ts", "src/office.ts", "src/campaign.ts"],
+    entry: ["src/index.ts", "src/zod.ts", "src/office.ts", "src/campaign.ts", "src/messages.ts"],
     format: ["esm", "cjs"],
     dts: true,
   },

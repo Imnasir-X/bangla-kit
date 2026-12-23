@@ -83,6 +83,16 @@
         "default": "./dist/campaign.cjs"
       }
     },
+    "./messages": {
+      "import": {
+        "types": "./dist/messages.d.ts",
+        "default": "./dist/messages.js"
+      },
+      "require": {
+        "types": "./dist/messages.d.cts",
+        "default": "./dist/messages.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
