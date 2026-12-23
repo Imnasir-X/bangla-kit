@@ -27,6 +27,7 @@ describe("parseAmount", () => {
   });
   it("falls back to number words", () => {
     expect(v("বারো লক্ষ পঞ্চাশ হাজার টাকা")).toBe("1250000");
+    expect(v("এক হাজার টাকা পঞ্চাশ পয়সা মাত্র")).toBe("1000.50");
   });
   it("negatives", () => {
     expect(v("-5 lakh")).toBe("-500000");

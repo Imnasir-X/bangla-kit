@@ -42,6 +42,7 @@ import {
   matchNames,
   findNamePairs,
   optimizeSms,
+  verifyAmount,
 } from "bangla-kit";
 import pkg from "../package.json" with { type: "json" };
 
@@ -93,10 +94,20 @@ export function createServer(): McpServer {
           .optional()
           .describe("formal: এক শত (default). colloquial: একশো."),
         lakh: z.enum(["লক্ষ", "লাখ"]).optional().describe("Word for 100,000. Default লক্ষ."),
+        maxFractionDigits: z
+          .number()
+          .int()
+          .min(0)
+          .max(20)
+          .optional()
+          .describe(
+            "Round the decimal part to this many places. Default 10 for numbers, unlimited for strings.",
+          ),
       },
       annotations: READ_ONLY,
     },
-    async ({ number, hundred, lakh }) => run(() => toWords(number, { hundred, lakh })),
+    async ({ number, hundred, lakh, maxFractionDigits }) =>
+      run(() => toWords(number, { hundred, lakh, maxFractionDigits })),
   );
 
   server.registerTool(
@@ -749,6 +760,21 @@ export function createServer(): McpServer {
       annotations: READ_ONLY,
     },
     async ({ text, mode }) => run(() => json(repairBanglaText(text, { mode }))),
+  );
+
+  server.registerTool(
+    "verify_amount",
+    {
+      title: "Verify Bangla amount words against a figure",
+      description:
+        "Check that the Bangla words for an amount match the figure. Strips ৳, Tk, BDT, টাকা, /= and /-, accepts Bangla or English digits, and compares exact poisha. Returns JSON with status match, mismatch or unreadable, both values and the expected words.",
+      inputSchema: {
+        figure: z.string().describe("The amount as a figure, for example ৳1,250.50."),
+        words: z.string().describe("The amount in Bangla words, exactly as written."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ figure, words }) => run(() => json(verifyAmount(figure, words))),
   );
 
   return server;

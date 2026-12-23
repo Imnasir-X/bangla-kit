@@ -14,6 +14,10 @@ _BN = "০১২৩৪৫৬৭৮৯"
 _TO_BN = str.maketrans("0123456789", _BN)
 _TO_EN = str.maketrans(_BN, "0123456789")
 _NUMERIC = re.compile(r"([+-])?([0-9]+)(?:\.([0-9]+))?\Z")
+# Commas only as Western (1,234,567) or lakh (12,34,567) grouping.
+_GROUPED = re.compile(
+    r"[+-]?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,2}(?:,[0-9]{2})+,[0-9]{3})(?:\.[0-9]+)?\Z"
+)
 
 
 class Parsed(NamedTuple):
@@ -39,7 +43,9 @@ def parse_number(value: Number) -> Parsed:
     if isinstance(value, bool) or not isinstance(value, (int, float, Decimal, str)):
         raise TypeError("Expected an int, float, Decimal or numeric string")
     if isinstance(value, str):
-        text = to_english_digits(trim(value)).replace(",", "")
+        text = to_english_digits(trim(value))
+        if _GROUPED.match(text):
+            text = text.replace(",", "")
     elif isinstance(value, Decimal):
         if not value.is_finite():
             raise ValueError("Number must be finite")

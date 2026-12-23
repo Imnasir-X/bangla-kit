@@ -65,4 +65,30 @@ describe("toBanglaDate (Bangladesh revised calendar, 2019)", () => {
     expect(() => toBanglaDate("not a date")).toThrow(TypeError);
     expect(() => toBanglaDate({ year: 2025, month: 1.5, day: 1 })).toThrow(TypeError);
   });
+
+  it("accepts only YYYY-MM-DD or an ISO date and time", () => {
+    expect(() => toBanglaDate("7 November 2026")).toThrow(TypeError);
+    expect(() => toBanglaDate("2026/11/07")).toThrow(TypeError);
+    expect(() => toBanglaDate("07-11-2026")).toThrow(TypeError);
+    expect(toBanglaDate("2026-11-07T23:30:00").formatted).toBe("২২ কার্তিক ১৪৩৩");
+    expect(toBanglaDate("2026-11-07 23:30:00").formatted).toBe("২২ কার্তিক ১৪৩৩");
+  });
+
+  it("reads a naive ISO datetime as Bangladesh wall time", () => {
+    expect(toBanglaDate("2026-11-07T23:30:00").day).toBe(22);
+    expect(toBanglaDate("2026-11-08T00:30:00").day).toBe(23);
+  });
+
+  it("keeps the instant for strings with Z or an offset", () => {
+    // 2026-11-07T20:00:00Z is 2026-11-08 02:00 in Dhaka.
+    expect(toBanglaDate("2026-11-07T20:00:00Z").day).toBe(23);
+    expect(toBanglaDate("2026-11-07T20:00:00+00:00").day).toBe(23);
+    expect(toBanglaDate("2026-11-08T02:00:00+06:00").day).toBe(23);
+  });
+
+  it("rejects an impossible ISO datetime", () => {
+    expect(() => toBanglaDate("2026-02-31T00:00:00Z")).toThrow(RangeError);
+    expect(() => toBanglaDate("2026-02-29T00:00:00Z")).toThrow(RangeError);
+    expect(() => toBanglaDate("2026-11-07T24:00:00Z")).toThrow(RangeError);
+  });
 });

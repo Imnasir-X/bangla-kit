@@ -15,6 +15,10 @@ import java.util.regex.Pattern;
  */
 public final class Numbers {
   private static final Pattern NUMBER = Pattern.compile("([+-])?([0-9]+)(?:\\.([0-9]+))?");
+  /** Commas only as Western (1,234,567) or lakh (12,34,567) grouping. */
+  private static final Pattern GROUPED =
+      Pattern.compile(
+          "[+-]?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,2}(?:,[0-9]{2})+,[0-9]{3})(?:\\.[0-9]+)?");
   private static final List<String> WORDS = Data.list(Data.get("words"));
 
   private Numbers() {}
@@ -76,7 +80,9 @@ public final class Numbers {
   }
 
   static BigDecimal parse(String value) {
-    Matcher m = NUMBER.matcher(toEnglishDigits(Data.trim(value)).replace(",", ""));
+    String text = toEnglishDigits(Data.trim(value));
+    if (GROUPED.matcher(text).matches()) text = text.replace(",", "");
+    Matcher m = NUMBER.matcher(text);
     if (!m.matches()) throw new IllegalArgumentException("Not a valid number: \"" + value + "\"");
     return new BigDecimal(m.group());
   }

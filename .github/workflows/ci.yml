@@ -28,6 +28,10 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm coverage
+      - name: Date parsing is timezone independent
+        run: |
+          TZ=UTC pnpm vitest run packages/core/test/date.test.ts
+          TZ=Asia/Tokyo pnpm vitest run packages/core/test/date.test.ts
 
   python:
     runs-on: ubuntu-24.04 # the newest image that still has Python 3.9

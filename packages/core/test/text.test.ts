@@ -28,4 +28,21 @@ describe("cleanText", () => {
   });
   it("rejects non-strings", () =>
     expect(() => cleanText(1 as unknown as string)).toThrow(TypeError));
+
+  it("keeps pipes in Markdown tables", () => {
+    expect(cleanText("| নাম | বয়স |")).toBe("| নাম | বয়স |");
+    expect(cleanText("| নাম | বয়স |\n|---|---|\n| রফিক | ৩০ |")).toBe(
+      "| নাম | বয়স |\n|---|---|\n| রফিক | ৩০ |",
+    );
+    expect(cleanText("নাম | বয়স | ঠিকানা")).toBe("নাম | বয়স | ঠিকানা");
+  });
+
+  it("keeps pipes in a table marked only by a separator row", () => {
+    const table = "নাম | বয়স\n--- | ---\nরফিক | ৩০";
+    expect(cleanText(table)).toBe(table);
+  });
+
+  it("still fixes a single pipe in prose", () => {
+    expect(cleanText("আমি ভাত খাই| তুমি?")).toBe("আমি ভাত খাই। তুমি?");
+  });
 });

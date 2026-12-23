@@ -46,6 +46,7 @@ describe("toDateOrdinal", () => {
   ])("%i", (d, w) => expect(toDateOrdinal(d)).toBe(w));
   it("rejects bad days", () => {
     expect(() => toDateOrdinal(0)).toThrow(RangeError);
+    expect(() => toDateOrdinal(32)).toThrow(RangeError);
     expect(() => toDateOrdinal(33)).toThrow(RangeError);
   });
 });
