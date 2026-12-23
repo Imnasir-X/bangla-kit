@@ -1,5 +1,14 @@
 # bangla-kit-mcp
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies [c1b327f]
+- Updated dependencies [a114c1b]
+- Updated dependencies [12b8221]
+  - bangla-kit@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
