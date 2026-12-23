@@ -1,0 +1,473 @@
+{
+  "note": "Made-up texts. No number belongs to a person we know of. Private parts are marked as ⟦KIND:value⟧.",
+  "hide": [
+    "আমার নম্বর ⟦PHONE:০১৭১২৩৪৫৬৭৮⟧, দয়া করে কল দিন",
+    "amar number ⟦PHONE:01712-345678⟧ e recharge ase nai",
+    "call me at ⟦PHONE:+880 1812 345678⟧ please",
+    "⟦PHONE:8801912345678⟧ এই নাম্বারে ৫০০ টাকা পাঠিয়েছি",
+    "২টা নম্বর: ⟦PHONE:01712345678⟧ ও ⟦PHONE:01812345679⟧",
+    "⟦PHONE:০১৭১২ ৩৪৫ ৬৭৮⟧ নম্বরে মেসেজ আসে না",
+    "bkash ⟦PHONE:01612345678⟧ theke 1250 taka pathaisi",
+    "number: ⟦PHONE:017 12 34 56 78⟧",
+    "ফোন ⟦PHONE:০০৮৮০১৫১২৩৪৫৬৭৮⟧",
+    "my no is ⟦PHONE:01312345678⟧ and I paid Tk 12,500",
+    "NID ⟦NID:1234567890⟧ diye sim tulsi",
+    "আমার এনআইডি নম্বর ⟦NID:১৯৯০১২৩৪৫৬৭৮৯০১২৩⟧",
+    "জাতীয় পরিচয়পত্র নং ⟦NID:1234567890123⟧",
+    "nid card number holo ⟦NID:5544332211⟧",
+    "আমার ভোটার আইডি ⟦NID:৫৫৪৪৩৩২২১১⟧",
+    "my national ID: ⟦NID:123 456 7890⟧",
+    "card ⟦CARD:4111 1111 1111 1111⟧ theke taka kete nise",
+    "আমার কার্ড নম্বর ⟦CARD:৪১১১১১১১১১১১১১১১⟧",
+    "visa ⟦CARD:4111-1111-1111-1111⟧ expired",
+    "আমার একাউন্ট নম্বর ⟦ACCOUNT:1234567890123⟧ এ টাকা আসেনি",
+    "account no ⟦ACCOUNT:0123-4567890-001⟧",
+    "a/c ⟦ACCOUNT:20501234567890⟧ te 5000 taka joma den",
+    "হিসাব নং ⟦ACCOUNT:১২৩৪৫৬৭৮৯০১⟧",
+    "ব্যাংক হিসাব ⟦ACCOUNT:1234 5678 901⟧ বন্ধ করুন",
+    "mail me at ⟦EMAIL:rahim.uddin@example.com⟧",
+    "ইমেইল: ⟦EMAIL:test_user+1@example.co.bd⟧",
+    "my OTP is ⟦CODE:482913⟧",
+    "ওটিপি ⟦CODE:৪৮২৯১৩⟧ দিলাম",
+    "pin number ⟦CODE:1234⟧ vule gesi, reset koren",
+    "আমার পিন ⟦CODE:৫৬৭৮⟧ কাজ করছে না",
+    "password: ⟦CODE:Dhaka@2024⟧",
+    "পাসওয়ার্ড: ⟦CODE:abc123⟧",
+    "passport ⟦PASSPORT:A01234567⟧ renew korbo",
+    "পাসপোর্ট নম্বর ⟦PASSPORT:BR0123456⟧",
+    "TIN ⟦TIN:123456789012⟧",
+    "আমার ই-টিন ⟦TIN:১২৩৪৫৬৭৮৯০১২⟧",
+    "jonmo tarikh ⟦BIRTHDATE:12/05/1990⟧",
+    "জন্ম তারিখ: ⟦BIRTHDATE:১২-০৫-১৯৯০⟧",
+    "date of birth ⟦BIRTHDATE:12 May 1990⟧",
+    "trxid ⟦TRANSACTION:9K7D2H1X4Q⟧ taka ase nai",
+    "TrxID: ⟦TRANSACTION:AB12CD34EF⟧ amount 500",
+    "rocket number ⟦ACCOUNT:017123456789⟧",
+    "smart card ⟦NID:1234567890⟧, mobile ⟦PHONE:01712345678⟧, taka 2000",
+    "আমার বিল ১২৫০ টাকা",
+    "bill 1250000 taka hoise keno",
+    "গত ৩ মাসে ১২,৫০,০০০ টাকা খরচ",
+    "২৫ ডিসেম্বর ২০২৬ তারিখে মেয়াদ শেষ",
+    "25-12-2026 e meyad ses",
+    "১ জিবি ৫০ টাকা",
+    "*121*1*4# dial korlam",
+    "offer code *5000*240#",
+    "2024 theke 2026 porjonto 3 ta sim",
+    "৳5,00,000 loan nibo",
+    "amount BDT 1500000",
+    "১৬১২৩ নম্বরে কল দিন",
+    "121 e call dilam 20 minute wait",
+    "Order 45321 kobe pabo",
+    "time 10:30 theke 12:45",
+    "postcode 1207 Dhaka",
+    "2026-11-01 10:05 e kete nise",
+    "৪জি ৫জি নেট",
+    "20% chhar",
+    "জনসংখ্যা ১৭০০০০০০০ জন",
+    "দাম 1,250.50 টাকা",
+    "10000000 taka",
+    "total 3 4 5 6 7 8 9",
+    "vai amr num ta holo ⟦PHONE:01712-34-56-78⟧ ektu dekhen",
+    "⟦PHONE:+8801712345678⟧/⟦PHONE:01912345678⟧ দুইটাতেই কল দিয়েন",
+    "আম্মুর নাম্বার ⟦PHONE:০১৯-১২৩৪৫৬৭৮⟧, আব্বুর ⟦PHONE:০১৭১২৩৪৫৬৭০⟧",
+    "WhatsApp: ⟦PHONE:(+88) 01712345678⟧",
+    "৫০০ টাকা ⟦PHONE:01712345678⟧ এ সেন্ড মানি করছি ভুলে",
+    "nid no. ⟦NID:1990 1234 5678 90123⟧",
+    "এনআইডি: ⟦NID:৮৭৬৫৪৩২১০৯⟧, জন্ম ⟦BIRTHDATE:০১/০১/১৯৮৫⟧",
+    "NID ta ki lagbe? amar ta ⟦NID:1234567890123⟧",
+    "DBBL account ⟦ACCOUNT:123.101.4567890⟧",
+    "Account Number: ⟦ACCOUNT:0012345678901⟧, branch Gulshan",
+    "একাউন্ট ⟦ACCOUNT:১২৩৪-৫৬৭৮-৯০১২৩⟧ থেকে ২০,০০০ টাকা তুলতে পারছি না",
+    "debit card number ⟦CARD:5555 5555 5555 4444⟧ cvv ⟦CODE:123⟧",
+    "ডেবিট কার্ড ⟦CARD:৫৫৫৫ ৫৫৫৫ ৫৫৫৫ ৪৪৪৪⟧ হারিয়ে গেছে",
+    "amex ⟦CARD:378282246310005⟧",
+    "your verification code is ⟦CODE:739201⟧",
+    "OTP: ⟦CODE:5521⟧, do not share",
+    "বিকাশ পিন হলো ⟦CODE:12345⟧",
+    "user rahim password = ⟦CODE:Rahim#99⟧",
+    "Passport No: ⟦PASSPORT:EH0987654⟧",
+    "Transaction ID ⟦TRANSACTION:CK45XY789Z⟧ status failed",
+    "txnid=⟦TRANSACTION:8N7A6D5E4F⟧",
+    "e-TIN: ⟦TIN:9876 5432 1098⟧",
+    "born on ⟦BIRTHDATE:3 March 1988⟧ in Khulna",
+    "email korun ⟦EMAIL:salma.akter@mail.example.org⟧ e",
+    "IMEI ⟦NUMBER:356938035643809⟧ phone churi hoise",
+    "tracking ⟦NUMBER:7788990011⟧ kothay",
+    "landline ⟦NUMBER:02-55512345⟧",
+    "gas meter no ⟦NUMBER:00456789012⟧ bill due 850 tk",
+    "রোল ১২৩৪৫৬ রেজাল্ট কবে",
+    "salary 35,000 theke 50,000",
+    "ভ্যাট ১৫% মোট ২৩০০ টাকা",
+    "বাজেট ৭৯০০০০০০০০০০০ টাকা",
+    "২০২৪-২৫ অর্থবছর",
+    "flight BG147 at 18:45",
+    "টাকা ১২০০০০০ জমা দিয়েছি",
+    "room 1204, floor 12",
+    "1000 2000 3000 er note",
+    "population 170000000 people",
+    "version 10.0.19045",
+    "২৬/১১/২০২৬ থেকে ৩০/১১/২০২৬"
+  ],
+  "check": [
+    {
+      "verdict": "ok",
+      "source": "Bill ৳1,250 due 25 December 2026",
+      "answer": "আপনার বিল ১২৫০ টাকা, শেষ তারিখ ২৫ ডিসেম্বর"
+    },
+    {
+      "verdict": "bad",
+      "source": "Bill ৳1,250 due 25 December 2026",
+      "answer": "আপনার বিল ১৫২০ টাকা"
+    },
+    {
+      "verdict": "ok",
+      "source": "Bill ৳1,250",
+      "answer": "আপনার বিল এক হাজার দুই শত পঞ্চাশ টাকা"
+    },
+    {
+      "verdict": "bad",
+      "source": "Bill ৳1,250",
+      "answer": "আপনার বিল এক হাজার পাঁচশত টাকা"
+    },
+    {
+      "verdict": "ok",
+      "source": "Loan 12,50,000 taka at 9%",
+      "answer": "ঋণ সাড়ে বারো লাখ টাকা, সুদ ৯ শতাংশ"
+    },
+    {
+      "verdict": "ok",
+      "source": "Loan 12,50,000 taka at 9%",
+      "answer": "The loan is 12.5 lakh taka at 9 percent"
+    },
+    {
+      "verdict": "bad",
+      "source": "Loan 12,50,000 taka at 9%",
+      "answer": "The loan is 1.25 crore taka at 9%"
+    },
+    {
+      "verdict": "bad",
+      "source": "Loan 12,50,000 taka at 9%",
+      "answer": "ঋণ ১২ লাখ ৫০ হাজার টাকা, সুদ ১৯%"
+    },
+    {
+      "verdict": "ok",
+      "source": "২ জিবি ৩ দিন ৪৮ টাকা",
+      "answer": "2 GB for 3 days, Tk 48"
+    },
+    {
+      "verdict": "bad",
+      "source": "২ জিবি ৩ দিন ৪৮ টাকা",
+      "answer": "2 GB for 7 days, Tk 48"
+    },
+    {
+      "verdict": "ok",
+      "source": "মেয়াদ ৩০ দিন",
+      "answer": "মেয়াদ ত্রিশ দিন"
+    },
+    {
+      "verdict": "bad",
+      "source": "মেয়াদ ৩০ দিন",
+      "answer": "মেয়াদ তেরো দিন"
+    },
+    {
+      "verdict": "ok",
+      "source": "Due 25/12/2026",
+      "answer": "শেষ তারিখ ২৫ ডিসেম্বর ২০২৬"
+    },
+    {
+      "verdict": "bad",
+      "source": "Due 25/12/2026",
+      "answer": "শেষ তারিখ ২৬ ডিসেম্বর ২০২৬"
+    },
+    {
+      "verdict": "bad",
+      "source": "Due 25/12/2026",
+      "answer": "Due 25 November 2026"
+    },
+    {
+      "verdict": "ok",
+      "source": "Due 2026-12-25",
+      "answer": "Due on December 25, 2026"
+    },
+    {
+      "verdict": "ok",
+      "source": "Call 01712345678",
+      "answer": "কল করুন ০১৭১২-৩৪৫৬৭৮"
+    },
+    {
+      "verdict": "bad",
+      "source": "Call 01712345678",
+      "answer": "Call 01712345687"
+    },
+    {
+      "verdict": "ok",
+      "source": "আপনার ব্যালেন্স ৫০ টাকা",
+      "answer": "আপনার ব্যালেন্স পঞ্চাশ টাকা। এক নজরে দেখুন, এটি নয় বেশি।"
+    },
+    {
+      "verdict": "ok",
+      "source": "Call 121 for help",
+      "answer": "সাহায্যের জন্য ১২১ নম্বরে কল দিন"
+    },
+    {
+      "verdict": "ok",
+      "source": "Pay ৳500",
+      "answer": "1. বিল দেখুন\n2. ৳৫০০ দিন\n3. রসিদ নিন"
+    },
+    {
+      "verdict": "bad",
+      "source": "Pay ৳500",
+      "answer": "Pay 5000 taka"
+    },
+    {
+      "verdict": "ok",
+      "source": "৳1,250.50 paid",
+      "answer": "১২৫০.৫০ টাকা পরিশোধ হয়েছে"
+    },
+    {
+      "verdict": "bad",
+      "source": "৳1,250.50 paid",
+      "answer": "১২৫০ টাকা পরিশোধ হয়েছে"
+    },
+    {
+      "verdict": "ok",
+      "source": "Office opens 10:30",
+      "answer": "অফিস খোলে ১০:৩০ টায়"
+    },
+    {
+      "verdict": "bad",
+      "source": "Office opens 10:30",
+      "answer": "অফিস খোলে ১১:৩০ টায়"
+    },
+    {
+      "verdict": "ok",
+      "source": "15% discount on 200 taka",
+      "answer": "২০০ টাকায় ১৫% ছাড়"
+    },
+    {
+      "verdict": "bad",
+      "source": "15% discount on 200 taka",
+      "answer": "১৫ টাকা ছাড়"
+    },
+    {
+      "verdict": "ok",
+      "source": "Price one thousand five hundred taka",
+      "answer": "দাম ১৫০০ টাকা"
+    },
+    {
+      "verdict": "bad",
+      "source": "Price one thousand five hundred taka",
+      "answer": "দাম ১৫০ টাকা"
+    },
+    {
+      "verdict": "ok",
+      "source": "তিন কোটি টাকা বাজেট",
+      "answer": "The budget is 3 crore taka"
+    },
+    {
+      "verdict": "bad",
+      "source": "তিন কোটি টাকা বাজেট",
+      "answer": "The budget is 3 million taka"
+    },
+    {
+      "verdict": "ok",
+      "source": "ক্ষতি দেড় লাখ টাকা",
+      "answer": "The loss is Tk 1,50,000"
+    },
+    {
+      "verdict": "ok",
+      "source": "আড়াই হাজার টাকা",
+      "answer": "2500 taka"
+    },
+    {
+      "verdict": "bad",
+      "source": "আড়াই হাজার টাকা",
+      "answer": "3500 taka"
+    },
+    {
+      "verdict": "ok",
+      "source": "No amount is mentioned",
+      "answer": "আমি জানি না, দয়া করে আবার বলুন"
+    },
+    {
+      "verdict": "bad",
+      "source": "No amount is mentioned",
+      "answer": "আপনার বিল ৮০০ টাকা"
+    },
+    {
+      "verdict": "ok",
+      "source": "৫০০টাকা ও ২০টাকা",
+      "answer": "500 taka and 20 taka"
+    },
+    {
+      "verdict": "ok",
+      "source": "2 hours 30 minutes",
+      "answer": "২ ঘণ্টা ৩০ মিনিট"
+    },
+    {
+      "verdict": "bad",
+      "source": "Total 7 customers",
+      "answer": "মোট নয়জন গ্রাহক"
+    },
+    {
+      "verdict": "ok",
+      "source": "Your FDR of Tk 5,00,000 matures on 15 March 2027 at 10.5%",
+      "answer": "আপনার পাঁচ লাখ টাকার এফডিআর ১৫ মার্চ ২০২৭ তারিখে ১০.৫% সুদে মেয়াদ পূর্ণ করবে।"
+    },
+    {
+      "verdict": "bad",
+      "source": "Your FDR of Tk 5,00,000 matures on 15 March 2027 at 10.5%",
+      "answer": "আপনার পাঁচ লাখ টাকার এফডিআর ১৫ মে ২০২৭ তারিখে পূর্ণ হবে।"
+    },
+    {
+      "verdict": "bad",
+      "source": "Your FDR of Tk 5,00,000 matures on 15 March 2027 at 10.5%",
+      "answer": "আপনার পঞ্চাশ লাখ টাকার এফডিআর"
+    },
+    {
+      "verdict": "bad",
+      "source": "Your FDR of Tk 5,00,000 matures on 15 March 2027 at 10.5%",
+      "answer": "সুদের হার সাড়ে এগারো শতাংশ"
+    },
+    {
+      "verdict": "ok",
+      "source": "Your FDR of Tk 5,00,000 matures on 15 March 2027 at 10.5%",
+      "answer": "সুদের হার সাড়ে দশ শতাংশ"
+    },
+    {
+      "verdict": "ok",
+      "source": "প্যাক: ৫০ জিবি, ৩০ দিন, ৬৯৯ টাকা",
+      "answer": "You get fifty GB for thirty days at Tk. 699."
+    },
+    {
+      "verdict": "bad",
+      "source": "প্যাক: ৫০ জিবি, ৩০ দিন, ৬৯৯ টাকা",
+      "answer": "You get 50 GB for 30 days at Tk 599."
+    },
+    {
+      "verdict": "bad",
+      "source": "প্যাক: ৫০ জিবি, ৩০ দিন, ৬৯৯ টাকা",
+      "answer": "You get 30 GB for 50 days at Tk 699."
+    },
+    {
+      "verdict": "ok",
+      "source": "বেতন ৪৫ হাজার টাকা",
+      "answer": "His salary is 45k taka"
+    },
+    {
+      "verdict": "bad",
+      "source": "বেতন ৪৫ হাজার টাকা",
+      "answer": "His salary is 4.5 lakh taka"
+    },
+    {
+      "verdict": "ok",
+      "source": "Paracetamol 500 mg, 3 times a day for 5 days",
+      "answer": "প্যারাসিটামল ৫০০ মিগ্রা, দিনে তিনবার, পাঁচ দিন"
+    },
+    {
+      "verdict": "bad",
+      "source": "Paracetamol 500 mg, 3 times a day for 5 days",
+      "answer": "প্যারাসিটামল ৫০০ মিগ্রা, দিনে চারবার, পাঁচ দিন"
+    },
+    {
+      "verdict": "bad",
+      "source": "Paracetamol 500 mg, 3 times a day for 5 days",
+      "answer": "প্যারাসিটামল ৬৫০ মিগ্রা, দিনে তিনবার, পাঁচ দিন"
+    },
+    {
+      "verdict": "ok",
+      "source": "মোট আসন ১২০টি",
+      "answer": "There are 120 seats"
+    },
+    {
+      "verdict": "bad",
+      "source": "মোট আসন ১২০টি",
+      "answer": "There are 112 seats"
+    },
+    {
+      "verdict": "ok",
+      "source": "পরীক্ষা ৩ জানুয়ারি সকাল ১০টায়",
+      "answer": "The exam is on January 3 at 10 am"
+    },
+    {
+      "verdict": "bad",
+      "source": "পরীক্ষা ৩ জানুয়ারি সকাল ১০টায়",
+      "answer": "The exam is on January 13 at 10 am"
+    },
+    {
+      "verdict": "ok",
+      "source": "জরিমানা দুই হাজার পাঁচ শত টাকা মাত্র",
+      "answer": "Fine: BDT 2,500"
+    },
+    {
+      "verdict": "bad",
+      "source": "জরিমানা দুই হাজার পাঁচ শত টাকা মাত্র",
+      "answer": "Fine: BDT 2,050"
+    },
+    {
+      "verdict": "ok",
+      "source": "GDP grew 5.82 percent",
+      "answer": "জিডিপি বেড়েছে ৫.৮২ শতাংশ"
+    },
+    {
+      "verdict": "bad",
+      "source": "GDP grew 5.82 percent",
+      "answer": "জিডিপি বেড়েছে ৮.৫২ শতাংশ"
+    },
+    {
+      "verdict": "ok",
+      "source": "Helpline 16123",
+      "answer": "হেল্পলাইন ১৬১২৩"
+    },
+    {
+      "verdict": "bad",
+      "source": "Helpline 16123",
+      "answer": "হেল্পলাইন ১৬১৩২"
+    },
+    {
+      "verdict": "ok",
+      "source": "বারোটা ডিম ১৫০ টাকা",
+      "answer": "12 eggs cost 150 taka"
+    },
+    {
+      "verdict": "ok",
+      "source": "Tickets cost Tk 200 each. Two people went.",
+      "answer": "টিকিট ২০০ টাকা করে। তারা এক সাথে গিয়েছিল।"
+    },
+    {
+      "verdict": "ok",
+      "source": "The loan is 3 crore 25 lakh taka",
+      "answer": "ঋণ তিন কোটি পঁচিশ লাখ টাকা"
+    },
+    {
+      "verdict": "bad",
+      "source": "The loan is 3 crore 25 lakh taka",
+      "answer": "ঋণ তিন কোটি পঁয়ত্রিশ লাখ টাকা"
+    },
+    {
+      "verdict": "ok",
+      "source": "The loan is 3 crore 25 lakh taka",
+      "answer": "ঋণ ৩.২৫ কোটি টাকা"
+    },
+    {
+      "verdict": "ok",
+      "source": "5G will start in 2027",
+      "answer": "২০২৭ সালে ৫জি চালু হবে"
+    },
+    {
+      "verdict": "bad",
+      "source": "5G will start in 2027",
+      "answer": "২০২৮ সালে ৫জি চালু হবে"
+    },
+    {
+      "verdict": "ok",
+      "source": "Deposit 1000 taka within 7 days",
+      "answer": "সাত দিনের মধ্যে এক হাজার টাকা জমা দিন"
+    },
+    {
+      "verdict": "bad",
+      "source": "Deposit 1000 taka within 7 days",
+      "answer": "সতেরো দিনের মধ্যে এক হাজার টাকা জমা দিন"
+    }
+  ]
+}

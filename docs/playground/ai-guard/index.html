@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Use AI without giving away customer details: Bangla and English | নিরাপদে এআই</title>
+    <meta
+      name="description"
+      content="Hide phone, NID, card and account numbers in Bangla or English text before you paste it into an AI, then check the amounts and dates in the answer. Nothing is uploaded. এআই-তে দেওয়ার আগে ব্যক্তিগত তথ্য লুকান।"
+    />
+    <link rel="canonical" href="https://imnasir-x.github.io/bangla-kit/ai-guard/" />
+    <meta property="og:title" content="Use AI without giving away customer details" />
+    <meta
+      property="og:description"
+      content="Hides Bangla and English private numbers before the AI, and checks its figures after. Free, in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://imnasir-x.github.io/bangla-kit/ai-guard/" />
+    <meta property="og:image" content="https://imnasir-x.github.io/bangla-kit/og/guard.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="../site.css" />
+    <style>
+      .out {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px;
+        min-height: 48px;
+        margin-top: 4px;
+      }
+      .out mark {
+        background: none;
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .out mark.bad {
+        color: var(--bad);
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Use AI without giving away customer details</h1>
+        <p lang="bn">
+          এআই-কে দেওয়ার আগে ফোন, এনআইডি আর কার্ড নম্বর লুকান। উত্তর এলে টাকার অঙ্ক মিলিয়ে নিন।
+        </p>
+        <p>This page is not an AI and sends nothing anywhere. It works on your computer.</p>
+        <nav>
+          <a href="../">All tools</a>
+          <a href="../customer-voice/">Customer complaints</a>
+          <a href="../sms-campaign/">SMS campaign checker</a>
+          <a href="https://github.com/Imnasir-X/bangla-kit">Source code</a>
+        </nav>
+      </header>
+
+      <section>
+        <h2>1. Hide the private details</h2>
+        <label for="source">Your text, in Bangla or English</label>
+        <textarea id="source" rows="5"></textarea>
+        <div style="margin-top: 12px">
+          <label for="names">Names to hide, separated by commas (optional)</label>
+          <input id="names" />
+        </div>
+        <div style="margin-top: 14px">
+          <label id="safeLabel">Safe text, to give to the AI</label>
+          <div class="out" id="safe" role="status" aria-labelledby="safeLabel"></div>
+        </div>
+        <p class="hint" id="count"></p>
+        <div class="actions">
+          <button class="primary" id="copySafe">Copy the safe text</button>
+          <button id="sample">Try an example</button>
+        </div>
+        <p class="notice warn">
+          Read the safe text before you use it. This finds numbers and emails. It does not find
+          addresses, numbers written as words, or names you did not type above.
+        </p>
+      </section>
+
+      <section>
+        <h2>2. Check the answer</h2>
+        <label for="answer">Paste what the AI wrote</label>
+        <textarea id="answer" rows="5"></textarea>
+        <div id="result" hidden>
+          <p class="notice" id="verdict" role="status"></p>
+          <div style="margin-top: 14px">
+            <label id="finalLabel">The answer, with the real details back</label>
+            <div class="out" id="final" aria-labelledby="finalLabel"></div>
+          </div>
+          <div class="scroll"><table id="figures"></table></div>
+          <div class="actions"><button id="copyFinal">Copy the answer</button></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>What it checks</h2>
+        <p>
+          Step 1 hides phone, NID, card, account, passport and TIN numbers, emails, OTPs, PINs,
+          passwords, birth dates and transaction IDs, in Bangla or English digits. A long number it
+          cannot name is hidden too. Amounts stay, because the AI needs them.
+        </p>
+        <p>
+          Step 2 compares every amount, date, percentage and number with your text, also when the AI
+          writes them in words. It does not check whether the sentences are true. A total that the
+          AI added up is marked too, because it is not in your text.
+        </p>
+        <p>
+          On 40 new texts that we wrote ourselves, it hid all 32 private numbers, and also hid one
+          version number that was not private. On 32 new answers, it caught all 16 mistakes. Real
+          texts are messier, so do not rely on it alone. It helps protect customer data, but using
+          it does not by itself meet any law.
+        </p>
+      </section>
+
+      <section lang="bn">
+        <h2>কেন দরকার?</h2>
+        <p>
+          এআই-তে গ্রাহকের বার্তা দিলে তাঁর ফোন বা এনআইডি নম্বরও অন্য প্রতিষ্ঠানের কাছে চলে যায়।
+          আবার এআই কখনো কখনো টাকার অঙ্ক বা তারিখ ভুল লেখে। এই পাতা দুটোই ধরতে সাহায্য করে।
+        </p>
+      </section>
+
+      <footer>
+        Made with <a href="https://github.com/Imnasir-X/bangla-kit">bangla-kit</a>, an open-source
+        Bangla library. Developers: <code>hideDetails()</code>, <code>restoreDetails()</code> and
+        <code>checkAnswer()</code> in <code>bangla-kit/guard</code>
+      </footer>
+    </main>
+
+    <script type="module">
+      import { checkAnswer, hideDetails, restoreDetails } from "../lib/guard.js";
+
+      const $ = (id) => document.getElementById(id);
+      const KIND = {
+        PHONE: ["phone number", "phone numbers"],
+        NID: ["NID", "NIDs"],
+        CARD: ["card", "cards"],
+        ACCOUNT: ["account", "accounts"],
+        EMAIL: ["email", "emails"],
+        CODE: ["code or password", "codes or passwords"],
+        PASSPORT: ["passport", "passports"],
+        TIN: ["TIN", "TINs"],
+        BIRTHDATE: ["birth date", "birth dates"],
+        TRANSACTION: ["transaction ID", "transaction IDs"],
+        NAME: ["name", "names"],
+        NUMBER: ["other long number", "other long numbers"],
+      };
+      let hidden = { text: "", found: [] };
+      let final = "";
+
+      /** Text with some parts marked. */
+      function paint(id, text, parts, bad) {
+        $(id).replaceChildren();
+        let at = 0;
+        for (const part of parts) {
+          const i = text.indexOf(part, at);
+          if (i < 0) continue;
+          const mark = document.createElement("mark");
+          mark.textContent = part;
+          if (bad) mark.className = "bad";
+          $(id).append(text.slice(at, i), mark);
+          at = i + part.length;
+        }
+        $(id).append(text.slice(at));
+      }
+
+      function hide() {
+        const names = $("names")
+          .value.split(/[,،\n]/)
+          .filter((n) => n.trim());
+        hidden = hideDetails($("source").value, { names });
+        paint("safe", hidden.text, hidden.text.match(/\[[A-Z]+_\d+\]/g) ?? []);
+        const kinds = new Map();
+        for (const f of hidden.found) kinds.set(f.kind, (kinds.get(f.kind) ?? 0) + 1);
+        $("count").textContent = !hidden.text.trim()
+          ? ""
+          : kinds.size
+            ? `Hidden: ${[...kinds].map(([k, n]) => `${n} ${KIND[k][n === 1 ? 0 : 1]}`).join(", ")}.`
+            : "Nothing private was found.";
+        $("copySafe").disabled = !hidden.text.trim();
+        check();
+      }
+
+      function check() {
+        const answer = $("answer").value;
+        $("result").hidden = !answer.trim();
+        if (!answer.trim()) return;
+        const back = restoreDetails(answer, hidden.found);
+        final = back.text;
+        const { figures } = checkAnswer($("source").value, final);
+        const wrong = figures.filter((f) => f.status !== "found");
+        const notes = [];
+        if (wrong.length)
+          notes.push(
+            wrong.length === 1
+              ? "1 figure is not in your text. Check it."
+              : `${wrong.length} figures are not in your text. Check them.`,
+          );
+        if (back.unknown.length)
+          notes.push(`The AI made up ${back.unknown.join(", ")}, which was never in your text.`);
+        $("verdict").className = notes.length ? "notice warn" : "notice";
+        $("verdict").textContent = notes.length
+          ? notes.join(" ")
+          : figures.length
+            ? "Every figure in the answer is in your text. Still read the words."
+            : "The answer has no figures to check.";
+        paint(
+          "final",
+          final,
+          wrong.map((f) => f.text),
+          true,
+        );
+        $("figures").replaceChildren();
+        if (wrong.length) {
+          const add = (cells, tag) => {
+            const tr = $("figures").insertRow();
+            for (const c of cells) {
+              const cell = document.createElement(tag);
+              cell.textContent = c;
+              tr.append(cell);
+            }
+          };
+          add(["In the answer", "Nearest in your text", "What is wrong"], "th");
+          for (const f of wrong)
+            add(
+              [
+                f.text === f.value ? f.text : `${f.text} (${f.value.replace(/^--/, "")})`,
+                f.nearest?.text ?? "Nothing like it",
+                f.status === "other-meaning"
+                  ? "The number is there, but for something else"
+                  : "Not in your text",
+              ],
+              "td",
+            );
+        }
+      }
+
+      async function copy(button, text) {
+        const label = button.textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Could not copy. Select the text instead";
+        }
+        setTimeout(() => (button.textContent = label), 1500);
+      }
+      $("copySafe").addEventListener("click", (e) => copy(e.target, hidden.text));
+      $("copyFinal").addEventListener("click", (e) => copy(e.target, final));
+      for (const id of ["source", "names"]) $(id).addEventListener("input", hide);
+      $("answer").addEventListener("input", check);
+      $("sample").addEventListener("click", () => {
+        $("source").value =
+          "আমি রহিম উদ্দিন, নম্বর ০১৭০০০০০০০১, এনআইডি ১২৩৪৫৬৭৮৯০। ২৫ ডিসেম্বর ২০২৬ আমার বিল ছিল ৳১,২৫০, কিন্তু কেটেছে ৳১,৫০০।";
+        $("names").value = "Rahim Uddin";
+        $("answer").value =
+          "প্রিয় [NAME_1], আমরা দুঃখিত। ২৫ ডিসেম্বর আপনার বিল ছিল এক হাজার পাঁচশত বিশ টাকা, কিন্তু কাটা হয়েছে এক হাজার পাঁচশত টাকা। আমরা [PHONE_1] নম্বরে জানাব।";
+        hide();
+      });
+      hide();
+    </script>
+  </body>
+</html>
