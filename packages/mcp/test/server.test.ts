@@ -297,6 +297,16 @@ describe("bangla-kit MCP server", () => {
     expect(between.pairs).toMatchObject([{ a: 1, b: 0, nameB: other[0] }]);
   });
 
+  it("refuses lists that would take all the memory", async () => {
+    const names = Array.from({ length: 501 }, () => "Md Rahim Uddin");
+    const r = await call("find_same_names", { names, other: names, limit: 1 });
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain("at most 500 names");
+    const fits = names.slice(0, 60);
+    const ok = JSON.parse((await call("find_same_names", { names: fits, limit: 1 })).text);
+    expect(ok.total).toBe((60 * 59) / 2);
+  });
+
   it("converts land, gold and weight", async () => {
     const land = JSON.parse(
       (await call("convert_land", { value: 5, from: "কাঠা", to: "sqft" })).text,

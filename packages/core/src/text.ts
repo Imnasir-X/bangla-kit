@@ -8,6 +8,7 @@ export interface CleanTextOptions {
 // Zero-width space, word joiner, BOM, soft hyphen. ZWJ and ZWNJ are kept: Bangla needs them (র‍্যাব).
 const INVISIBLE = /[\u200B\u2060\uFEFF\u00AD]/g;
 const BN_CHAR = "[\u0980-\u09FF]";
+const GLUED_PIPE = new RegExp(`${BN_CHAR}\\|(?:\\s|$)`);
 const PIPE_AFTER_BN = new RegExp(`(${BN_CHAR})\\s*\\|`, "g");
 // A Markdown table separator row: --- | :---: | ---
 const TABLE_SEPARATOR = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/;
@@ -16,7 +17,9 @@ const TABLE_SEPARATOR = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/;
 function tableLines(lines: string[]): boolean[] {
   const flags = lines.map((line) => {
     const trimmed = line.trim();
-    return trimmed.startsWith("|") || (trimmed.match(/\|/g) ?? []).length >= 2;
+    if (trimmed.startsWith("|")) return true;
+    // "আমি খাই| সে যায়|" is two sentences: a pipe right after a letter stands for a dari.
+    return (trimmed.match(/\|/g) ?? []).length >= 2 && !GLUED_PIPE.test(trimmed);
   });
   for (let i = 0; i < lines.length; i++) {
     if (!TABLE_SEPARATOR.test((lines[i] as string).trim())) continue;
@@ -33,7 +36,7 @@ function tableLines(lines: string[]): boolean[] {
  * spacing around the dari "।" fixed, and stray pipes turned into dari.
  *
  * Markdown tables keep their pipes: lines that start with "|", lines with two or more
- * pipes, and rows next to a separator row.
+ * spaced pipes, and rows next to a separator row.
  */
 export function cleanText(input: string, opts: CleanTextOptions = {}): string {
   if (typeof input !== "string") throw new TypeError("cleanText expects a string");
@@ -47,7 +50,7 @@ export function cleanText(input: string, opts: CleanTextOptions = {}): string {
     if (inTable[i]) continue;
     let line = lines[i] as string;
     if (fixDari) line = line.replace(PIPE_AFTER_BN, "$1।");
-    lines[i] = line.replace(/ *। */g, "। ");
+    lines[i] = line.replace(/[ \t\u00A0]*।[ \t\u00A0]*/g, "। ");
   }
   s = lines.join("\n");
 

@@ -77,6 +77,9 @@ function run(fn: () => string): ToolResult {
   }
 }
 
+/** 500 names against 500. */
+const MAX_NAME_PAIRS = 250_000;
+
 /** Build the bangla-kit MCP server with one tool per core function. */
 export function createServer(): McpServer {
   const server = new McpServer({ name: "bangla-kit", version: VERSION });
@@ -556,7 +559,7 @@ export function createServer(): McpServer {
     {
       title: "Find the same names in lists",
       description:
-        "Find names that may be the same person inside one list, or between two lists, across Bangla and English letters. For cleaning duplicate records and joining two lists. Returns the best pairs with their place in the list (from 0)." +
+        "Find names that may be the same person inside one list, or between two lists, across Bangla and English letters. For cleaning duplicate records and joining two lists. Returns the best pairs with their place in the list (from 0). Send at most 500 names in each list." +
         nameNote,
       inputSchema: {
         names: z.array(z.string().max(300)).min(1).max(2000).describe("The list of names."),
@@ -571,6 +574,12 @@ export function createServer(): McpServer {
     },
     async ({ names, other, limit }) =>
       run(() => {
+        // Every name can match every other one, so this bounds the time and the memory.
+        const most = other ? names.length * other.length : (names.length * names.length) / 2;
+        if (most > MAX_NAME_PAIRS)
+          throw new RangeError(
+            "These lists are too long for one call. Send at most 500 names in each, or use the command line: npx bangla-kit names list.csv",
+          );
         const pairs = findNamePairs(names, other);
         return json({
           total: pairs.length,

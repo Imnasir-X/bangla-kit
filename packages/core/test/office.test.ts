@@ -2,7 +2,7 @@ import { deflateRawSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { convertOffice, isBijoyFont, officeMimeType, zipFiles } from "../src/office.js";
 import { parseXml, writeXml, textOf } from "../src/internal/xml.js";
-import { readZip, unpack } from "../src/internal/zip.js";
+import { pack, readZip, unpack } from "../src/internal/zip.js";
 
 const enc = new TextEncoder();
 const zip = (files: Record<string, string>) =>
@@ -319,6 +319,8 @@ describe("files that cannot be converted", () => {
     const huge = deflateRawSync(Buffer.alloc(257 * 1024 * 1024), { level: 1 });
     const e = readZip(await zip({ x: "" }))[0]!;
     await expect(unpack({ ...e, data: new Uint8Array(huge) })).rejects.toThrow("too large");
+    const good = await pack("a", new TextEncoder().encode("evsjv"));
+    await expect(unpack({ ...good, crc: 1 })).rejects.toThrow("damaged");
   });
 
   it("reads parts that are stored without compression", async () => {
