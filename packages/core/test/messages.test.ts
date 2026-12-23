@@ -158,5 +158,12 @@ describe("readMessages", () => {
     expect(hideNumbers("+880 1712-345678, ০১৭১২৩৪৫৬৭৮, 1250 taka, 2 GB")).toBe(
       "•••••••, •••••••, 1250 taka, 2 GB",
     );
+    for (const n of [
+      "+880 (1712) 345678",
+      "(01712) 345678",
+      "01712.345.678",
+      "+880 - 1712 - 345678",
+    ])
+      expect(hideNumbers(`call ${n} now`)).not.toMatch(/\d/);
   });
 });

@@ -232,7 +232,7 @@ export function extendPack(
 
 /** Hide phone, account and card numbers, so that a report can be shown to other people. */
 export const hideNumbers = (text: string): string =>
-  text.replace(/\+?[\d০-৯](?:[\s-]?[\d০-৯]){6,}/g, "•••••••");
+  text.replace(/\+?[\d০-৯](?:[\s().-]{0,3}[\d০-৯]){6,}/g, "•••••••");
 
 export interface TopicSummary {
   id: string;
