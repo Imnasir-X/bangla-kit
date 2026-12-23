@@ -85,14 +85,16 @@ const PATTERNS: readonly (readonly [DetailKind, RegExp])[] = [
   [
     "CODE",
     new RegExp(
-      bn("(?:password|passwd|পাসওয়ার্ড)\\s*(?:is|holo|হলো|হল|[:=])\\s*(\\S{3,64})"),
+      bn(
+        "(?:password|passwd|পাসওয়ার্ড)\\s*(?:(?:is|holo|হলো|হল|[:=])\\s*(?=\\S{3})|(?=\\S{0,63}\\d)(?=\\S{4}))(\\S{3,64})",
+      ),
       "giu",
     ),
   ],
   [
     "CODE",
     new RegExp(
-      `(?<![\\p{L}\\p{M}])(?:${bn("otp|pin|cvv|cvc|ওটিপি|পিন|সিভিভি|verification code")})[^\\d*#\\n]{0,16}(?<!\\*)(\\d{3,8})(?!\\d|\\s*(?:tk|taka|টাকা))`,
+      `(?<![\\p{L}\\p{M}])(?:${bn("otp|pin|cvv|cvc|ওটিপি|পিন|সিভিভি|verification code")})[^\\d*#\\n]{0,16}(?<!\\*)(\\d{3,8}(?:[ -]\\d{3,4})?)(?!\\d|\\s*(?:tk|taka|টাকা))`,
       "giu",
     ),
   ],
@@ -108,7 +110,7 @@ const PATTERNS: readonly (readonly [DetailKind, RegExp])[] = [
   // Any single separator can stand between the digits of a phone number.
   [
     "PHONE",
-    /(?<!\d)(?:\(?(?:\+|00)?880?\)?[\s.()-]{0,3}0?|\(?0)1[\s.-]?[3-9](?:[\s.()\-\u200B-\u200F\u2060]{0,3}\d){8}(?!\d)/gu,
+    /(?<!\d)(?:\(?(?:\+|00)?880?\)?[\s.()-]{0,3}0?|\(?0)1[\s.\-\u2010-\u2015/,]?[3-9](?:[\s.()\-\u2010-\u2015/,\u200B-\u200F\u2060]{0,3}\d){8}(?!\d)/gu,
   ],
 ];
 
@@ -144,7 +146,7 @@ function longNumbers(text: string, taken: (from: number, to: number) => boolean)
     const to = from + run.length;
     const digits = run.replace(/\D/g, "");
     if (digits.length < 7 || taken(from, to)) return;
-    const groups = run.split(/[\s-]/);
+    const groups = run.split(/[\s\-\u2010-\u2015]/);
     const context = contextOf(text, from, to);
     const card =
       digits.length >= 13 &&
@@ -160,6 +162,7 @@ function longNumbers(text: string, taken: (from: number, to: number) => boolean)
     if (WHOLE_DATE.test(run)) return;
     if (
       !context &&
+      !(card && digits.length >= 15) &&
       (MONEY_BEFORE.test(text.slice(Math.max(0, from - 8), from)) ||
         COUNT_AFTER.test(text.slice(to, to + 12)))
     )
@@ -172,7 +175,7 @@ function longNumbers(text: string, taken: (from: number, to: number) => boolean)
     } else if (card && kind === "ACCOUNT" && groups.length === 4) kind = "CARD";
     out.push({ from, to, kind });
   };
-  for (const m of text.matchAll(/(?<![\d*#,])\d(?:[\s.-]?\d){6,}(?![\d*#]|,\d)/g))
+  for (const m of text.matchAll(/(?<![\d*#,])\d(?:[\s.\-\u2010-\u2015]?\d){6,}(?![\d*#]|,\d)/g))
     look(m.index, m[0]);
   return out;
 }

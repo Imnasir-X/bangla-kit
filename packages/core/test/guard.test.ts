@@ -48,6 +48,21 @@ describe("hideDetails", () => {
     expect(hideDetails("1234567890 amar nid").text).toBe("[NID_1] amar nid");
   });
 
+  it.each([
+    ["OTP 123 456", "OTP [CODE_1]"],
+    ["otp is 123-456 ok", "otp is [CODE_1] ok"],
+    ["pin 1234 5000 taka", "pin [CODE_1] 5000 taka"],
+    ["4111111111111111 taka", "[CARD_1] taka"],
+    ["01712–345678, 01712/345679, ০১৭১২,৩৪৫,৬৭৭", "[PHONE_1], [PHONE_2], [PHONE_3]"],
+    ["account 1234–5678–901", "account [ACCOUNT_1]"],
+    ["আমার পাসওয়ার্ড abc123", "আমার পাসওয়ার্ড [CODE_1]"],
+    ["password bhule gesi, password 2 bar dilam", "password bhule gesi, password 2 bar dilam"],
+    ["01712345678,01812345678/500", "[PHONE_1],[PHONE_2]/500"],
+    ["500, 1200, 3000, 4500 taka", "500, 1200, 3000, 4500 taka"],
+  ])("leaves no half of a number: %s", (text, want) => {
+    expect(hideDetails(text).text).toBe(want);
+  });
+
   it("is quick on a long text, and refuses what is not text", () => {
     const start = performance.now();
     hideDetails("1 (2) - ".repeat(20_000) + "a@".repeat(20_000) + "0".repeat(50_000));
