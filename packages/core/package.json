@@ -73,6 +73,26 @@
         "default": "./dist/office.cjs"
       }
     },
+    "./campaign": {
+      "import": {
+        "types": "./dist/campaign.d.ts",
+        "default": "./dist/campaign.js"
+      },
+      "require": {
+        "types": "./dist/campaign.d.cts",
+        "default": "./dist/campaign.cjs"
+      }
+    },
+    "./messages": {
+      "import": {
+        "types": "./dist/messages.d.ts",
+        "default": "./dist/messages.js"
+      },
+      "require": {
+        "types": "./dist/messages.d.cts",
+        "default": "./dist/messages.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [

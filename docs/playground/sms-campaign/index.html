@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SMS campaign checker: cost, wrong numbers and savings | এসএমএস ক্যাম্পেইন চেকার</title>
+    <meta
+      name="description"
+      content="Upload an SMS list or last month's SMS log from Excel. See what it costs, which numbers are wrong or repeated, and how much a cheaper text saves. Nothing is uploaded. এসএমএস পাঠানোর আগে খরচ ও ভুল নম্বর দেখুন।"
+    />
+    <link rel="canonical" href="https://imnasir-x.github.io/bangla-kit/sms-campaign/" />
+    <meta property="og:title" content="SMS campaign checker for Bangladesh" />
+    <meta
+      property="og:description"
+      content="See what your SMS list costs, which numbers are wrong, and what a cheaper text saves. Free, in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://imnasir-x.github.io/bangla-kit/sms-campaign/" />
+    <meta property="og:image" content="https://imnasir-x.github.io/bangla-kit/og/campaign.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="../site.css" />
+    <style>
+      .figures {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin: 18px 0;
+      }
+      .figures b {
+        display: block;
+        font-size: 28px;
+        letter-spacing: -0.01em;
+        overflow-wrap: anywhere;
+      }
+      .figures span,
+      .meta {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .figures .saved b {
+        color: var(--accent);
+      }
+      td.num,
+      th.num {
+        text-align: right;
+        white-space: nowrap;
+      }
+      #report h2 {
+        font-size: 22px;
+        margin-bottom: 2px;
+      }
+      #report h3 {
+        margin: 20px 0 0;
+      }
+      #report table {
+        margin-top: 6px;
+      }
+      .check {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        margin-top: 14px;
+        font-size: 15px;
+        color: var(--ink);
+      }
+      .check input {
+        width: auto;
+      }
+      .change {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      @media (max-width: 560px) {
+        .figures {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+      }
+      @media print {
+        @page {
+          size: A4;
+          margin: 14mm;
+        }
+        :root {
+          --bg: #fff;
+          --card: #fff;
+          --ink: #111;
+          --muted: #555;
+          --line: #ccc;
+          --accent: #006a4e;
+          color-scheme: light;
+        }
+        header,
+        footer,
+        section:not(#report),
+        .screen {
+          display: none !important;
+        }
+        main {
+          max-width: none;
+          padding: 0;
+        }
+        #report {
+          border: 0;
+          padding: 0;
+          margin: 0;
+          font-size: 13px;
+        }
+        #report table {
+          font-size: 12px;
+        }
+        .change,
+        .meta {
+          font-size: 11px;
+        }
+        #report td,
+        #report th {
+          padding-top: 5px;
+          padding-bottom: 5px;
+        }
+        tr {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>SMS campaign checker</h1>
+        <p lang="bn">এসএমএসের তালিকা বা গত মাসের হিসাব দিন, কোথায় টাকা নষ্ট হচ্ছে দেখুন।</p>
+        <p>The list stays on your computer: no number and no message is uploaded.</p>
+        <nav>
+          <a href="../">All tools</a>
+          <a href="../sms-calculator/">SMS calculator</a>
+          <a href="../customer-voice/">Customer complaints</a>
+          <a href="../name-match/">Match names</a>
+          <a href="https://github.com/Imnasir-X/bangla-kit">Source code</a>
+        </nav>
+      </header>
+
+      <section>
+        <h2>1. Your list</h2>
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept=".xlsx,.csv,.txt" />
+          Choose an Excel or CSV file, or drop it here<br />
+          <span lang="bn">Excel বা CSV ফাইল বাছাই করুন, অথবা এখানে ছেড়ে দিন</span>
+        </label>
+        <div class="actions"><button id="sample">Try it with sample data</button></div>
+        <p class="notice" id="fileMsg" role="status" hidden></p>
+      </section>
+
+      <section id="setup" hidden>
+        <h2>2. Check the settings</h2>
+        <div class="two">
+          <div>
+            <label for="mode">This is</label>
+            <select id="mode">
+              <option value="log">A log of messages already sent</option>
+              <option value="plan">A list I am going to send</option>
+            </select>
+          </div>
+          <div>
+            <label for="number">Mobile number</label>
+            <select id="number"></select>
+          </div>
+          <div>
+            <label for="message">Message</label>
+            <select id="message"></select>
+          </div>
+          <div>
+            <label for="date">Date sent</label>
+            <select id="date"></select>
+          </div>
+          <div>
+            <label for="bnRate">Price per Bangla SMS (taka)</label>
+            <input id="bnRate" value="0.25" inputmode="decimal" />
+          </div>
+          <div>
+            <label for="enRate">Price per English SMS (taka)</label>
+            <input id="enRate" value="0.25" inputmode="decimal" />
+          </div>
+        </div>
+        <div id="oneText" hidden style="margin-top: 16px">
+          <label for="text">Message for everyone</label>
+          <textarea id="text" rows="4"></textarea>
+          <p class="hint" id="textHint"></p>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="charged" />
+          My provider also charges for wrong numbers
+        </label>
+        <p class="hint">
+          The prices are examples. Enter the rates from your own bill, or the result means nothing.
+        </p>
+        <p class="notice warn" id="dateWarn" hidden>
+          Choose the date column if there is one. Without it, a reminder that you sent to one person
+          every month counts as a repeat.
+        </p>
+        <div class="actions"><button class="primary" id="check">Check the list</button></div>
+        <p class="notice warn" id="error" role="alert" hidden></p>
+      </section>
+
+      <section id="report" hidden>
+        <h2 id="title">SMS cost report</h2>
+        <p class="meta" id="meta"></p>
+        <div class="figures" id="figures"></div>
+        <h3>Where the saving comes from</h3>
+        <table id="savings"></table>
+        <h3>The messages that waste the most</h3>
+        <div class="scroll" style="margin-top: 0"><table id="groups"></table></div>
+        <p class="meta" id="groupNote"></p>
+        <h3>The numbers</h3>
+        <table id="numbers"></table>
+        <p class="meta" id="basis" style="margin-top: 16px"></p>
+        <div class="screen">
+          <div class="two" style="margin-top: 16px">
+            <div>
+              <label for="company">Name on the report (optional)</label>
+              <input id="company" maxlength="80" />
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" id="print">Print or save as PDF</button>
+            <button id="save">Download the clean list (.xlsx)</button>
+          </div>
+          <p class="hint">
+            The clean list has one sheet to send, with the cheaper texts, and one sheet with every
+            wrong or repeated row.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2>What it checks, and what it cannot</h2>
+        <p>
+          It finds numbers that are written wrong and rows that repeat the same message to the same
+          number. It cannot know whether a number is switched on or in use. If one number has two
+          different messages, both stay. Look at the repeated rows before you delete them, because
+          two equal recharges on one day also give two equal messages.
+        </p>
+        <p>
+          The cheaper text never changes a word. It swaps characters such as ৳ and curly quotes,
+          which push an English message from 160 characters down to 70. A message in Bangla always
+          has 70, so there the report shows how many characters to cut.
+        </p>
+      </section>
+
+      <section lang="bn">
+        <h2>সাধারণ প্রশ্ন</h2>
+        <h3>আমার গ্রাহকদের নম্বর কি কোথাও যায়?</h3>
+        <p>না। পুরো হিসাব আপনার ব্রাউজারে হয়। ইন্টারনেট বন্ধ করেও হিসাব করা যায়।</p>
+        <h3>কোন ফাইল দেওয়া যাবে?</h3>
+        <p>Excel (.xlsx) বা CSV। পুরোনো .xls ফাইল Excel-এ খুলে .xlsx হিসেবে সেভ করে নিন।</p>
+      </section>
+
+      <footer>
+        Made with <a href="https://github.com/Imnasir-X/bangla-kit">bangla-kit</a>, an open-source
+        Bangla library. Developers: <code>checkCampaign()</code> in
+        <code>bangla-kit/campaign</code>
+      </footer>
+    </main>
+
+    <script type="module">
+      import { formatLakh } from "../lib/index.js";
+      import { sampleRows } from "./sample.js";
+
+      const $ = (id) => document.getElementById(id);
+      const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+      const waiting = new Map();
+      let calls = 0;
+      worker.onmessage = ({ data: { id, result, error } }) => {
+        const { resolve, reject } = waiting.get(id);
+        waiting.delete(id);
+        if (error === undefined) resolve(result);
+        else reject(new Error(error));
+      };
+      worker.onerror = () => {
+        for (const { reject } of waiting.values())
+          reject(new Error("The list is too large for this browser. Try it in parts"));
+        waiting.clear();
+      };
+      const ask = (job, input) =>
+        new Promise((resolve, reject) => {
+          waiting.set(++calls, { resolve, reject });
+          worker.postMessage({ id: calls, job, input });
+        });
+
+      const count = (n) => n.toLocaleString("en-US");
+      const taka = (s) => `৳${formatLakh(s)}`;
+      const plural = (n, one, many) => `${count(n)} ${n === 1 ? one : many}`;
+      const say = (id, text) => {
+        $(id).hidden = !text;
+        $(id).textContent = text ?? "";
+      };
+
+      let sheet;
+      let fileName = "";
+      let sample = false;
+
+      function options(select, none, chosen) {
+        $(select).replaceChildren(
+          ...(none ? [new Option(none, "-1")] : []),
+          ...sheet.first.map(
+            (t, i) =>
+              new Option(
+                sheet.guess.header && t.trim() ? t.trim().slice(0, 60) : `Column ${i + 1}`,
+                i,
+              ),
+          ),
+        );
+        $(select).value = String(chosen ?? (none ? -1 : 0));
+      }
+      function settings() {
+        const one = $("message").value === "-1";
+        $("oneText").hidden = !one;
+        const titles = sheet.guess.header ? sheet.first.filter((t) => t.trim()) : [];
+        $("textHint").textContent = titles.length
+          ? `Use ${titles
+              .slice(0, 5)
+              .map((t) => `{${t.trim()}}`)
+              .join(", ")} to put in the value of each row.`
+          : "";
+        $("dateWarn").hidden = $("mode").value !== "log" || $("date").value !== "-1";
+      }
+      for (const id of ["message", "mode", "date"]) $(id).addEventListener("change", settings);
+
+      async function open(input, name) {
+        $("setup").hidden = true;
+        $("report").hidden = true;
+        say("error");
+        say("fileMsg", `Reading ${name}...`);
+        try {
+          sheet = await ask("open", input);
+        } catch (e) {
+          return say("fileMsg", e.message);
+        }
+        fileName = name;
+        sample = Boolean(input.rows);
+        const { guess } = sheet;
+        const rows = sheet.count - (guess.header ? 1 : 0);
+        if (rows === 0) return say("fileMsg", `${name} has no rows to check.`);
+        options("number", null, guess.number);
+        options("message", "One message for everyone", guess.message);
+        options("date", "No date", guess.date);
+        $("mode").value = guess.date === undefined ? "plan" : "log";
+        settings();
+        say(
+          "fileMsg",
+          `${name}: ${plural(rows, "row", "rows")}.` +
+            (guess.number === undefined
+              ? " No column looks like mobile numbers, so please choose it below."
+              : ""),
+        );
+        $("setup").hidden = false;
+      }
+      const openFile = async (file) => {
+        if (file) await open({ file: await file.arrayBuffer() }, file.name);
+      };
+      $("file").addEventListener("change", (e) => {
+        openFile(e.target.files[0]);
+        e.target.value = "";
+      });
+      for (const type of ["dragover", "dragleave", "drop"])
+        $("drop").addEventListener(type, (e) => {
+          e.preventDefault();
+          $("drop").classList.toggle("over", type === "dragover");
+          if (type === "drop") openFile(e.dataTransfer.files[0]);
+        });
+      $("sample").addEventListener("click", async () => {
+        await open({ rows: sampleRows() }, "Sample data");
+        await check();
+      });
+
+      // cells: text, or [text, class, small text under it]
+      function fill(id, head, rows) {
+        const table = $(id);
+        table.replaceChildren();
+        const add = (cells, tag) => {
+          const tr = table.insertRow();
+          for (const c of cells) {
+            const [text, name = "", under] = [c].flat();
+            const cell = document.createElement(tag);
+            cell.textContent = text;
+            cell.className = name;
+            if (under) {
+              const small = document.createElement("div");
+              small.className = "change";
+              small.textContent = under;
+              cell.append(small);
+            }
+            tr.append(cell);
+          }
+        };
+        if (head) add(head, "th");
+        for (const r of rows) add(r, "td");
+      }
+      const HIDDEN = { "\u200B": "hidden space", "\uFEFF": "hidden mark", "\u00A0": "hard space" };
+      const swap = (c) => {
+        if (c.code === "space") return "extra spaces removed";
+        if (c.code === "hidden") return "hidden characters removed";
+        if (c.code === "compact") return "Bangla letters stored shorter";
+        return `${HIDDEN[c.from] ?? c.from} → ${c.to}`;
+      };
+
+      function advice(g) {
+        const out = [];
+        if (g.changes.length) out.push(`Change: ${[...new Set(g.changes.map(swap))].join(", ")}.`);
+        if (g.blockers.length)
+          out.push(`${g.blockers.join(" ")} keeps the limit at 70 characters. Without it, 160.`);
+        if (g.smallEdit) {
+          const { rows, units, saving } = g.smallEdit;
+          out.push(
+            `Cut ${units === 1 ? "1 character" : `up to ${units} characters`} in ` +
+              `${plural(rows, "message", "messages")} to save ${taka(saving)} more.`,
+          );
+        }
+        return out.join(" ");
+      }
+
+      function show(r, input) {
+        const log = $("mode").value === "log";
+        const today = new Date().toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+        $("meta").textContent =
+          (sample ? "Sample data, not a real campaign" : fileName) +
+          ` · ${plural(r.counts.total, "row", "rows")} · ${today}`;
+
+        const figures = [
+          [log ? "You spent" : "It will cost", taka(r.cost.before)],
+          [log ? "You could have spent" : "It could cost", taka(r.cost.after)],
+          [`Saving, ${r.cost.savedPercent}%`, taka(r.cost.saved), "saved"],
+        ];
+        $("figures").replaceChildren(
+          ...figures.map(([label, value, name = ""]) => {
+            const div = document.createElement("div");
+            const span = document.createElement("span");
+            const b = document.createElement("b");
+            div.className = name;
+            span.textContent = label;
+            b.textContent = value;
+            div.append(span, b);
+            return div;
+          }),
+        );
+
+        const n = r.counts;
+        const saving = (label, value) => [label, [taka(value), "num"]];
+        fill("savings", null, [
+          saving("Cheaper text with the same words", r.cost.byText),
+          saving(
+            `${plural(n.repeat, "repeated row", "repeated rows")} (same number, same message` +
+              `${input.date >= 0 ? ", same day" : ""})`,
+            r.cost.byRepeats,
+          ),
+          ...(input.options.chargeWrongNumbers
+            ? [saving(plural(n.wrong, "wrong number", "wrong numbers"), r.cost.byWrong)]
+            : []),
+          ...(Number(r.cost.bySmallEdits) > 0
+            ? [
+                [
+                  "Not counted above: cutting up to 10 characters from some messages",
+                  [`${taka(r.cost.bySmallEdits)} more`, "num"],
+                ],
+              ]
+            : []),
+        ]);
+
+        const top = r.groups.slice(0, 5);
+        fill(
+          "groups",
+          ["Message", ["Sent", "num"], [log ? "Cost" : "Will cost", "num"], ["Saving", "num"]],
+          top.map((g) => [
+            [g.pattern.length > 220 ? `${g.pattern.slice(0, 220)}…` : g.pattern, "", advice(g)],
+            [count(g.count), "num"],
+            [taka(g.cost), "num"],
+            [taka(g.saved), "num"],
+          ]),
+        );
+        $("groupNote").textContent =
+          "{…} marks what differs, such as names and amounts." +
+          (r.groupCount > top.length
+            ? ` The top ${top.length} of ${count(r.groupCount)} messages are shown.`
+            : "");
+
+        const share = Object.entries(r.operators)
+          .sort((a, b) => b[1] - a[1])
+          .map(([name, k]) => `${name} ${((100 * k) / n.send).toFixed(0)}%`)
+          .join(", ");
+        fill("numbers", null, [
+          [
+            [
+              "Correct",
+              "",
+              r.sameNumber
+                ? `${count(r.sameNumber)} of these go to numbers with more than one message. All are kept.`
+                : "",
+            ],
+            [count(n.send), "num"],
+          ],
+          [
+            ["Written wrong", "", r.wrong.map(([why, k]) => `${why}: ${count(k)}`).join(", ")],
+            [count(n.wrong), "num"],
+          ],
+          ["Repeated", [count(n.repeat), "num"]],
+          ...(n.empty ? [["No message", [count(n.empty), "num"]]] : []),
+          ...(share
+            ? [["By first digits. Numbers that changed operator are not seen", share]]
+            : []),
+        ]);
+        const { "UCS-2": bn, "GSM-7": en } = input.options.costPerSegment;
+        $("basis").textContent =
+          `Based on ৳${bn} for one Bangla SMS and ৳${en} for one English SMS, as entered. ` +
+          "Parts are counted by the 3GPP standard, which most providers use. Compare one real bill " +
+          "before you decide. Numbers were checked for how they are written, not for whether they " +
+          "are in use." +
+          (n.wrong && !input.options.chargeWrongNumbers
+            ? " Wrong numbers are taken as not charged."
+            : "") +
+          (n.repeat
+            ? " Look at the repeated rows before you count on that saving: two equal payments on " +
+              "one day also give two equal messages."
+            : "");
+        $("report").hidden = false;
+      }
+
+      async function check() {
+        say("error");
+        $("check").disabled = true;
+        $("check").textContent = "Checking...";
+        try {
+          const price = (id) => {
+            const v = $(id).value.replace(/[\s,৳]/g, "");
+            if (!/^[\d০-৯]+([.][\d০-৯]+)?$/.test(v))
+              throw new Error("Enter both prices as numbers, for example 0.35");
+            return v;
+          };
+          const input = {
+            header: sheet.guess.header,
+            number: Number($("number").value),
+            message: Number($("message").value),
+            date: Number($("date").value),
+            text: $("text").value,
+            options: {
+              costPerSegment: { "GSM-7": price("enRate"), "UCS-2": price("bnRate") },
+              chargeWrongNumbers: $("charged").checked,
+            },
+          };
+          if (input.message < 0 && !input.text.trim()) throw new Error("Type the message first");
+          show(await ask("check", input), input);
+          $("report").scrollIntoView({ behavior: "smooth" });
+        } catch (e) {
+          $("report").hidden = true;
+          say("error", e.message);
+        }
+        $("check").disabled = false;
+        $("check").textContent = "Check the list";
+      }
+      $("check").addEventListener("click", check);
+
+      $("company").addEventListener("input", () => {
+        const name = $("company").value.trim();
+        $("title").textContent = name ? `SMS cost report: ${name}` : "SMS cost report";
+      });
+      $("print").addEventListener("click", () => print());
+      $("save").addEventListener("click", async () => {
+        const bytes = await ask("save");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([bytes], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          }),
+        );
+        a.download = `${fileName.replace(/\.\w+$/, "")}-checked.xlsx`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+      });
+    </script>
+  </body>
+</html>

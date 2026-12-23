@@ -1,0 +1,1227 @@
+{
+  "note": "Made-up messages with the topics a person would give them. Set 3 was scored once, before any change made because of it.",
+  "sets": [
+    [
+      {
+        "want": ["signal"],
+        "text": "আমাদের গ্রামে একদম নেটওয়ার্ক পাওয়া যায় না"
+      },
+      {
+        "want": ["signal"],
+        "text": "amader elakay network pai na"
+      },
+      {
+        "want": ["signal"],
+        "text": "basar vitore kono signal thake na"
+      },
+      {
+        "want": ["signal"],
+        "text": "No network inside my house since last week"
+      },
+      {
+        "want": ["signal"],
+        "text": "ঘরের ভিতরে সিগন্যাল নেই"
+      },
+      {
+        "want": ["signal"],
+        "text": "network khub kharap"
+      },
+      {
+        "want": ["signal"],
+        "text": "netwark problem always"
+      },
+      {
+        "want": ["signal"],
+        "text": "নেটওয়ার্ক খুবই দুর্বল, টাওয়ার দরকার"
+      },
+      {
+        "want": ["signal"],
+        "text": "network ase abar chole jay"
+      },
+      {
+        "want": ["signal"],
+        "text": "very poor network in Rangpur"
+      },
+      {
+        "want": ["calls"],
+        "text": "kotha bolte bolte call kete jay"
+      },
+      {
+        "want": ["calls"],
+        "text": "কথা বলার মাঝখানে কল কেটে যায়"
+      },
+      {
+        "want": ["calls"],
+        "text": "call drop hoy khub beshi"
+      },
+      {
+        "want": ["calls"],
+        "text": "too many call drops every day"
+      },
+      {
+        "want": ["calls"],
+        "text": "কথা ভেঙে ভেঙে আসে, কিছু শোনা যায় না"
+      },
+      {
+        "want": ["calls"],
+        "text": "kotha clear shona jay na"
+      },
+      {
+        "want": ["calls"],
+        "text": "call dhuke na"
+      },
+      {
+        "want": ["calls"],
+        "text": "কল যায় না সকাল থেকে"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "net khub slow"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "নেট অনেক স্লো"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "internet speed onek kom"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "৪জি তে ইন্টারনেট চলে না"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "4G shows but internet is not working"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "নেট এত ধীর গতি যে ভিডিও চলে না"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "net choltese na sokal theke"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "MB ase kintu net chole na"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "youtube buffering all the time, very slow internet"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "ইন্টারনেটের স্পিড খুব কম"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "taka kete nise kono karon chara"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "টাকা কেটে নিছে কোনো কারণ ছাড়া"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "tk kete nilo keno"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "balance theke taka kete ney"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "ব্যালেন্স থেকে ২০ টাকা কেটে নিয়েছে"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "You deducted 30 taka from my balance without any reason"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "recharge korlei taka kete nay"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "অকারণে টাকা কাটে"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "amar 50 tk kata hoise keno?"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "balance automatic kome jay"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "My balance is disappearing every day"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "ami kono service chalu kori nai tobu chalu hoye gese"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "আমার অনুমতি ছাড়া সার্ভিস চালু করেছে"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "caller tune bondho korbo kivabe"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "How do I stop this subscription? I never subscribed"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "ওয়েলকাম টিউন নিজে নিজে চালু হয়ে গেছে"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "auto renew off korte chai"
+      },
+      {
+        "want": ["unwanted-service", "money-cut"],
+        "text": "na janiye service chalu kore taka kete nise"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "toffee subscription auto chalu hoise"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "mb sesh hoye jay taratari"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "মেয়াদ শেষ হওয়ার আগেই এমবি শেষ"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "2 GB pack ek dinei shesh"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "My data pack expired before the validity date"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "মেয়াদ এত কম কেন"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "bondho hoye gelo pack, meyad silo aro 2 din"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "unused data expires, please carry forward"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "মিনিট শেষ হয়ে গেছে কিন্তু ব্যবহার করিনি"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "package er meyad baran"
+      },
+      {
+        "want": ["recharge"],
+        "text": "recharge korsi kintu taka ase nai"
+      },
+      {
+        "want": ["recharge"],
+        "text": "রিচার্জ করেছি কিন্তু টাকা আসেনি"
+      },
+      {
+        "want": ["recharge"],
+        "text": "bkash theke recharge dilam balance add hoy nai"
+      },
+      {
+        "want": ["recharge"],
+        "text": "Recharge successful but balance not added"
+      },
+      {
+        "want": ["recharge"],
+        "text": "ফ্লেক্সিলোড করলাম, টাকা পাইনি"
+      },
+      {
+        "want": ["recharge"],
+        "text": "recharge fail but money gone from bkash"
+      },
+      {
+        "want": ["recharge"],
+        "text": "50 taka recharge korlam offer pailam na"
+      },
+      {
+        "want": ["price"],
+        "text": "call rate onek beshi"
+      },
+      {
+        "want": ["price"],
+        "text": "কলরেট অনেক বেশি"
+      },
+      {
+        "want": ["price"],
+        "text": "প্যাকেজের দাম কমান"
+      },
+      {
+        "want": ["price"],
+        "text": "internet er dam eto beshi keno"
+      },
+      {
+        "want": ["price"],
+        "text": "data price is too high"
+      },
+      {
+        "want": ["price"],
+        "text": "pack er dam onek"
+      },
+      {
+        "want": ["price"],
+        "text": "এমবির দাম অনেক বেশি, গরিব মানুষ কিভাবে কিনবে"
+      },
+      {
+        "want": ["price"],
+        "text": "too expensive compared to others"
+      },
+      {
+        "want": ["app"],
+        "text": "app open hoy na"
+      },
+      {
+        "want": ["app"],
+        "text": "অ্যাপ ওপেন হয় না"
+      },
+      {
+        "want": ["app"],
+        "text": "app crash kore bar bar"
+      },
+      {
+        "want": ["app"],
+        "text": "The app keeps crashing after update"
+      },
+      {
+        "want": ["app"],
+        "text": "OTP ase na login korte pari na"
+      },
+      {
+        "want": ["app"],
+        "text": "লগইন করতে পারছি না, ওটিপি আসে না"
+      },
+      {
+        "want": ["app"],
+        "text": "app onek slow"
+      },
+      {
+        "want": ["app"],
+        "text": "update er por app cholche na"
+      },
+      {
+        "want": ["app"],
+        "text": "অ্যাপে ঢুকতে পারি না"
+      },
+      {
+        "want": ["care"],
+        "text": "customer care phone dhore na"
+      },
+      {
+        "want": ["care"],
+        "text": "কাস্টমার কেয়ারে ফোন দিলে কেউ ধরে না"
+      },
+      {
+        "want": ["care"],
+        "text": "121 e call dile 20 minute wait koray"
+      },
+      {
+        "want": ["care"],
+        "text": "Customer service is useless, nobody replies"
+      },
+      {
+        "want": ["care"],
+        "text": "হেল্পলাইনে কেউ সাহায্য করে না"
+      },
+      {
+        "want": ["care"],
+        "text": "customer care er bebohar kharap"
+      },
+      {
+        "want": ["care"],
+        "text": "complain korlam kono somadhan nai"
+      },
+      {
+        "want": ["sim"],
+        "text": "sim block hoye gese"
+      },
+      {
+        "want": ["sim"],
+        "text": "সিম বন্ধ হয়ে গেছে"
+      },
+      {
+        "want": ["sim"],
+        "text": "sim lost, how to replace"
+      },
+      {
+        "want": ["sim"],
+        "text": "সিম রেজিস্ট্রেশন নিয়ে সমস্যা"
+      },
+      {
+        "want": ["sim"],
+        "text": "MNP korte chai kivabe"
+      },
+      {
+        "want": ["sim"],
+        "text": "আমার এনআইডি দিয়ে কয়টি সিম আছে"
+      },
+      {
+        "want": ["sim"],
+        "text": "esim activate hocche na"
+      },
+      {
+        "want": ["spam"],
+        "text": "eto sms den keno bondho koren"
+      },
+      {
+        "want": ["spam"],
+        "text": "সারাদিন মেসেজ আসে বিরক্ত লাগে"
+      },
+      {
+        "want": ["spam"],
+        "text": "Stop sending promotional sms"
+      },
+      {
+        "want": ["spam"],
+        "text": "offer er sms e inbox vore gese"
+      },
+      {
+        "want": ["spam"],
+        "text": "অফারের কল দিয়ে বিরক্ত করেন কেন"
+      },
+      {
+        "want": ["praise"],
+        "text": "khub valo service"
+      },
+      {
+        "want": ["praise"],
+        "text": "নেটওয়ার্ক খুব ভালো"
+      },
+      {
+        "want": ["praise"],
+        "text": "Best operator, great network"
+      },
+      {
+        "want": ["praise"],
+        "text": "onek sundor app"
+      },
+      {
+        "want": ["praise"],
+        "text": "ধন্যবাদ, অনেক ভালো অফার"
+      },
+      {
+        "want": ["praise"],
+        "text": "net speed valo"
+      },
+      {
+        "want": ["signal"],
+        "text": "network valo na"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "নেট স্পিড ভালো না"
+      },
+      {
+        "want": ["care"],
+        "text": "service valo na customer care er"
+      },
+      {
+        "want": ["none"],
+        "text": "ভাই অফার কি আছে আজকে"
+      },
+      {
+        "want": ["none"],
+        "text": "hello"
+      },
+      {
+        "want": ["none"],
+        "text": "Eid Mubarak"
+      },
+      {
+        "want": ["none"],
+        "text": "new sim kothay pabo"
+      },
+      {
+        "want": ["none"],
+        "text": "আজকের খেলা কখন শুরু"
+      },
+      {
+        "want": ["none"],
+        "text": "koto taka recharge korle offer pabo"
+      },
+      {
+        "want": ["none"],
+        "text": "১ জিবি কত টাকা"
+      },
+      {
+        "want": ["none"],
+        "text": "ok thanks bhai"
+      },
+      {
+        "want": ["none"],
+        "text": "call me later"
+      },
+      {
+        "want": ["none"],
+        "text": "amar taka nai bhai"
+      },
+      {
+        "want": ["none"],
+        "text": "নতুন প্যাকেজ কবে আসবে"
+      },
+      {
+        "want": ["price", "slow-data"],
+        "text": "dam beshi abar net o slow"
+      },
+      {
+        "want": ["signal", "care"],
+        "text": "network nai, customer care e bolleo kaj hoy na"
+      },
+      {
+        "want": ["slow-data", "money-cut"],
+        "text": "নেট চলে না অথচ টাকা কেটে নেয়"
+      },
+      {
+        "want": ["app", "care"],
+        "text": "app e somossa, helpline o phone dhore na"
+      }
+    ],
+    [
+      {
+        "want": ["signal"],
+        "text": "vai netwrk er obostha eto baje keno apnader"
+      },
+      {
+        "want": ["signal"],
+        "text": "ঘরে ঢুকলেই নেটওয়ার্ক শূন্য"
+      },
+      {
+        "want": ["signal"],
+        "text": "SIM e tower thake na graam e gele"
+      },
+      {
+        "want": ["signal"],
+        "text": "zero bars at my office"
+      },
+      {
+        "want": ["signal"],
+        "text": "নেটওয়ার্কের যা তা অবস্থা"
+      },
+      {
+        "want": ["signal"],
+        "text": "network er obosta onek kharab"
+      },
+      {
+        "want": ["signal"],
+        "text": "lift e uthle signal chole jai"
+      },
+      {
+        "want": ["calls"],
+        "text": "kotha bujha jay na oto noise"
+      },
+      {
+        "want": ["calls"],
+        "text": "কল দিলে অন্য জনের ফোনে ঢোকে না"
+      },
+      {
+        "want": ["calls"],
+        "text": "2 minute kotha bolar por line kete jai"
+      },
+      {
+        "want": ["calls"],
+        "text": "caller cannot hear me"
+      },
+      {
+        "want": ["calls"],
+        "text": "incoming call ashe na"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "net er speed kacchoper moto"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "ইন্টারনেট গতি কচ্ছপের মতো"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "raat hole net ar chalano jay na"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "youtube o cole na thik moto"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "page load hote 5 minute lage"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "নেট স্পিড একেবারে জঘন্য"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "4G er nam e 2G speed"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "internet disconnects every few minutes"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "ajke sokale 32 tk gayeb"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "হঠাৎ করে ব্যালেন্স জিরো হয়ে গেল"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "amr balance theke tk kata hoy protidin"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "why was 15tk charged today"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "টাকা কাটার মেসেজ আসে প্রতিদিন"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "you people are stealing my balance"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "লোড দিলেই টাকা উধাও"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "taka khay fele"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "কি সার্ভিস চালু করছেন আমি তো চাই নাই"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "please deactivate all vas from my number"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "amar number e ki ki service on ase bondho koren"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "I did not subscribe to any news alert"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "গান বাজে কল দিলে, এটা বন্ধ করব কীভাবে"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "7 din er pack 5 din e off"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "এক জিবি দুই ঘন্টায় শেষ হয় কিভাবে"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "data vanished at midnight"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "MB thakte thakte meyad ses"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "baki MB ferot chai"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "আগের প্যাকের এমবি যোগ হয়নি"
+      },
+      {
+        "want": ["recharge"],
+        "text": "100 tk load disi ekhono ashe nai"
+      },
+      {
+        "want": ["recharge"],
+        "text": "recharg kore bipode porlam taka dhuke nai"
+      },
+      {
+        "want": ["recharge"],
+        "text": "রিচার্জ করলাম অথচ ব্যালেন্স আগের মতোই"
+      },
+      {
+        "want": ["recharge"],
+        "text": "nagad theke pathaisi recharge hoynai"
+      },
+      {
+        "want": ["recharge"],
+        "text": "double recharge hoye gese ferot den"
+      },
+      {
+        "want": ["price"],
+        "text": "1 GB er jonno 50 taka? dakati"
+      },
+      {
+        "want": ["price"],
+        "text": "এত দাম দিয়ে নেট কেনা সম্ভব না"
+      },
+      {
+        "want": ["price"],
+        "text": "onno operator e aro kom dame pai"
+      },
+      {
+        "want": ["price"],
+        "text": "price barai dilen abar"
+      },
+      {
+        "want": ["price"],
+        "text": "call rate komano dorkar"
+      },
+      {
+        "want": ["app"],
+        "text": "app theke ber kore dey bar bar"
+      },
+      {
+        "want": ["app"],
+        "text": "MyApp white screen after splash"
+      },
+      {
+        "want": ["app"],
+        "text": "অ্যাপটা খুলতেই চায় না"
+      },
+      {
+        "want": ["app"],
+        "text": "otp ta ashtese na vai"
+      },
+      {
+        "want": ["app"],
+        "text": "cant log in since update"
+      },
+      {
+        "want": ["app"],
+        "text": "apps e balance show kore na"
+      },
+      {
+        "want": ["care"],
+        "text": "apnader helpline e line e thakte thakte 30 min"
+      },
+      {
+        "want": ["care"],
+        "text": "কাস্টমার কেয়ারের লোকজন কথা শোনে না"
+      },
+      {
+        "want": ["care"],
+        "text": "agent hung up on me"
+      },
+      {
+        "want": ["care"],
+        "text": "abhijog dewar por o kono response nai"
+      },
+      {
+        "want": ["sim"],
+        "text": "sim ta haray gese tulte ki lagbe"
+      },
+      {
+        "want": ["sim"],
+        "text": "আমার নামে সিম অন্য কেউ ব্যবহার করছে"
+      },
+      {
+        "want": ["sim"],
+        "text": "biometric mile na"
+      },
+      {
+        "want": ["sim"],
+        "text": "number thik rekhe operator change korte chai"
+      },
+      {
+        "want": ["spam"],
+        "text": "din e 10 ta sms ashe ofar er"
+      },
+      {
+        "want": ["spam"],
+        "text": "মার্কেটিং কল বন্ধ করুন দয়া করে"
+      },
+      {
+        "want": ["spam"],
+        "text": "raat 2 tay o offer er message, birokto"
+      },
+      {
+        "want": ["praise"],
+        "text": "osthir speed vai"
+      },
+      {
+        "want": ["praise"],
+        "text": "আপনাদের সেবায় আমি সন্তুষ্ট"
+      },
+      {
+        "want": ["praise"],
+        "text": "Love it, works perfectly"
+      },
+      {
+        "want": ["praise"],
+        "text": "সেরা নেটওয়ার্ক"
+      },
+      {
+        "want": ["none"],
+        "text": "apnar office kothay"
+      },
+      {
+        "want": ["none"],
+        "text": "কাল কি অফিস খোলা"
+      },
+      {
+        "want": ["none"],
+        "text": "vai 500 taka dhar den"
+      },
+      {
+        "want": ["none"],
+        "text": "amake ekta pack suggest koren"
+      },
+      {
+        "want": ["none"],
+        "text": "সিম কার্ডের দাম কত"
+      },
+      {
+        "want": ["none"],
+        "text": "I want to buy a new phone"
+      },
+      {
+        "want": ["none"],
+        "text": "কখন ৫জি আসবে"
+      },
+      {
+        "want": ["none"],
+        "text": "good morning"
+      },
+      {
+        "want": ["none"],
+        "text": "আম্মু অসুস্থ দোয়া করবেন"
+      },
+      {
+        "want": ["none"],
+        "text": "how to check my number"
+      },
+      {
+        "want": ["none"],
+        "text": "bondhu kemon acho"
+      },
+      {
+        "want": ["none"],
+        "text": "রাতের প্যাকেজ আছে কি"
+      },
+      {
+        "want": ["none"],
+        "text": "please call me when free"
+      }
+    ],
+    [
+      {
+        "want": ["signal"],
+        "text": "bari gele phone e kono tower e dekhay na"
+      },
+      {
+        "want": ["signal"],
+        "text": "আপনাদের নেটওয়ার্ক এত বাজে কেন ভাই"
+      },
+      {
+        "want": ["signal"],
+        "text": "Signal drops as soon as I enter the building"
+      },
+      {
+        "want": ["signal"],
+        "text": "emergency only dekhay always"
+      },
+      {
+        "want": ["signal"],
+        "text": "বৃষ্টি হলেই নেটওয়ার্ক চলে যায়"
+      },
+      {
+        "want": ["signal"],
+        "text": "netwrk pawa jay na amader upazila te"
+      },
+      {
+        "want": ["signal"],
+        "text": "only one bar of signal in Khulna"
+      },
+      {
+        "want": ["calls"],
+        "text": "call dile bole number bondho, kintu khola ase"
+      },
+      {
+        "want": ["calls"],
+        "text": "কলের মাঝে আওয়াজ আসে না"
+      },
+      {
+        "want": ["calls"],
+        "text": "kotha majhkhane kete jay bar bar"
+      },
+      {
+        "want": ["calls"],
+        "text": "calls disconnect after 10 seconds"
+      },
+      {
+        "want": ["calls"],
+        "text": "onno pasher kotha shunte pai na"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "net er obostha faltu, kichui load hoy na"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "ফেসবুক চলে কিন্তু ইউটিউব চলে না"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "speed test e 0.5 mbps ashe"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "রাত ৮টার পর নেট একদম স্লো হয়ে যায়"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "internet nai 2 din dhore"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "game khelte gele ping 300+"
+      },
+      {
+        "want": ["slow-data"],
+        "text": "My internet is dead since morning"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "protidin 2 taka kore kete ney ken"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "আমার একাউন্ট থেকে ৪৯ টাকা কেটে নেওয়া হয়েছে"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "main balance theke mb use hoye taka shesh"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "tk katlo kisui korlam na"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "Why is money being deducted every day?"
+      },
+      {
+        "want": ["money-cut"],
+        "text": "ব্যালেন্সে ৮০ টাকা ছিল এখন ৫ টাকা"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "ei service ta ami nei nai, bondho kore den"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "How to cancel VAS subscription"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "ওয়েলকাম টিউন বন্ধ করার কোড কি"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "pack nije theke renew hoye jacche"
+      },
+      {
+        "want": ["unwanted-service"],
+        "text": "আমি তো কোনো সাবস্ক্রিপশন নেই নি"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "মেয়াদ থাকতেই ইন্টারনেট প্যাক শেষ দেখাচ্ছে"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "3 din er pack 2 din por e sesh"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "1gb 10 minute e sesh hoy kemne"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "remaining MB should be added to the next pack"
+      },
+      {
+        "want": ["pack-ended"],
+        "text": "meyad barate hobe"
+      },
+      {
+        "want": ["recharge"],
+        "text": "taka load korlam number e jay nai"
+      },
+      {
+        "want": ["recharge"],
+        "text": "রিচার্জের টাকা এখনো ঢুকেনি"
+      },
+      {
+        "want": ["recharge"],
+        "text": "recharge pending dekhacche 2 hours"
+      },
+      {
+        "want": ["recharge"],
+        "text": "paid through nagad but no recharge"
+      },
+      {
+        "want": ["recharge"],
+        "text": "bhul number e recharge korsi, ferot pabo?"
+      },
+      {
+        "want": ["price"],
+        "text": "internet pack er dam komano hok"
+      },
+      {
+        "want": ["price"],
+        "text": "ছাত্রদের জন্য দাম অনেক বেশি হয়ে যায়"
+      },
+      {
+        "want": ["price"],
+        "text": "minute er rate baraise keno"
+      },
+      {
+        "want": ["price"],
+        "text": "Robi te same pack 50 taka kom"
+      },
+      {
+        "want": ["price"],
+        "text": "charges are ridiculous"
+      },
+      {
+        "want": ["app"],
+        "text": "app login hocche na"
+      },
+      {
+        "want": ["app"],
+        "text": "আপডেট দেওয়ার পর অ্যাপ চালু হয় না"
+      },
+      {
+        "want": ["app"],
+        "text": "app khulle kalo screen ashe"
+      },
+      {
+        "want": ["app"],
+        "text": "OTP not coming"
+      },
+      {
+        "want": ["app"],
+        "text": "অ্যাপ বারবার বন্ধ হয়ে যায়"
+      },
+      {
+        "want": ["care"],
+        "text": "121 e kotha bolte 25 taka shesh"
+      },
+      {
+        "want": ["care"],
+        "text": "customer care er lok kichui jane na"
+      },
+      {
+        "want": ["care"],
+        "text": "কাস্টমার কেয়ার থেকে কোনো উত্তর পাইনি"
+      },
+      {
+        "want": ["care"],
+        "text": "I complained three times, no response"
+      },
+      {
+        "want": ["care"],
+        "text": "live chat e keu reply dey na"
+      },
+      {
+        "want": ["sim"],
+        "text": "আমার সিম হারিয়ে গেছে কি করব"
+      },
+      {
+        "want": ["sim"],
+        "text": "sim er malikana bodlate chai"
+      },
+      {
+        "want": ["sim"],
+        "text": "new sim still not active after 2 days"
+      },
+      {
+        "want": ["sim"],
+        "text": "operator change korle number same thakbe?"
+      },
+      {
+        "want": ["spam"],
+        "text": "প্রতিদিন এত এসএমএস আসে কেন"
+      },
+      {
+        "want": ["spam"],
+        "text": "offer call diye matha kharap kore dey"
+      },
+      {
+        "want": ["spam"],
+        "text": "please remove me from promotional messages"
+      },
+      {
+        "want": ["praise"],
+        "text": "আপনাদের ইন্টারনেট স্পিড অসাধারণ"
+      },
+      {
+        "want": ["praise"],
+        "text": "service onek bhalo lage"
+      },
+      {
+        "want": ["praise"],
+        "text": "Really happy with the new pack"
+      },
+      {
+        "want": ["praise"],
+        "text": "ভালোবাসি এই অপারেটর"
+      },
+      {
+        "want": ["app", "care"],
+        "text": "app kaj kore na, 121 o dhore na"
+      },
+      {
+        "want": ["slow-data", "price"],
+        "text": "net slow tar upor dam beshi"
+      },
+      {
+        "want": ["none"],
+        "text": "ভাই বাসায় কখন আসবি"
+      },
+      {
+        "want": ["none"],
+        "text": "kal meeting ta koytay"
+      },
+      {
+        "want": ["none"],
+        "text": "ভাত খেয়েছ"
+      },
+      {
+        "want": ["none"],
+        "text": "The train was late again"
+      },
+      {
+        "want": ["none"],
+        "text": "আজ বাজারে মাছের কেজি কত"
+      },
+      {
+        "want": ["none"],
+        "text": "amar pet betha kore"
+      },
+      {
+        "want": ["none"],
+        "text": "Rahim er biye kobe"
+      },
+      {
+        "want": ["none"],
+        "text": "পরীক্ষার রেজাল্ট কবে দিবে"
+      },
+      {
+        "want": ["none"],
+        "text": "please send me the file"
+      },
+      {
+        "want": ["none"],
+        "text": "gari ta workshop e dilam"
+      },
+      {
+        "want": ["none"],
+        "text": "আমার ব্যাংক একাউন্ট খুলতে কি কি লাগে"
+      },
+      {
+        "want": ["none"],
+        "text": "ei shirt er size ki"
+      },
+      {
+        "want": ["none"],
+        "text": "ডাক্তার সাহেব কয়টায় বসেন"
+      },
+      {
+        "want": ["none"],
+        "text": "bus e onek vir chilo"
+      },
+      {
+        "want": ["none"],
+        "text": "আজকে গরম অনেক বেশি"
+      },
+      {
+        "want": ["none"],
+        "text": "tomar kotha mone pore"
+      },
+      {
+        "want": ["none"],
+        "text": "shob kichu thik ase"
+      },
+      {
+        "want": ["none"],
+        "text": "বাচ্চাকে স্কুলে ভর্তি করাব"
+      },
+      {
+        "want": ["none"],
+        "text": "kothay jabo bujhte parchi na"
+      },
+      {
+        "want": ["none"],
+        "text": "The movie was too long"
+      },
+      {
+        "want": ["none"],
+        "text": "দোকান বন্ধ ছিল"
+      },
+      {
+        "want": ["none"],
+        "text": "cha khete jabo cholo"
+      },
+      {
+        "want": ["none"],
+        "text": "রান্না শেষ"
+      },
+      {
+        "want": ["none"],
+        "text": "amar kono kaj nai aj"
+      },
+      {
+        "want": ["none"],
+        "text": "order ta deliver hoyni ekhono"
+      },
+      {
+        "want": ["none"],
+        "text": "ami jani na"
+      },
+      {
+        "want": ["none"],
+        "text": "আপনি কেমন আছেন"
+      },
+      {
+        "want": ["none"],
+        "text": "khata ta kothay rakhso"
+      },
+      {
+        "want": ["none"],
+        "text": "দাদার শরীর ভালো না"
+      },
+      {
+        "want": ["none"],
+        "text": "ticket er dam koto"
+      }
+    ]
+  ]
+}

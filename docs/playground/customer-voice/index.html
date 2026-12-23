@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What are customers saying? Bangla and Banglish complaint reader | গ্রাহকের অভিযোগ</title>
+    <meta
+      name="description"
+      content="Turn app reviews and complaints in Bangla, Banglish and English into one page: what customers complain about, how often, with examples. Nothing is uploaded. গ্রাহকের অভিযোগ এক পাতায়।"
+    />
+    <link rel="canonical" href="https://imnasir-x.github.io/bangla-kit/customer-voice/" />
+    <meta property="og:title" content="What are your customers saying?" />
+    <meta
+      property="og:description"
+      content="Bangla, Banglish and English complaints on one page. Free, in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://imnasir-x.github.io/bangla-kit/customer-voice/" />
+    <meta property="og:image" content="https://imnasir-x.github.io/bangla-kit/og/voice.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="../site.css" />
+    <style>
+      .figures {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin: 18px 0;
+      }
+      .figures b {
+        display: block;
+        font-size: 28px;
+        letter-spacing: -0.01em;
+        overflow-wrap: anywhere;
+      }
+      .figures span,
+      .meta {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .figures .saved b {
+        color: var(--accent);
+      }
+      td.num,
+      th.num {
+        text-align: right;
+        white-space: nowrap;
+      }
+      #report h2 {
+        font-size: 22px;
+        margin-bottom: 2px;
+      }
+      #report h3 {
+        margin: 20px 0 0;
+      }
+      #report table {
+        margin-top: 6px;
+      }
+      .check {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        margin-top: 14px;
+        font-size: 15px;
+        color: var(--ink);
+      }
+      .check input {
+        width: auto;
+      }
+      .change {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      @media (max-width: 560px) {
+        .figures {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+      }
+      @media print {
+        @page {
+          size: A4;
+          margin: 14mm;
+        }
+        :root {
+          --bg: #fff;
+          --card: #fff;
+          --ink: #111;
+          --muted: #555;
+          --line: #ccc;
+          --accent: #006a4e;
+          color-scheme: light;
+        }
+        header,
+        footer,
+        section:not(#report),
+        .screen {
+          display: none !important;
+        }
+        main {
+          max-width: none;
+          padding: 0;
+        }
+        #report {
+          border: 0;
+          padding: 0;
+          margin: 0;
+          font-size: 13px;
+        }
+        #report table {
+          font-size: 12px;
+        }
+        .change,
+        .meta {
+          font-size: 11px;
+        }
+        #report td,
+        #report th {
+          padding-top: 5px;
+          padding-bottom: 5px;
+        }
+        tr {
+          break-inside: avoid;
+        }
+      }
+
+      .bar {
+        height: 6px;
+        border-radius: 3px;
+        background: var(--accent);
+        margin-top: 6px;
+        min-width: 2px;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      @media print {
+        #report td .change ~ .change ~ .change {
+          display: none;
+        }
+      }
+      .teach {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 8px;
+        align-items: end;
+        margin-top: 12px;
+      }
+      @media (max-width: 560px) {
+        .teach {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>What are customers saying?</h1>
+        <p lang="bn">
+          বাংলা, বাংলিশ আর ইংরেজি অভিযোগ এক পাতায়: কী নিয়ে, কতজন, আর তাদের নিজের ভাষায়।
+        </p>
+        <p>For mobile operators. Nothing is uploaded: the messages stay on your computer.</p>
+        <nav>
+          <a href="../">All tools</a>
+          <a href="../sms-campaign/">SMS campaign checker</a>
+          <a href="../name-match/">Match names</a>
+          <a href="https://github.com/Imnasir-X/bangla-kit">Source code</a>
+        </nav>
+      </header>
+
+      <section>
+        <h2>Your messages</h2>
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept=".xlsx,.csv,.txt" />
+          Choose an Excel or CSV file, or drop it here<br />
+          <span lang="bn">Excel বা CSV ফাইল বাছাই করুন, অথবা এখানে ছেড়ে দিন</span>
+        </label>
+        <div style="margin-top: 14px">
+          <label for="paste">Or paste messages, one on each line</label>
+          <textarea
+            id="paste"
+            rows="4"
+            placeholder="net khub slow&#10;টাকা কেটে নিছে কেন?"
+          ></textarea>
+        </div>
+        <div class="actions">
+          <button class="primary" id="go">Read the messages</button>
+          <button id="sample">Try it with sample data</button>
+        </div>
+        <div class="two" id="columns" style="margin-top: 14px" hidden>
+          <div>
+            <label for="column">Column with the messages</label>
+            <select id="column"></select>
+          </div>
+          <label class="check"
+            ><input type="checkbox" id="header" checked /> The first row is a heading</label
+          >
+        </div>
+        <p class="notice" id="msg" role="status" hidden></p>
+      </section>
+
+      <section id="report" hidden>
+        <h2 id="title">What customers are saying</h2>
+        <p class="meta" id="meta"></p>
+        <div class="figures" id="figures"></div>
+        <h3>What the problems are</h3>
+        <table id="topics"></table>
+        <p class="meta" id="basis" style="margin-top: 16px"></p>
+        <div class="screen">
+          <div class="two" style="margin-top: 16px">
+            <div>
+              <label for="company">Name on the report (optional)</label>
+              <input id="company" maxlength="80" />
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" id="print">Print or save as PDF</button>
+            <button id="save">Download every message with its topic (.xlsx)</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="teach" hidden>
+        <h2>Messages it did not understand</h2>
+        <p>
+          Some are only questions or greetings. If you see a real problem, teach it the word. Your
+          words are kept in this browser.
+        </p>
+        <ul class="files" id="unread"></ul>
+        <p class="hint" id="words"></p>
+        <div class="teach">
+          <div>
+            <label for="word">Word or short phrase</label>
+            <input id="word" maxlength="60" />
+          </div>
+          <div>
+            <label for="topic">It means</label>
+            <select id="topic"></select>
+          </div>
+          <button id="add">Teach</button>
+        </div>
+        <ul class="files" id="own"></ul>
+      </section>
+
+      <section>
+        <h2>How far to trust it</h2>
+        <p>
+          It compares words by sound, so টাকা কেটে নিছে, taka kete nise and tk kete nilo count as
+          one complaint. It uses word lists and fixed rules, not AI, and shows which words decided
+          each answer.
+        </p>
+        <p>
+          On 98 new messages that we wrote ourselves, it was right 47 of the 49 times it named a
+          problem, and it found 47 of 66 problems. It has not been measured on a real operator's
+          messages yet. It does not understand sarcasm. Read some examples yourself before you
+          decide anything.
+        </p>
+      </section>
+
+      <footer>
+        Made with <a href="https://github.com/Imnasir-X/bangla-kit">bangla-kit</a>, an open-source
+        Bangla library. Developers: <code>readMessages()</code> in
+        <code>bangla-kit/messages</code>
+      </footer>
+    </main>
+
+    <script type="module">
+      import { SAMPLE } from "./sample.js";
+
+      const $ = (id) => document.getElementById(id);
+      const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+      const waiting = new Map();
+      let calls = 0;
+      worker.onmessage = ({ data: { id, result, error } }) => {
+        const { resolve, reject } = waiting.get(id);
+        waiting.delete(id);
+        if (error === undefined) resolve(result);
+        else reject(new Error(error));
+      };
+      worker.onerror = () => {
+        for (const { reject } of waiting.values())
+          reject(new Error("The list is too large for this browser. Try it in parts"));
+        waiting.clear();
+      };
+      const ask = (job, input) =>
+        new Promise((resolve, reject) => {
+          waiting.set(++calls, { resolve, reject });
+          worker.postMessage({ id: calls, job, input });
+        });
+
+      const count = (n) => n.toLocaleString("en-US");
+      const say = (text) => {
+        $("msg").hidden = !text;
+        $("msg").textContent = text ?? "";
+      };
+      const el = (tag, text, name = "") => {
+        const e = document.createElement(tag);
+        e.textContent = text;
+        e.className = name;
+        return e;
+      };
+
+      let name = "";
+      let own = {};
+      try {
+        own = JSON.parse(localStorage.getItem("customer-voice-words")) ?? {};
+      } catch {
+        // Private windows can refuse storage. The words then last until the page closes.
+      }
+
+      async function open(input, title) {
+        $("report").hidden = $("teach").hidden = $("columns").hidden = true;
+        name = title;
+        say(`Reading ${title}...`);
+        try {
+          const sheet = await ask("open", input);
+          $("column").replaceChildren(
+            ...sheet.first.map((t, i) => new Option(t.trim().slice(0, 60) || `Column ${i + 1}`, i)),
+          );
+          $("column").value = String(sheet.guess);
+          $("header").checked = !input.lines;
+          $("columns").hidden = Boolean(input.lines);
+          await read();
+          $("report").scrollIntoView({ behavior: "smooth" });
+        } catch (e) {
+          say(e.message);
+        }
+      }
+
+      async function read() {
+        const r = await ask("read", {
+          column: Number($("column").value),
+          header: $("header").checked,
+          own,
+        });
+        const n = r.counts;
+        if (n.total === n.empty) throw new Error("There are no messages to read");
+        say(`${name}: ${count(n.total)} ${n.total === 1 ? "message" : "messages"}.`);
+        const today = new Date().toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+        $("meta").textContent =
+          `${name === "Sample data" ? "Sample data, not real customers" : name} · ${today}`;
+        $("figures").replaceChildren(
+          ...[
+            ["Messages", n.total],
+            ["With a problem", n.problem],
+            ["Not understood", n.unread],
+          ].map(([label, value]) => {
+            const div = document.createElement("div");
+            div.append(el("span", label), el("b", count(value)));
+            return div;
+          }),
+        );
+        const found = r.topics.filter((t) => t.count > 0);
+        $("topics").replaceChildren(
+          ...found.map((t) => {
+            const tr = document.createElement("tr");
+            const what = el("td", "");
+            const bn = el("span", ` · ${t.labelBn}`, "change");
+            bn.lang = "bn";
+            const bar = el("div", "", "bar");
+            bar.style.width = `${(100 * t.count) / found[0].count}%`;
+            what.append(el("b", t.label), bn, bar);
+            for (const x of t.examples.slice(0, 2))
+              what.append(el("div", `“${x.length > 140 ? `${x.slice(0, 140)}…` : x}”`, "change"));
+            const how = el("td", count(t.count), "num");
+            how.append(el("div", `${t.percent}%`, "change"));
+            tr.append(what, how);
+            return tr;
+          }),
+        );
+        $("basis").textContent =
+          `${count(n.praise)} ${n.praise === 1 ? "message was" : "messages were"} praise. ` +
+          "A message can count for two problems. Sorted by word rules, not by a person: some " +
+          `complaints are missed, and may be among the ${count(n.unread)} not understood. ` +
+          "Long numbers in examples are hidden.";
+        $("report").hidden = false;
+
+        $("teach").hidden = false;
+        $("unread").replaceChildren(...r.unread.slice(0, 12).map((t) => el("li", t.slice(0, 240))));
+        $("words").textContent = r.unreadWords.length
+          ? `Common words here: ${r.unreadWords
+              .slice(0, 12)
+              .map((w) => `${w.word} (${w.count})`)
+              .join(", ")}`
+          : "";
+        if (!$("topic").length)
+          $("topic").replaceChildren(
+            ...[...r.topics]
+              .sort((a, b) => a.label.localeCompare(b.label))
+              .map((t) => new Option(t.label, t.id)),
+          );
+        $("own").replaceChildren(
+          ...Object.entries(own).flatMap(([id, list]) =>
+            list.map((word) => {
+              const li = el("li", `${word}: ${r.topics.find((t) => t.id === id)?.label ?? id} `);
+              const b = el("button", "Remove");
+              b.addEventListener("click", () => {
+                own[id] = own[id].filter((w) => w !== word);
+                keep();
+              });
+              li.append(b);
+              return li;
+            }),
+          ),
+        );
+      }
+      async function keep() {
+        try {
+          localStorage.setItem("customer-voice-words", JSON.stringify(own));
+        } catch {
+          // See above.
+        }
+        await read().catch((e) => say(e.message));
+      }
+
+      $("add").addEventListener("click", () => {
+        const word = $("word").value.replace(/[,*]/g, " ").trim();
+        if (!word) return $("word").focus();
+        const list = (own[$("topic").value] ??= []);
+        if (!list.includes(word)) list.push(word);
+        $("word").value = "";
+        keep();
+      });
+      for (const id of ["column", "header"])
+        $(id).addEventListener("change", () => read().catch((e) => say(e.message)));
+      $("go").addEventListener("click", () => {
+        const lines = $("paste")
+          .value.split(/\n/)
+          .filter((l) => l.trim());
+        if (lines.length === 0) return say("Paste some messages first, or choose a file.");
+        open({ lines }, "Pasted messages");
+      });
+      $("sample").addEventListener("click", () => open({ lines: SAMPLE }, "Sample data"));
+      const openFile = async (file) => {
+        if (file) await open({ file: await file.arrayBuffer() }, file.name);
+      };
+      $("file").addEventListener("change", (e) => {
+        openFile(e.target.files[0]);
+        e.target.value = "";
+      });
+      for (const type of ["dragover", "dragleave", "drop"])
+        $("drop").addEventListener(type, (e) => {
+          e.preventDefault();
+          $("drop").classList.toggle("over", type === "dragover");
+          if (type === "drop") openFile(e.dataTransfer.files[0]);
+        });
+      $("company").addEventListener("input", () => {
+        const c = $("company").value.trim();
+        $("title").textContent = c
+          ? `What customers are saying: ${c}`
+          : "What customers are saying";
+      });
+      $("print").addEventListener("click", () => print());
+      $("save").addEventListener("click", async () => {
+        const type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([await ask("save")], { type }));
+        a.download = `${name.replace(/\.\w+$/, "")}-topics.xlsx`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+      });
+    </script>
+  </body>
+</html>
