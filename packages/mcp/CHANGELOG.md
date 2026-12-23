@@ -1,5 +1,35 @@
 # bangla-kit-mcp
 
+## 0.3.0
+
+### Minor Changes
+
+- 07a9559: `bangla-kit-mcp` gains a `verify_amount` tool that checks a figure against Bangla amount words and
+  returns `match`, `mismatch` or `unreadable` with the expected words. There is a
+  `bangla-amount-check` skill for invoice and cheque checking.
+- 5748d46: Name matching. New in `bangla-kit`: `matchNames` compares two names in Bangla or English letters and gives a score, a verdict (`match`, `review` or `different`) and the reasons; `findNamePairs` finds the same names in a list or between two lists; `nameKeys` gives keys for your own database; `explainNameMatch` writes the reasons in one line. It ranks pairs for a person to check and must not decide on its own. How it was measured is in docs/names.md. New MCP tools: `match_names` and `find_same_names`.
+- 5748d46: Cheaper SMS. New in `bangla-kit`: `optimizeSms` replaces characters that force the expensive Unicode encoding (৳, curly quotes, long dashes, hidden spaces) without changing a word, lists every change, and gives the cost before and after for any number of recipients and for two different rates. New MCP tool: `optimize_sms`.
+
+### Patch Changes
+
+- b0bf445: Input fixes across the core:
+
+  - `cleanText` keeps the pipes in Markdown tables instead of turning them into dari.
+  - Numeric strings accept commas only as Western `1,234,567` or lakh `12,34,567` grouping.
+  - `toBanglaDate` accepts only `YYYY-MM-DD` or an ISO date and time. A datetime without an offset is Bangladesh wall time; `Z` and explicit offsets convert as an instant.
+  - `toWords` rounds long JavaScript decimals to 10 places by default, with a new `maxFractionDigits` option. `to_words` exposes it.
+  - `toDateOrdinal(32)` now throws `RangeError`.
+
+- Updated dependencies [07a9559]
+- Updated dependencies [5748d46]
+- Updated dependencies [5748d46]
+- Updated dependencies [5748d46]
+- Updated dependencies [b0bf445]
+- Updated dependencies [ec5bd93]
+- Updated dependencies [a951a86]
+- Updated dependencies [5748d46]
+  - bangla-kit@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
