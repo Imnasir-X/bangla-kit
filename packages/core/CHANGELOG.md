@@ -1,5 +1,13 @@
 # bangla-kit
 
+## 0.4.0
+
+### Minor Changes
+
+- c1b327f: New `bangla-kit/guard`, for using an AI on Bangla or English text. `hideDetails()` replaces phone, NID, card, account and other private numbers with labels such as [PHONE_1] before the AI sees them, `restoreDetails()` puts them back, and `checkAnswer()` finds amounts, dates and percentages in the answer that are not in the source, also when they are written in Bangla words.
+- a114c1b: New `bangla-kit/messages`: read customer messages in Bangla, Banglish and English. `soundKey()` gives the spellings of one word the same key, so টাকা and taka meet. `readMessages()` counts what a list of messages is about, with examples, the words that decided each one, and what was not understood. The word list for mobile operators is `TELCO_PACK`. A pack for another field is only data, and `extendPack()` adds words to one.
+- 12b8221: New `bangla-kit/campaign`: check an SMS list before you send it, or a log of messages you already sent. `checkCampaign()` shows the cost, wrong numbers with the reason, repeated rows, and a cheaper text with the same words, and puts messages from one template together with the biggest waste first. `readTable()` reads .xlsx and CSV, and `writeWorkbook()` writes .xlsx, with no dependencies.
+
 ## 0.3.0
 
 ### Minor Changes
