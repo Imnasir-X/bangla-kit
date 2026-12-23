@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      Bangla SMS campaign check: cost, cheaper texts, bad numbers | এসএমএস ক্যাম্পেইন যাচাই
+    </title>
+    <meta
+      name="description"
+      content="Open an Excel list of SMS messages. See the parts and the cost of each, a cheaper text with the same words, wrong numbers and repeats. Nothing is uploaded. এসএমএস ক্যাম্পেইনের খরচ ও ভুল নম্বর যাচাই।"
+    />
+    <link rel="canonical" href="https://imnasir-x.github.io/bangla-kit/sms-campaign/" />
+    <meta property="og:title" content="Bangla SMS campaign check" />
+    <meta
+      property="og:description"
+      content="Check an Excel list of messages before you pay to send it. Free, in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://imnasir-x.github.io/bangla-kit/sms-campaign/" />
+    <meta property="og:image" content="https://imnasir-x.github.io/bangla-kit/og/sms.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="../site.css" />
+    <style>
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 14px 0 0;
+        color: var(--ink);
+        font-size: 15px;
+      }
+      .check input {
+        width: auto;
+      }
+      td.num,
+      th.num {
+        text-align: right;
+        white-space: nowrap;
+      }
+      td.msg {
+        min-width: 260px;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      td.msg .new {
+        display: block;
+        margin-top: 6px;
+        color: var(--accent);
+      }
+      td .flag {
+        display: block;
+        color: #b26a00;
+      }
+      td .flag.stop {
+        color: var(--bad);
+      }
+      #report table {
+        margin-top: 14px;
+      }
+      #report td:last-child,
+      #report th:last-child {
+        padding-right: 0;
+      }
+      @media print {
+        :root {
+          --bg: #fff;
+          --card: #fff;
+          --ink: #111;
+          --muted: #555;
+          --line: #ccc;
+          --accent: #006a4e;
+        }
+        @page {
+          size: A4;
+          margin: 14mm;
+        }
+        body {
+          font-size: 13px;
+        }
+        main {
+          padding: 0;
+          max-width: none;
+        }
+        main > :not(#report),
+        #report .actions {
+          display: none;
+        }
+        #report {
+          border: 0;
+          padding: 0;
+          margin: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Bangla SMS campaign check</h1>
+        <p lang="bn">পাঠানোর আগে পুরো তালিকার খরচ, ভুল নম্বর ও একই মানুষকে দুইবার পাঠানো দেখে নিন।</p>
+        <p>The list stays on your computer: nothing is uploaded and no SMS is sent.</p>
+        <nav>
+          <a href="../">All tools</a>
+          <a href="../sms-calculator/">One message</a>
+          <a href="../name-match/">Match names</a>
+          <a href="https://github.com/Imnasir-X/bangla-kit">Source code</a>
+        </nav>
+      </header>
+
+      <section>
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept=".xlsx,.csv" />
+          <b id="fileName">Choose an Excel or CSV file</b><br />
+          <span class="hint">or drop it here. One message on each row, .xlsx or .csv</span>
+        </label>
+        <div class="actions">
+          <button class="primary" id="sample">Try the sample list</button>
+          <button id="sampleFile">Download the sample as Excel</button>
+        </div>
+        <p class="notice warn" id="error" role="alert" hidden></p>
+
+        <div id="setup" hidden>
+          <div class="three">
+            <div>
+              <label for="colText">Message column</label>
+              <select id="colText"></select>
+            </div>
+            <div>
+              <label for="colPhone">Phone column</label>
+              <select id="colPhone"></select>
+            </div>
+            <div>
+              <label for="colCount">People column</label>
+              <select id="colCount"></select>
+            </div>
+          </div>
+          <div class="three">
+            <div>
+              <label for="bnRate">Price per Bangla SMS (taka)</label>
+              <input id="bnRate" value="0.25" inputmode="decimal" />
+            </div>
+            <div>
+              <label for="enRate">Price per English SMS (taka)</label>
+              <input id="enRate" value="0.25" inputmode="decimal" />
+            </div>
+            <div id="sheetBox">
+              <label for="sheet">Sheet</label>
+              <select id="sheet"></select>
+            </div>
+          </div>
+          <label class="check"
+            ><input type="checkbox" id="header" /> The first row holds the column names</label
+          >
+          <p class="hint">
+            The prices are examples. Enter the rates your SMS provider charges you. Without a people
+            column, each row counts as one person.
+          </p>
+        </div>
+      </section>
+
+      <section id="report" aria-live="polite" hidden>
+        <h2>SMS campaign report</h2>
+        <p id="source"></p>
+        <div class="total" id="total"></div>
+        <dl id="figures" style="margin-top: 12px"></dl>
+        <div id="fixes">
+          <div class="scroll"><table id="top"></table></div>
+        </div>
+        <p class="hint" id="method"></p>
+        <div class="actions">
+          <button class="primary" id="print">Print or save as PDF</button>
+          <button id="xlsx">Download the checked list as Excel</button>
+        </div>
+      </section>
+
+      <section id="rows" hidden>
+        <h2>Every row</h2>
+        <div class="row">
+          <div>
+            <label for="show">Show</label>
+            <select id="show">
+              <option value="look">Rows with something to fix</option>
+              <option value="all">All rows</option>
+            </select>
+          </div>
+        </div>
+        <div class="scroll"><table id="table"></table></div>
+        <p class="hint" id="more"></p>
+      </section>
+
+      <section>
+        <h2>What it checks</h2>
+        <p>
+          <b>Parts.</b> A phone company charges by the part. Basic English fits 160 characters in
+          one SMS, or 153 in each part of a longer one. One Bangla letter, a curly quote, ৳ or an
+          emoji changes the whole message to Unicode, which fits 70, or 67 per part.
+        </p>
+        <p>
+          <b>Cheaper text.</b> It swaps signs such as ৳, curly quotes and hidden spaces, only when
+          that lowers the cost. Words, numbers and Bangla letters are never changed. For a Bangla
+          message that is just too long, it says how many characters to cut.
+        </p>
+        <p>
+          <b>Numbers.</b> A number must be a Bangladeshi mobile number: 01, then 3 to 9, then eight
+          digits. The check cannot tell if the number is in use. A repeat is the same message to the
+          same number.
+        </p>
+        <p>
+          A few providers count parts in another way, so compare one invoice before you plan a large
+          campaign.
+        </p>
+      </section>
+
+      <footer>
+        Made with <a href="https://github.com/Imnasir-X/bangla-kit">bangla-kit</a>, an open-source
+        Bangla library. Developers: <code>checkSmsCampaign()</code> in
+        <code>npm install bangla-kit</code>
+      </footer>
+    </main>
+
+    <script type="module">
+      import { checkSmsCampaign, formatLakh, isValidPhone, toEnglishDigits } from "../lib/index.js";
+      import { officeMimeType, readSheets, writeSheets } from "../lib/office.js";
+
+      const $ = (id) => document.getElementById(id);
+      const SHOWN = 200;
+      const many = (n, one, more = `${one}s`) => `${formatLakh(String(n))} ${n === 1 ? one : more}`;
+      const taka = (v) => `৳${formatLakh(v)}`;
+
+      // Made up. The numbers are placeholders, and nothing on this page sends an SMS.
+      const SAMPLE = [
+        ["Phone", "Message"],
+        [
+          "01700000001",
+          "Dear Rahim, your bill of ৳1,250 is due on 25 December. Please pay before the date to avoid a late fee. Thank you.",
+        ],
+        [
+          "01700000002",
+          "Dear Salma, your bill of ৳980 is due on 25 December. Please pay before the date to avoid a late fee. Thank you.",
+        ],
+        [
+          "+880 1700-000001",
+          "Dear Rahim, your bill of ৳1,250 is due on 25 December. Please pay before the date to avoid a late fee. Thank you.",
+        ],
+        [
+          "0170000003",
+          "Dear Karim, your bill of ৳640 is due on 25 December. Please pay before the date to avoid a late fee. Thank you.",
+        ],
+        ["০১৭০০০০০০০৪", "প্রিয় গ্রাহক, আপনার বিল ২৫ ডিসেম্বরের মধ্যে পরিশোধ করুন। ধন্যবাদ।"],
+        ["01700000005", "প্রিয় গ্রাহক, আপনার ডিসেম্বর মাসের বিল ২৫ তারিখের মধ্যে পরিশোধ করুন। ধন্যবাদ।"],
+        [
+          "01700000006",
+          "Winter sale – up to 40% off on “selected” items. Visit any of our shops before 31 December and show this message at the counter.",
+        ],
+        ["01700000007", "Dear {name}, your order is ready. Please collect it before 6 PM today."],
+        ["01700000008", "wcÖq MÖvnK, Avcbvi A‡W©vi ‰Zwi n‡q‡Q|"],
+        ["01700000002", "Your order is ready. Please collect it before 6 PM today."],
+      ];
+
+      let sheets = [];
+      let source = "";
+      let result;
+      let cells = [];
+
+      const HEAD = {
+        colText: /message|text|sms|content|বার্তা|মেসেজ|এসএমএস/i,
+        colPhone: /phone|mobile|msisdn|number|contact|ফোন|মোবাইল|নম্বর/i,
+        colCount: /recipient|people|audience|count|total|quantity|জন|গ্রাহক সংখ্যা|সংখ্যা/i,
+      };
+
+      function fail(message) {
+        $("error").hidden = false;
+        $("error").textContent = message;
+        for (const id of ["setup", "report", "rows"]) $(id).hidden = true;
+      }
+
+      async function open(name, bytes) {
+        $("error").hidden = true;
+        try {
+          sheets = (await readSheets(bytes)).filter((s) => s.rows.some((r) => r.some((c) => c)));
+        } catch (e) {
+          fail(e instanceof Error ? e.message : String(e));
+          return;
+        }
+        if (sheets.length === 0) {
+          fail("This file has no rows");
+          return;
+        }
+        source = name;
+        $("fileName").textContent = name;
+        $("sheet").replaceChildren(...sheets.map((s, i) => new Option(s.name, String(i))));
+        $("sheetBox").hidden = sheets.length < 2;
+        useSheet();
+      }
+
+      function useSheet() {
+        const { rows } = sheets[Number($("sheet").value)];
+        const first = rows.findIndex((r) => r.some((c) => c));
+        const top = rows[first];
+        const wide = rows.reduce((n, r) => Math.max(n, r.length), 0);
+        const body = rows.slice(first + 1, first + 51);
+        const cols = Array.from({ length: wide }, (_, i) => i);
+        const share = (i, test) => body.filter((r) => test(r[i] ?? "")).length;
+        const length = (i) => body.reduce((n, r) => n + (r[i] ?? "").length, 0);
+
+        const guess = { colText: -1, colPhone: -1, colCount: -1 };
+        for (const id of ["colPhone", "colText", "colCount"])
+          guess[id] =
+            cols.find((i) => HEAD[id].test(top[i] ?? "") && !Object.values(guess).includes(i)) ??
+            -1;
+        const header = Object.values(guess).some((i) => i >= 0 && !isValidPhone(top[i]));
+        if (guess.colPhone < 0)
+          guess.colPhone = cols.find((i) => share(i, isValidPhone) > body.length / 2) ?? -1;
+        if (guess.colText < 0)
+          guess.colText = cols
+            .filter((i) => i !== guess.colPhone && i !== guess.colCount)
+            .reduce((a, b) => (a < 0 || length(b) > length(a) ? b : a), -1);
+        for (const id of Object.keys(guess)) {
+          const letter = (i) =>
+            (i > 25 ? String.fromCharCode(64 + Math.floor(i / 26)) : "") +
+            String.fromCharCode(65 + (i % 26));
+          const label = (i) => (header && top[i] ? top[i].slice(0, 40) : `Column ${letter(i)}`);
+          $(id).replaceChildren(
+            ...(id === "colText" ? [] : [new Option("None", "-1")]),
+            ...cols.map((i) => new Option(label(i), String(i))),
+          );
+          $(id).value = String(Math.max(guess[id], id === "colText" ? 0 : -1));
+        }
+        $("header").checked = header;
+        $("setup").hidden = false;
+        update();
+      }
+
+      const why = (i) =>
+        ({
+          "no-text": "No message",
+          "bad-phone": "Not a valid mobile number",
+          duplicate: `Repeat of row ${cells[i.row]?.row}`,
+          "same-phone": `This person also gets row ${cells[i.row]?.row}`,
+          placeholder: `Still has a blank: ${(i.found ?? []).join(" ")}`,
+          bijoy: "Old Bijoy text: it would show as gibberish",
+          people: "The people column is not a whole number",
+        })[i.code];
+      const STOP = ["no-text", "bad-phone", "bijoy", "people"];
+
+      function update() {
+        const { rows } = sheets[Number($("sheet").value)];
+        const [t, p, n] = ["colText", "colPhone", "colCount"].map((id) => Number($(id).value));
+        const first = rows.findIndex((r) => r.some((c) => c)) + ($("header").checked ? 1 : 0);
+        cells = [];
+        rows.forEach((r, i) => {
+          if (i < first || !r.some((c) => c.trim())) return;
+          const people = toEnglishDigits((n < 0 ? "1" : (r[n] ?? "")).replace(/[\s,]/g, ""));
+          const good = /^\d{1,10}$/.test(people);
+          cells.push({ row: i + 1, good, people: good ? Number(people) : 0, cells: r });
+        });
+        const price = (id) => toEnglishDigits($(id).value).replace(/[\s,]/g, "") || "0";
+        try {
+          result = checkSmsCampaign(
+            cells.map((c) => ({
+              text: c.cells[t] ?? "",
+              phone: p < 0 ? undefined : (c.cells[p] ?? ""),
+              recipients: c.people,
+            })),
+            {
+              costPerSegment: { "GSM-7": price("enRate"), "UCS-2": price("bnRate") },
+              phones: p >= 0,
+            },
+          );
+        } catch {
+          fail("Check the prices: each one must be a number, such as 0.25");
+          $("setup").hidden = false;
+          return;
+        }
+        $("error").hidden = true;
+        result.lines.forEach((l, i) => {
+          if (!cells[i].good) l.issues.push({ code: "people" });
+        });
+        report(price);
+        table();
+      }
+
+      function pairs(list) {
+        return list.flatMap(([k, v]) => {
+          const dt = document.createElement("dt");
+          const dd = document.createElement("dd");
+          dt.textContent = k;
+          dd.textContent = v;
+          return [dt, dd];
+        });
+      }
+      function fill(el, head, body) {
+        el.replaceChildren();
+        for (const [i, r] of [head, ...body].entries()) {
+          const tr = el.insertRow();
+          for (const c of r) {
+            const cell = document.createElement(i === 0 ? "th" : "td");
+            cell.className = c.className ?? "";
+            cell.append(...(c.nodes ?? [c.text ?? c]));
+            tr.append(cell);
+          }
+        }
+      }
+      const num = (text) => ({ text: String(text), className: "num" });
+      const flag = (i) => {
+        const span = document.createElement("span");
+        span.className = STOP.includes(i.code) ? "flag stop" : "flag";
+        span.textContent = why(i);
+        return span;
+      };
+
+      function report(price) {
+        const { totals: s, issues, lines } = result;
+        $("report").hidden = $("rows").hidden = false;
+        const today = new Date().toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+        $("source").textContent = `${source}, checked on ${today}`;
+        const saves = Number(s.saved) > 0;
+        $("total").textContent = saves
+          ? `Save ${taka(s.saved)} of ${taka(s.cost)}`
+          : `${taka(s.cost)} to send, nothing to save`;
+        const bad = lines.filter((l) => l.issues.some((i) => STOP.includes(i.code))).length;
+        const cut = lines.filter(
+          (l) => l.counted && l.newSegments > 1 && l.unitsToNextSaving <= 10,
+        ).length;
+        $("figures").replaceChildren(
+          ...pairs([
+            ["As it is", `${many(s.sms, "SMS", "SMS")}, ${taka(s.cost)}`],
+            ["After the fixes", `${many(s.newSms, "SMS", "SMS")}, ${taka(s.newCost)}`],
+            ...(saves
+              ? [
+                  ["Saved by cheaper texts", taka(s.savedByText)],
+                  ["Saved by dropping repeats", taka(s.savedByDuplicates)],
+                ]
+              : []),
+            [
+              "Checked",
+              `${many(lines.length, "row")}: ${s.rows} counted, ${lines.length - s.rows} left out`,
+            ],
+            ...[
+              ["Fix before sending", bad, "row"],
+              ["Repeats", issues.duplicate, "row"],
+              ["Blanks to fill in", issues.placeholder, "row"],
+              ["Same person, other message", issues["same-phone"], "row"],
+              ["One SMS shorter if you cut 10 characters or fewer", cut, "row"],
+            ]
+              .filter(([, n]) => n > 0)
+              .map(([k, n, w]) => [k, many(n, w)]),
+          ]),
+        );
+        // The same text can be on many rows. Show each change once, the largest saving first.
+        const byText = new Map();
+        for (const l of lines) {
+          if (!l.counted || l.newText === l.text) continue;
+          const old = byText.get(l.text) ?? { l, sms: 0 };
+          old.sms += (l.segments - l.newSegments) * l.recipients;
+          byText.set(l.text, old);
+        }
+        const top = [...byText.values()].sort((a, b) => b.sms - a.sms).slice(0, 5);
+        $("fixes").hidden = top.length === 0;
+        fill(
+          $("top"),
+          ["Cheaper text, same words", num("SMS each"), num("SMS saved")],
+          top.map(({ l, sms }) => [
+            { text: l.newText, className: "msg" },
+            num(`${l.segments} → ${l.newSegments}`),
+            num(formatLakh(String(sms))),
+          ]),
+        );
+        $("method").textContent =
+          `Prices used: ৳${price("bnRate")} per Bangla or Unicode SMS, ৳${price("enRate")} per basic English SMS. ` +
+          "One SMS holds 160 basic English characters (153 when split) or 70 Unicode ones (67 when split). " +
+          "Rows with a wrong number or no message are left out of both totals.";
+      }
+
+      function table() {
+        const all = $("show").value === "all";
+        const rows = result.lines.filter(
+          (l) => all || l.issues.length > 0 || l.newText !== l.text || l.unitsToNextSaving > 0,
+        );
+        fill(
+          $("table"),
+          ["Row", "Message", num("SMS each"), num("Cost"), "To fix"],
+          rows.slice(0, SHOWN).map((l) => {
+            const nodes = [l.text];
+            if (l.newText !== l.text) {
+              const span = document.createElement("span");
+              span.className = "new";
+              span.textContent = l.newText;
+              nodes.push(span);
+            }
+            const fix = l.issues.map(flag);
+            if (l.unitsToNextSaving > 0)
+              fix.push(`Cut ${many(l.unitsToNextSaving, "character")} to save one SMS`);
+            else if (l.newText !== l.text && !l.issues.some((i) => i.code === "duplicate"))
+              fix.push("Use the green text");
+            return [
+              num(cells[l.row].row),
+              { nodes, className: "msg" },
+              num(l.newSegments < l.segments ? `${l.segments} → ${l.newSegments}` : l.segments),
+              num(l.cost === undefined ? "not sent" : taka(l.cost)),
+              { nodes: fix },
+            ];
+          }),
+        );
+        $("more").textContent =
+          rows.length > SHOWN
+            ? `Showing ${SHOWN} of ${formatLakh(String(rows.length))} rows. The Excel download has all of them.`
+            : rows.length === 0
+              ? "Nothing to fix."
+              : "";
+      }
+
+      function save(name, data, type) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([data], { type }));
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+      }
+      const base = () => source.replace(/\.[^.]+$/, "");
+
+      $("xlsx").addEventListener("click", async () => {
+        const rows = result.lines.map((l) => [
+          cells[l.row].row,
+          l.phone ?? cells[l.row].cells[Number($("colPhone").value)] ?? "",
+          l.recipients,
+          l.text,
+          l.segments,
+          l.cost === undefined ? "" : Number(l.cost),
+          l.newText === l.text ? "" : l.newText,
+          l.newSegments,
+          l.newCost === undefined ? "" : Number(l.newCost),
+          l.unitsToNextSaving || "",
+          l.issues.map(why).join(". "),
+        ]);
+        const head =
+          "Row|Phone|People|Message|SMS each|Cost (taka)|Cheaper text|New SMS each|New cost (taka)|Characters to cut|To fix";
+        const file = await writeSheets([{ name: "Checked", rows: [head.split("|"), ...rows] }]);
+        save(`${base()} checked.xlsx`, file, officeMimeType("xlsx"));
+      });
+      $("print").addEventListener("click", () => window.print());
+
+      const sampleFile = () => writeSheets([{ name: "SAMPLE, not real people", rows: SAMPLE }]);
+      $("sample").addEventListener("click", async () =>
+        open("SAMPLE campaign.xlsx", await sampleFile()),
+      );
+      $("sampleFile").addEventListener("click", async () =>
+        save("SAMPLE campaign.xlsx", await sampleFile(), officeMimeType("xlsx")),
+      );
+
+      $("file").addEventListener("change", async (e) => {
+        const [file] = e.target.files;
+        if (file) await open(file.name, await file.arrayBuffer());
+        e.target.value = "";
+      });
+      for (const type of ["dragenter", "dragover", "dragleave", "drop"])
+        $("drop").addEventListener(type, async (e) => {
+          e.preventDefault();
+          $("drop").classList.toggle("over", type === "dragenter" || type === "dragover");
+          const file = type === "drop" && e.dataTransfer.files[0];
+          if (file) await open(file.name, await file.arrayBuffer());
+        });
+      $("sheet").addEventListener("change", useSheet);
+      for (const id of ["colText", "colPhone", "colCount", "header"])
+        $(id).addEventListener("change", update);
+      for (const id of ["bnRate", "enRate"]) $(id).addEventListener("input", update);
+      $("show").addEventListener("change", table);
+    </script>
+  </body>
+</html>

@@ -1,4 +1,5 @@
 import { bijoyToUnicode } from "./bijoy.js";
+import { parseCsv } from "./internal/csv.js";
 import {
   all,
   ancestor,
@@ -6,6 +7,7 @@ import {
   child,
   children,
   copyEl,
+  escapeXml,
   isEl,
   newEl,
   parseXml,
@@ -757,4 +759,187 @@ export async function zipFiles(
   const entries: ZipEntry[] = [];
   for (const f of files) entries.push(await pack(f.name, new Uint8Array(f.data)));
   return writeZip(entries);
+}
+
+// ---------- tables ----------
+
+export interface Sheet {
+  name: string;
+  /** Text of every cell. Empty cells are "", and rows can differ in length. */
+  rows: string[][];
+}
+
+const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const REL_STRICT = "http://purl.oclc.org/ooxml/officeDocument/relationships";
+
+/**
+ * Read the cells of an Excel .xlsx file, or of a CSV file, as text. Formulas give their last result.
+ * Dates come out as Excel's day numbers, because Excel stores them that way. Nothing is uploaded.
+ *
+ * @example const [first] = await readSheets(await file.arrayBuffer());
+ */
+export async function readSheets(input: ArrayBuffer | Uint8Array): Promise<Sheet[]> {
+  if (!(input instanceof ArrayBuffer) && !ArrayBuffer.isView(input))
+    throw new TypeError("readSheets expects an ArrayBuffer or a Uint8Array");
+  const bytes = new Uint8Array(input);
+  if (bytes[0] === 0xd0 && bytes[1] === 0xcf)
+    throw new Error("This is an old .xls file, or it has a password. Save it as .xlsx first");
+  if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
+    let text: string;
+    try {
+      text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch {
+      throw new Error("This file is not Excel or UTF-8 CSV. Save it as .xlsx first");
+    }
+    if (text.includes("\0")) throw new Error("This is not an Excel or CSV file");
+    return [{ name: "CSV", rows: parseCsv(text) }];
+  }
+  const pkg = new Package(readZip(bytes));
+  const book = await pkg.xml("xl/workbook.xml");
+  const s = book && prefixFor(book, S);
+  if (book === undefined || s === undefined) throw new Error("This is not an Excel .xlsx file");
+  const r = prefixFor(book, [REL, REL_STRICT]) ?? "r:";
+  const targets = new Map<string, string>();
+  const rels = await pkg.xml("xl/_rels/workbook.xml.rels");
+  for (const rel of rels ? all(rels, "Relationship") : []) {
+    const to = attr(rel, "Target") ?? "";
+    targets.set(attr(rel, "Id") ?? "", to.startsWith("/") ? to.slice(1) : `xl/${to}`);
+  }
+  // A string can be split into styled runs. Phonetic hints (rPh) are not part of the text.
+  const plain = (el: El | undefined, p: string): string =>
+    children(el)
+      .map((k) => (k.tag === p + "t" ? k : k.tag === p + "r" ? child(k, p + "t") : undefined))
+      .map((t) => (t ? textOf(t) : ""))
+      .join("");
+  const shared = await pkg.xml("xl/sharedStrings.xml");
+  const sp = (shared && prefixFor(shared, S)) ?? "";
+  const strings = children(child(shared, sp + "sst"), sp + "si").map((si) => plain(si, sp));
+
+  const out: Sheet[] = [];
+  for (const el of all(book, s + "sheet")) {
+    const doc = await pkg.xml(targets.get(attr(el, r + "id") ?? "") ?? "");
+    const p = doc && prefixFor(doc, S);
+    if (doc === undefined || p === undefined) continue; // a chart sheet
+    const rows: string[][] = [];
+    for (const row of all(doc, p + "row")) {
+      const cells: string[] = [];
+      for (const c of children(row, p + "c")) {
+        const at = /^[A-Z]+/.exec(attr(c, "r") ?? "");
+        const col = at ? columnNumber(at[0]) - 1 : cells.length;
+        while (cells.length < col) cells.push("");
+        const type = attr(c, "t") ?? "n";
+        const v = child(c, p + "v");
+        let text = v ? textOf(v) : "";
+        if (type === "s") text = strings[Number(text)] ?? "";
+        else if (type === "inlineStr") text = plain(child(c, p + "is"), p);
+        else if (type === "b") text = text === "1" ? "TRUE" : "FALSE";
+        // A long phone number can be stored as 8.801712345678E12
+        else if (type === "n" && /e/i.test(text)) text = String(Number(text));
+        cells[col] = text;
+      }
+      const n = Number(attr(row, "r") ?? rows.length + 1) - 1;
+      // Keep blank rows, so a row here has the number that Excel shows. A few files name a far row.
+      while (rows.length < n && n < 1_048_576) rows.push([]);
+      rows.push(cells);
+    }
+    out.push({ name: attr(el, "name") ?? "", rows });
+  }
+  return out;
+}
+
+/**
+ * Make a plain .xlsx file. Text stays text, so 01712345678 keeps its zero and nothing runs as a
+ * formula. The first row is bold and stays in view.
+ */
+export async function writeSheets(
+  sheets: readonly { name: string; rows: readonly (readonly (string | number)[])[] }[],
+): Promise<Uint8Array<ArrayBuffer>> {
+  if (sheets.length === 0) throw new RangeError("writeSheets needs at least one sheet");
+  const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const main = `xmlns="${S[0]}"`;
+  const relType = `${REL}/`;
+  const pkgRels = 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"';
+  // XML cannot hold control characters, and Excel allows 32,767 characters in a cell.
+  const clean = (t: string): string =>
+    // eslint-disable-next-line no-control-regex
+    escapeXml(t.replace(/[\0-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g, "").slice(0, 32767));
+  const cell = (v: string | number, ref: string, style: string): string =>
+    typeof v === "number" && Number.isFinite(v)
+      ? `<c r="${ref}"${style}><v>${v}</v></c>`
+      : `<c r="${ref}"${style} t="inlineStr"><is><t xml:space="preserve">${clean(String(v))}</t></is></c>`;
+  const sheet = (rows: readonly (readonly (string | number)[])[]): string => {
+    const wide = rows.reduce((n, r) => Math.max(n, r.length), 1);
+    const cols = Array.from({ length: wide }, (_, i) => {
+      const longest = rows.reduce((n, r) => Math.max(n, String(r[i] ?? "").length), 8);
+      return `<col min="${i + 1}" max="${i + 1}" width="${Math.min(longest + 2, 60)}" customWidth="1"/>`;
+    });
+    const body = rows.map((r, y) => {
+      const style = ` s="${y === 0 ? 1 : 2}"`;
+      const cells = r.map((v, x) => cell(v, `${columnName(x + 1)}${y + 1}`, style));
+      return `<row r="${y + 1}">${cells.join("")}</row>`;
+    });
+    return (
+      `${head}<worksheet ${main}><sheetViews><sheetView workbookViewId="0">` +
+      '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+      `<cols>${cols.join("")}</cols><sheetData>${body.join("")}</sheetData></worksheet>`
+    );
+  };
+  // Excel's rules for a sheet name: 31 characters, none of []:*?/\, and no two alike.
+  const names: string[] = [];
+  for (const { name } of sheets) {
+    const base =
+      name
+        .replace(/[[\]:*?/\\]/g, " ")
+        .slice(0, 28)
+        .trim() || "Sheet";
+    let next = base;
+    for (let i = 2; names.some((n) => n.toLowerCase() === next.toLowerCase()); i++)
+      next = `${base} ${i}`;
+    names.push(next);
+  }
+  const type = "application/vnd.openxmlformats-officedocument.spreadsheetml";
+  const parts: Record<string, string> = {
+    "[Content_Types].xml":
+      `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      `<Override PartName="/xl/workbook.xml" ContentType="${type}.sheet.main+xml"/>` +
+      `<Override PartName="/xl/styles.xml" ContentType="${type}.styles+xml"/>` +
+      sheets
+        .map(
+          (_, i) =>
+            `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${type}.worksheet+xml"/>`,
+        )
+        .join("") +
+      "</Types>",
+    "_rels/.rels": `${head}<Relationships ${pkgRels}><Relationship Id="rId1" Type="${relType}officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    "xl/workbook.xml":
+      `${head}<workbook ${main} xmlns:r="${REL}"><sheets>` +
+      names
+        .map((n, i) => `<sheet name="${escapeXml(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`)
+        .join("") +
+      "</sheets></workbook>",
+    "xl/_rels/workbook.xml.rels":
+      `${head}<Relationships ${pkgRels}>` +
+      sheets
+        .map(
+          (_, i) =>
+            `<Relationship Id="rId${i + 1}" Type="${relType}worksheet" Target="worksheets/sheet${i + 1}.xml"/>`,
+        )
+        .join("") +
+      `<Relationship Id="rId${sheets.length + 1}" Type="${relType}styles" Target="styles.xml"/></Relationships>`,
+    "xl/styles.xml":
+      `${head}<styleSheet ${main}><fonts count="2"><font><sz val="11"/><name val="Nirmala UI"/></font>` +
+      '<font><b/><sz val="11"/><name val="Nirmala UI"/></font></fonts>' +
+      '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
+      '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+  };
+  sheets.forEach((x, i) => (parts[`xl/worksheets/sheet${i + 1}.xml`] = sheet(x.rows)));
+  return zipFiles(
+    Object.entries(parts).map(([name, t]) => ({ name, data: new TextEncoder().encode(t) })),
+  );
 }
