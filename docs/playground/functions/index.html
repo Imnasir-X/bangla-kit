@@ -3,29 +3,31 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>bangla-kit playground</title>
+    <title>Every function, live | bangla-kit</title>
     <meta
       name="description"
       content="Try bangla-kit in your browser: Bangla number words, taka cheque text, lakh formatting, the Bangladesh calendar, phone, NID and district checks."
     />
-    <link rel="stylesheet" href="./site.css" />
+    <link rel="canonical" href="https://imnasir-x.github.io/bangla-kit/functions/" />
+    <link rel="stylesheet" href="../site.css" />
   </head>
   <body>
     <main>
       <header>
-        <h1>bangla-kit playground</h1>
+        <h1>Every function, live</h1>
         <p>
           Bangla numbers, taka, dates, times and Bangladeshi form fields, done right. Everything
           runs in your browser with the real library.
         </p>
         <nav>
-          <a href="./bijoy-to-unicode/">Bijoy to Unicode</a>
-          <a href="./sms-calculator/">SMS calculator</a>
-          <a href="./sms-campaign/">SMS campaign checker</a>
-          <a href="./customer-voice/">Customer complaints</a>
-          <a href="./ai-guard/">Safe text for AI</a>
-          <a href="./name-match/">Match names</a>
-          <a href="./review/">Help check the data</a>
+          <a href="../">All tools</a>
+          <a href="../bijoy-to-unicode/">Bijoy to Unicode</a>
+          <a href="../sms-calculator/">SMS calculator</a>
+          <a href="../sms-campaign/">SMS campaign checker</a>
+          <a href="../customer-voice/">Customer complaints</a>
+          <a href="../ai-guard/">Safe text for AI</a>
+          <a href="../name-match/">Match names</a>
+          <a href="../review/">Help check the data</a>
           <a href="https://github.com/Imnasir-X/bangla-kit">GitHub</a>
           <a href="https://www.npmjs.com/package/bangla-kit">npm</a>
           <a href="https://www.npmjs.com/package/bangla-kit-mcp">MCP server</a>
@@ -228,7 +230,7 @@
     </main>
 
     <script type="module">
-      import * as bk from "./lib/index.js";
+      import * as bk from "../lib/index.js";
 
       const $ = (id) => document.getElementById(id);
       const esc = (s) =>
@@ -464,7 +466,10 @@
         });
       }
 
-      $("date").value = new Date().toISOString().slice(0, 10);
+      // The local date: toISOString gives yesterday until 6 in the morning in Bangladesh.
+      const today = new Date();
+      today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+      $("date").value = today.toISOString().slice(0, 10);
       const wire = (ids, fn) => {
         for (const i of ids) $(i).addEventListener("input", fn);
         fn();

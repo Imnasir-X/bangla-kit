@@ -2,7 +2,7 @@
 
 Accurate Bangla numbers, taka, digits, text and dates, plus the Bangladeshi form fields every app needs (mobile numbers, NID, TIN, BIN, postcodes, bKash/Nagad accounts, districts). It matches names across Bangla and English letters, makes SMS cheaper, converts old Bijoy documents to Unicode (beta), finds hidden characters, converts land, gold and weight units, and makes URL slugs. For JavaScript, Python, PHP and Java, on the command line, and as an MCP server with 34 tools for AI assistants. Everything runs on your own computer, with no API key.
 
-**[Try it in the browser](https://imnasir-x.github.io/bangla-kit/)**
+**[Try it in the browser](https://imnasir-x.github.io/bangla-kit/)** · **[Every function, live](https://imnasir-x.github.io/bangla-kit/functions/)**
 
 Free tools, nothing is uploaded: **[Bijoy to Unicode for Word, Excel and PowerPoint](https://imnasir-x.github.io/bangla-kit/bijoy-to-unicode/)** · **[Bangla SMS cost calculator](https://imnasir-x.github.io/bangla-kit/sms-calculator/)** · **[SMS campaign checker](https://imnasir-x.github.io/bangla-kit/sms-campaign/)** · **[Customer complaint reader](https://imnasir-x.github.io/bangla-kit/customer-voice/)** · **[Safe text for AI](https://imnasir-x.github.io/bangla-kit/ai-guard/)** · **[Match names in Bangla and English](https://imnasir-x.github.io/bangla-kit/name-match/)**
 
