@@ -183,7 +183,8 @@ function numberAt(
   return { value: now ? add(total, now) : total, end: j, sure };
 }
 
-const plainOf = (v: Q): string => toDecimal(v, 6);
+/** In full: a denominator 2^a * 5^b needs no more decimal places than it has bits. */
+const plainOf = (v: Q): string => toDecimal(v, v.d.toString(2).length);
 
 /** Words, with a number and what is glued to it kept apart: ৫০০টাকা, দুইশত, নয়জন. */
 function wordsOf(text: string): Word[] {

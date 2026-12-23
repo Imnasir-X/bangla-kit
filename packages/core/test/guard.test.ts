@@ -85,6 +85,9 @@ describe("restoreDetails", () => {
       unknown: ["[PHONE_7]"],
     });
     expect(restoreDetails("no labels", []).text).toBe("no labels");
+    // A kind that was never hidden is made up too.
+    expect(restoreDetails("NID [NID_1], NAME_2", found).unknown).toEqual(["[NID_1]", "[NAME_2]"]);
+    expect(restoreDetails("[EMAIL_1]", []).unknown).toEqual(["[EMAIL_1]"]);
   });
 });
 
@@ -95,6 +98,15 @@ describe("checkAnswer", () => {
       expect(checkAnswer(source, answer).ok).toBe(verdict === "ok");
     },
   );
+
+  it("compares every decimal place", () => {
+    expect(checkAnswer("rate 1.0000001%", "rate 1.0000004%").ok).toBe(false);
+    expect(checkAnswer("rate 1.00000010%", "rate 1.0000001%").ok).toBe(true);
+    expect(readFigures("0.0000001234 and সাড়ে তিন টাকা").map((f) => f.value)).toEqual([
+      "0.0000001234",
+      "3.5",
+    ]);
+  });
 
   it("shows the nearest figure, and a number used for something else", () => {
     expect(checkAnswer("Bill ৳1,250, fee ৳50", "বিল এক হাজার পাঁচশত টাকা").figures).toEqual([

@@ -2,22 +2,26 @@ import { toEnglishDigits } from "./digits.js";
 import { isValidPhone, parsePhone } from "./phone.js";
 import { soundDistance, soundKey, soundLimit } from "./sound.js";
 
-export type DetailKind =
-  | "PHONE"
-  | "NID"
-  | "CARD"
-  | "ACCOUNT"
-  | "EMAIL"
-  /** An OTP, PIN, CVV or password. */
-  | "CODE"
-  | "PASSPORT"
-  | "TIN"
-  | "BIRTHDATE"
-  | "TRANSACTION"
-  /** One of the names you gave. */
-  | "NAME"
-  /** A long number that nothing near it explains. */
-  | "NUMBER";
+const KINDS = [
+  "PHONE",
+  "NID",
+  "CARD",
+  "ACCOUNT",
+  "EMAIL",
+  "CODE",
+  "PASSPORT",
+  "TIN",
+  "BIRTHDATE",
+  "TRANSACTION",
+  "NAME",
+  "NUMBER",
+] as const;
+
+/**
+ * CODE is an OTP, PIN, CVV or password. NAME is one of the names you gave. NUMBER is a long number
+ * that nothing near it explains.
+ */
+export type DetailKind = (typeof KINDS)[number];
 
 export interface HiddenDetail {
   /** What stands in the text now, such as [PHONE_1]. */
@@ -280,7 +284,6 @@ export interface RestoreResult {
 /** Put the private details back in an answer. Labels the AI wrote a little differently still work. */
 export function restoreDetails(text: string, found: readonly HiddenDetail[]): RestoreResult {
   const byLabel = new Map(found.map((f) => [f.label, f.value]));
-  const kinds = [...new Set(found.map((f) => f.kind))].join("|");
   const seen = new Set<string>();
   const unknown = new Set<string>();
   const put = (whole: string, kind: string, n: string): string => {
@@ -293,7 +296,7 @@ export function restoreDetails(text: string, found: readonly HiddenDetail[]): Re
     seen.add(label);
     return value;
   };
-  const labels = `(${kinds || "PHONE"})[_ -]?([\\d০-৯]{1,4})`;
+  const labels = `(${KINDS.join("|")})[_ -]?([\\d০-৯]{1,4})`;
   const out = text
     .replace(
       new RegExp(`\\\\?\\[\\s*${labels.replace("[_ -]?", "\\\\?[_ -]?")}\\s*\\\\?\\]`, "gi"),
