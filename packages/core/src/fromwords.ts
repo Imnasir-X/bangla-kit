@@ -160,8 +160,11 @@ export function fromWords(text: string): FromWordsResult {
   }
 
   if (takaAt.length === 1) {
-    const takaTokens = raw.slice(0, takaAt[0] as number);
-    const after = raw.slice((takaAt[0] as number) + 1);
+    // Receipts also put it first: টাকা এক হাজার মাত্র.
+    if (takaAt[0] === 0) raw = [...raw.slice(1).filter((t) => !ONLY.has(t)), TAKA];
+    const at = raw.indexOf(TAKA);
+    const takaTokens = raw.slice(0, at);
+    const after = raw.slice(at + 1);
     const stray = after.find((t) => !ONLY.has(t));
     if (stray !== undefined) throw new SyntaxError(`Unexpected word after টাকা: "${stray}"`);
     if (takaTokens.length === 0) throw new SyntaxError("No number words found");

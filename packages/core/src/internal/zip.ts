@@ -11,6 +11,11 @@ export interface ZipEntry {
   data: Uint8Array<ArrayBuffer>;
 }
 
+// Node 20.0 to 20.11 and older browsers know gzip but not "deflate-raw", the form inside a zip.
+// Gzip is the same data between this fixed head and an 8-byte tail.
+const GZIP_HEAD = new Uint8Array([0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0xff]);
+const GZIP_TAIL = 8;
+
 /** Largest single part that will be unpacked. A tiny file can claim to hold gigabytes. */
 const MAX_PART = 256 * 1024 * 1024;
 
@@ -25,11 +30,13 @@ function crc32(bytes: Uint8Array): number {
   return (c ^ 0xffffffff) >>> 0;
 }
 
+class TooLarge extends Error {}
+
 async function pipe(
-  bytes: Uint8Array<ArrayBuffer>,
+  input: (Uint8Array<ArrayBuffer> | DataView<ArrayBuffer>)[],
   stream: CompressionStream | DecompressionStream,
 ): Promise<Uint8Array<ArrayBuffer>> {
-  const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
+  const reader = new Blob(input).stream().pipeThrough(stream).getReader();
   const parts: Uint8Array[] = [];
   let size = 0;
   for (;;) {
@@ -38,7 +45,7 @@ async function pipe(
     size += value.length;
     if (size > MAX_PART) {
       await reader.cancel();
-      throw new Error("This file is too large to convert");
+      throw new TooLarge("This file is too large to convert");
     }
     parts.push(value);
   }
@@ -91,7 +98,15 @@ export async function unpack(e: ZipEntry): Promise<Uint8Array<ArrayBuffer>> {
   if (e.flags & 1) throw new Error("This file is password protected");
   if (e.method === 0) return e.data;
   if (e.method !== 8) throw new Error("This file uses a compression that is not supported");
-  return pipe(e.data, new DecompressionStream("deflate-raw"));
+  // The zip already holds the checksum and size that end a gzip file, so this also checks the data.
+  const tail = new DataView(new ArrayBuffer(8));
+  tail.setUint32(0, e.crc, true);
+  tail.setUint32(4, e.size, true);
+  try {
+    return await pipe([GZIP_HEAD, e.data, tail], new DecompressionStream("gzip"));
+  } catch (err) {
+    throw err instanceof TooLarge ? err : new Error("This file is damaged");
+  }
 }
 
 export async function pack(
@@ -99,6 +114,7 @@ export async function pack(
   bytes: Uint8Array<ArrayBuffer>,
   time = 0x00210000, // 1 January 1980, so the same input gives the same file
 ): Promise<ZipEntry> {
+  const gzip = await pipe([bytes], new CompressionStream("gzip"));
   return {
     name,
     flags: 0x800, // the name is UTF-8
@@ -106,7 +122,7 @@ export async function pack(
     time,
     crc: crc32(bytes),
     size: bytes.length,
-    data: await pipe(bytes, new CompressionStream("deflate-raw")),
+    data: gzip.subarray(GZIP_HEAD.length, gzip.length - GZIP_TAIL),
   };
 }
 

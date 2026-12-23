@@ -45,4 +45,13 @@ describe("cleanText", () => {
   it("still fixes a single pipe in prose", () => {
     expect(cleanText("আমি ভাত খাই| তুমি?")).toBe("আমি ভাত খাই। তুমি?");
   });
+
+  it("reads pipes right after a word as dari, even two on one line", () => {
+    expect(cleanText("আমি খাই| সে যায়|")).toBe("আমি খাই। সে যায়।");
+  });
+
+  it("closes a tab or a hard space before a dari", () => {
+    expect(cleanText("আমি খাই\t। সে যায়")).toBe("আমি খাই। সে যায়");
+    expect(cleanText("আমি খাই\u00A0।\u00A0সে যায়")).toBe("আমি খাই। সে যায়");
+  });
 });

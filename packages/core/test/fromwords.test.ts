@@ -114,4 +114,9 @@ describe("fromWords money form", () => {
     "এক টাকা পয়সা",
     "পঞ্চাশ পয়সা এক টাকা",
   ])("rejects %s", (bad) => expect(() => fromWords(bad)).toThrow(SyntaxError));
+
+  it("reads টাকা in front of the words, as on receipts", () => {
+    expect(fromWords("টাকা এক হাজার মাত্র").value).toBe("1000.00");
+    expect(() => fromWords("টাকা মাত্র")).toThrow(SyntaxError);
+  });
 });
