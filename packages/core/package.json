@@ -73,6 +73,16 @@
         "default": "./dist/office.cjs"
       }
     },
+    "./campaign": {
+      "import": {
+        "types": "./dist/campaign.d.ts",
+        "default": "./dist/campaign.js"
+      },
+      "require": {
+        "types": "./dist/campaign.d.cts",
+        "default": "./dist/campaign.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
