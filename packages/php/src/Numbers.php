@@ -33,7 +33,11 @@ final class Numbers
         if (is_float($value)) {
             $text = json_encode($value, JSON_THROW_ON_ERROR);
         }
-        $text = str_replace(',', '', self::toEnglishDigits(Data::trim($text)));
+        $text = self::toEnglishDigits(Data::trim($text));
+        // Commas only as Western (1,234,567) or lakh (12,34,567) grouping.
+        if (preg_match('/\A[+-]?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,2}(?:,[0-9]{2})+,[0-9]{3})(?:\.[0-9]+)?\z/', $text)) {
+            $text = str_replace(',', '', $text);
+        }
         if (!preg_match('/\A([+-])?([0-9]+)(?:\.([0-9]+))?\z/', $text, $m)) {
             throw new \InvalidArgumentException("Not a valid number: \"$value\"");
         }

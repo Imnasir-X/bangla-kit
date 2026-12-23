@@ -1,7 +1,7 @@
 import { describe, expect, it, beforeAll } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { createServer } from "../src/index.js";
+import { createServer, VERSION } from "../src/index.js";
 import pkg from "../package.json";
 import server from "../server.json";
 
@@ -59,6 +59,7 @@ describe("bangla-kit MCP server", () => {
       "to_words",
       "unicode_to_bijoy",
       "validate_bd_id",
+      "verify_amount",
     ]);
     for (const t of tools) {
       expect(t.description?.length).toBeGreaterThan(30);
@@ -69,6 +70,9 @@ describe("bangla-kit MCP server", () => {
   it("to_words", async () => {
     expect((await call("to_words", { number: 1250000 })).text).toBe("বারো লক্ষ পঞ্চাশ হাজার");
     expect((await call("to_words", { number: "১০০", hundred: "colloquial" })).text).toBe("একশো");
+    expect((await call("to_words", { number: "0.123456", maxFractionDigits: 2 })).text).toBe(
+      "শূন্য দশমিক এক দুই",
+    );
   });
   it("to_taka", async () => {
     expect((await call("to_taka", { amount: "1250.50" })).text).toBe(
@@ -95,6 +99,41 @@ describe("bangla-kit MCP server", () => {
   });
   it("to_ordinal", async () => {
     expect((await call("to_ordinal", { n: 4, style: "short" })).text).toBe("৪র্থ");
+  });
+  it("verify_amount reports match", async () => {
+    const r = JSON.parse(
+      (
+        await call("verify_amount", {
+          figure: "৳1,250.50",
+          words: "এক হাজার দুই শত পঞ্চাশ টাকা পঞ্চাশ পয়সা মাত্র",
+        })
+      ).text,
+    );
+    expect(r.status).toBe("match");
+    expect(r.figureValue).toBe("1250.50");
+    expect(r.wordsValue).toBe("1250.50");
+  });
+  it("verify_amount reports mismatch with expected words", async () => {
+    const r = JSON.parse(
+      (
+        await call("verify_amount", {
+          figure: "1250",
+          words: "এক হাজার দুই শত ষাট টাকা মাত্র",
+        })
+      ).text,
+    );
+    expect(r.status).toBe("mismatch");
+    expect(r.expectedWords).toContain("পঞ্চাশ");
+  });
+  it("verify_amount reports unreadable", async () => {
+    const r = JSON.parse(
+      (await call("verify_amount", { figure: "12.345", words: "বারো টাকা" })).text,
+    );
+    expect(r.status).toBe("unreadable");
+    expect(r.reason).toContain("two decimal places");
+  });
+  it("reports its version from package.json", () => {
+    expect(VERSION).toMatch(/^\d+\.\d+\.\d+$/);
   });
   it("returns a tool error for bad input instead of crashing", async () => {
     const r = await call("to_words", { number: "abc" });

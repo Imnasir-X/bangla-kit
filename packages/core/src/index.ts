@@ -99,3 +99,5 @@ export type {
 } from "./names.js";
 export { optimizeSms } from "./sms-optimize.js";
 export type { OptimizeSmsOptions, SmsChange, SmsChangeCode, SmsPlan } from "./sms-optimize.js";
+export { verifyAmount } from "./verify.js";
+export type { VerifyResult, VerifyStatus } from "./verify.js";

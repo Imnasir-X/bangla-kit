@@ -58,7 +58,7 @@ export function toOrdinal(n: number, opts: ToOrdinalOptions = {}): string {
  */
 export function toDateOrdinal(day: number): string {
   checkPositive(day);
-  if (day > 32) throw new RangeError("Day must be 1 to 32");
+  if (day > 31) throw new RangeError("Day must be 1 to 31");
   const suffix = day === 1 ? "লা" : day <= 3 ? "রা" : day === 4 ? "ঠা" : day <= 18 ? "ই" : "শে";
   return toBanglaDigits(day) + suffix;
 }

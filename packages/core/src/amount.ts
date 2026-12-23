@@ -65,7 +65,10 @@ export function parseAmount(text: string): FromWordsResult {
     .replace(/\/-/g, " /- ")
     .replace(/(\d)(?=[^\d\s.,/-])/g, "$1 ")
     .trim();
-  if (!/[\da-z]/.test(norm)) return fromWords(text);
+  if (!/[\da-z]/.test(norm)) {
+    const { value, number } = fromWords(text);
+    return { value: value.replace(/\.00$/, ""), number }; // whole taka, as with digits
+  }
   const tokens = norm.split(/[\s,]+/).filter((t) => t && !CURRENCY.has(t));
   let negative = false;
   if (tokens[0] === "-" || tokens[0] === "minus" || tokens[0] === "মাইনাস") {

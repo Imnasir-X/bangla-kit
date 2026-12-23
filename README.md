@@ -1,6 +1,6 @@
 # bangla-kit
 
-Accurate Bangla numbers, taka, digits, text and dates, plus the Bangladeshi form fields every app needs (mobile numbers, NID, TIN, BIN, postcodes, bKash/Nagad accounts, districts). It matches names across Bangla and English letters, makes SMS cheaper, converts old Bijoy documents to Unicode (beta), finds hidden characters, converts land, gold and weight units, and makes URL slugs. For JavaScript, Python, PHP and Java, on the command line, and as an MCP server with 33 tools for AI assistants. Everything runs on your own computer, with no API key.
+Accurate Bangla numbers, taka, digits, text and dates, plus the Bangladeshi form fields every app needs (mobile numbers, NID, TIN, BIN, postcodes, bKash/Nagad accounts, districts). It matches names across Bangla and English letters, makes SMS cheaper, converts old Bijoy documents to Unicode (beta), finds hidden characters, converts land, gold and weight units, and makes URL slugs. For JavaScript, Python, PHP and Java, on the command line, and as an MCP server with 34 tools for AI assistants. Everything runs on your own computer, with no API key.
 
 **[Try it in the browser](https://imnasir-x.github.io/bangla-kit/)**
 
@@ -20,7 +20,7 @@ Free tools, nothing is uploaded: **[Bijoy to Unicode for Word, Excel and PowerPo
 | [`bangla-kit`](packages/core)    | Zero-dependency, fully typed core library (ESM and CJS) |
 | `bangla-kit/zod`                 | Ready-made Zod schemas for Bangladeshi form fields      |
 | `bangla-kit/office`              | Convert Bijoy Word, Excel and PowerPoint files          |
-| [`bangla-kit-mcp`](packages/mcp) | MCP server with 33 tools                                |
+| [`bangla-kit-mcp`](packages/mcp) | MCP server with 34 tools                                |
 | [Python](packages/python)        | Names, SMS, Bijoy files, numbers, taka, phone, NID      |
 | [PHP](packages/php)              | The same                                                |
 | [Java](packages/java)            | The same                                                |
@@ -233,20 +233,24 @@ const Checkout = z.object({
 Then ask: "Write ৳12,50,000.75 on a cheque in Bangla." The assistant calls `to_taka` and gets
 `বারো লক্ষ পঞ্চাশ হাজার টাকা পঁচাত্তর পয়সা মাত্র`, exactly.
 
-The server exposes 33 tools. It can say whether two records carry the same name, make an SMS cheaper, check a customer's phone number ("is 01612-345678 valid, and which operator?"),
+The server exposes 34 tools. It can say whether two records carry the same name, make an SMS cheaper, check a customer's phone number ("is 01612-345678 valid, and which operator?"),
 look up a district from an old spelling, count the SMS segments in a Bangla message, convert কাঠা to square feet,
 or turn Bijoy text from an old Word file into Unicode. Every tool is local, read-only and needs no API key.
 The full list is in [packages/mcp/README.md](packages/mcp/README.md).
+
+It can also go the other way. Ask it to check an invoice line and it calls `verify_amount` with the
+figure and the words, then reports `match`, `mismatch` or `unreadable` and the words the figure should
+have had. There is a matching [skill](skills/bangla-amount-check/SKILL.md) you can give your assistant.
 
 ## API
 
 | Function                                                                                         | Does                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `toWords(n, opts?)`                                                                              | Number to Bangla words. Handles 0, negatives, decimals, bigint, Bangla-digit strings. Options: `hundred: "formal" \| "colloquial"`, `lakh: "লক্ষ" \| "লাখ"`, `negativeWord`, `pointWord`                                       |
+| `toWords(n, opts?)`                                                                              | Number to Bangla words. Handles 0, negatives, decimals, bigint, Bangla-digit strings. Options: `hundred: "formal" \| "colloquial"`, `lakh: "লক্ষ" \| "লাখ"`, `negativeWord`, `pointWord`, `maxFractionDigits` (10 for numbers) |
 | `toTaka(n, opts?)`                                                                               | Cheque-style taka and poisha with মাত্র. Poisha round half up                                                                                                                                                                  |
 | `formatLakh(n, opts?)`                                                                           | 12,34,56,789 grouping, `digits: "bn"`, `fractionDigits`                                                                                                                                                                        |
 | `toBanglaDigits(s)` / `toEnglishDigits(s)` / `convertDigits(s, "bn" \| "en")`                    | Digit conversion                                                                                                                                                                                                               |
-| `cleanText(s, opts?)`                                                                            | NFC, invisible characters removed (ZWJ and ZWNJ kept), spaces collapsed, dari (।) fixed                                                                                                                                        |
+| `cleanText(s, opts?)`                                                                            | NFC, invisible characters removed (ZWJ and ZWNJ kept), spaces collapsed, dari (।) fixed, Markdown table pipes kept                                                                                                             |
 | `toBanglaDate(date?, opts?)`                                                                     | Bangladesh national calendar (Bangabda, 2019 revision): year, month, day, month name, season, weekday, formatted                                                                                                               |
 | `fromBanglaDate(dateOrText)`                                                                     | Bangla calendar to Gregorian, the exact inverse of `toBanglaDate`. Reads "২২ কার্তিক ১৪৩৩" or `{year, month, day}`                                                                                                             |
 | `formatGregorianDate(date?, opts?)`                                                              | "১৪ ডিসেম্বর ২০২৬", optionally with the weekday                                                                                                                                                                                |
@@ -266,7 +270,8 @@ The full list is in [packages/mcp/README.md](packages/mcp/README.md).
 | `findNamePairs(names, other?, opts?)` / `nameKeys(name)` / `explainNameMatch(match)`             | Same names inside a list or between two lists, keys for your own database, and the reasons in one line                                                                                                                         |
 | `convertOffice(file, opts?)` from `bangla-kit/office`                                            | Bijoy .docx, .xlsx or .pptx to Unicode, with the words and places to check. **Beta**                                                                                                                                           |
 | `bijoyToUnicode` / `unicodeToBijoy` / `detectBanglaEncoding` / `repairBanglaText`                | Legacy Bijoy (SutonnyMJ) text to Unicode and back, detect the encoding, best-effort repair of pasted PDF text. **Beta**, see docs/bijoy.md                                                                                     |
-| `fromWords(s)`                                                                                   | Bangla number words back to an exact number                                                                                                                                                                                    |
+| `fromWords(s)`                                                                                   | Bangla number words back to an exact number, and cheque-style taka and poisha: "এক হাজার টাকা পঞ্চাশ পয়সা মাত্র" gives "1000.50"                                                                                              |
+| `verifyAmount(figure, words)`                                                                    | Check a figure against Bangla words, exact to the poisha. Returns `match`, `mismatch` or `unreadable`, both values and the expected words                                                                                      |
 | `toOrdinal(n, opts?)`                                                                            | প্রথম, দ্বিতীয় ... or ১ম, ২য়                                                                                                                                                                                                 |
 | `parsePhone(s)` / `isValidPhone(s)` / `normalizePhone(s)` / `formatPhone(s, opts?)`              | Bangladeshi mobile numbers in any format (+880, 880, 0, Bangla digits, spaces, dashes). Operator by prefix                                                                                                                     |
 | `parseNid(s)` / `isValidNid(s)`                                                                  | NID format: 10-digit smart card, 13-digit, or 17-digit with birth year                                                                                                                                                         |
@@ -289,10 +294,11 @@ numbers can be ported to another operator.
 ## Accuracy
 
 Bangla number words from 1 to 99 are irregular, so each is a hand-written entry, kept in a
-[golden fixture](packages/core/test/fixtures/words-0-99.json) that native speakers sign off before each release.
-Spelling follows the Bangla Academy list (for example ২৮ আটাশ, ৫২ বাহান্ন, ৮৮ আটাশি). Common alternative spellings
-are accepted when reading words back with `fromWords`, but never produced. Found a word you disagree with?
-Open an issue with a source.
+[golden fixture](packages/core/test/fixtures/words-0-99.json) and diffed on every test run. The list
+is maintainer-reviewed; an independent native-speaker sign-off is still pending. Spelling follows
+the Bangla Academy list (for example ২৮ আটাশ, ৫২ বাহান্ন, ৮৮ আটাশি). Common alternative spellings
+are accepted when reading words back with `fromWords`, but never produced. Found a word you disagree
+with? Open an issue with a source.
 
 Every integer from 0 to 20,000, and thousands of random values up to 10^20, are checked by a round trip
 `fromWords(toWords(n)) === n`, in both the formal (এক শত, লক্ষ) and colloquial (একশো, লাখ) styles.

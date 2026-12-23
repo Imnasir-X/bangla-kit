@@ -14,7 +14,10 @@ const SCALES: Record<string, bigint> = {
 };
 const NEGATIVE = new Set(["ঋণাত্মক", "মাইনাস", "বিয়োগ"]);
 const POINT = new Set(["দশমিক", "পয়েন্ট"]);
-const FILLERS = new Set(["মাত্র", "টাকা"]);
+const ONLY = new Set(["মাত্র"]);
+const TAKA = "টাকা";
+const POISHA = "পয়সা";
+const CONNECTORS = new Set(["এবং", "ও"]);
 
 /** Split "একশো" / "দুইশত" style compounds into number word + hundred word. */
 function splitToken(token: string): string[] {
@@ -69,33 +72,103 @@ function wordsToInteger(tokens: string[]): bigint {
 }
 
 export interface FromWordsResult {
-  /** Exact decimal string, e.g. "1250000" or "-12.05". */
+  /** Exact decimal string, e.g. "1250000", "-12.05" or "1250.50". */
   value: string;
   /** The same value as a number, when it fits exactly; otherwise undefined. */
   number: number | undefined;
 }
 
+/** Build a money result from taka and poisha, always with two decimal places. */
+function moneyResult(negative: boolean, taka: bigint, poisha: bigint): FromWordsResult {
+  const total = taka * 100n + poisha;
+  const signed = negative && total !== 0n ? -total : total;
+  const abs = signed < 0n ? -signed : signed;
+  const value = `${signed < 0n ? "-" : ""}${abs / 100n}.${(abs % 100n)
+    .toString()
+    .padStart(2, "0")}`;
+  const asNumber = Number(value);
+  const exact =
+    abs <= BigInt(Number.MAX_SAFE_INTEGER) &&
+    Number.isFinite(asNumber) &&
+    BigInt(Math.round(asNumber * 100)) === signed;
+  return { value, number: exact ? asNumber : undefined };
+}
+
+function hasPoint(tokens: string[]): boolean {
+  return tokens.some((t) => POINT.has(t));
+}
+
 /**
  * Read Bangla number words back into a number. Accepts the canonical spellings plus common
- * variants (আঠাশ, বায়ান্ন, লাখ, একশো, দুইশত), negatives, দশমিক decimals, and ignores টাকা and মাত্র.
+ * variants (আঠাশ, বায়ান্ন, লাখ, একশো, দুইশত), negatives, দশমিক decimals, and ignores মাত্র.
+ *
+ * Also reads cheque-style money: `<taka words> টাকা <poisha words> পয়সা [মাত্র]`, poisha on
+ * their own, and an optional এবং or ও between the two parts. Money always comes back with
+ * two decimal places, so 1250 taka 5 poisha is "1250.05".
  *
  * @example fromWords("বারো লক্ষ পঞ্চাশ হাজার").value // "1250000"
  * @example fromWords("একশো এক").number // 101
+ * @example fromWords("এক হাজার দুই শত পঞ্চাশ টাকা পঞ্চাশ পয়সা মাত্র").value // "1250.50"
  */
 export function fromWords(text: string): FromWordsResult {
   if (typeof text !== "string") throw new TypeError("fromWords expects a string");
-  const raw = text
+  let raw = text
     .normalize("NFC")
     .replace(/\u200B|\u200C|\u200D|\uFEFF/g, "")
     .replace(/[,।]/g, " ")
     .split(/\s+/)
-    .filter((t) => t && !FILLERS.has(t))
+    .filter((t) => t && t !== "")
     .flatMap(splitToken);
+
   let negative = false;
   if (raw[0] && NEGATIVE.has(raw[0])) {
     negative = true;
-    raw.shift();
+    raw = raw.slice(1);
   }
+
+  const takaAt = raw.flatMap((t, i) => (t === TAKA ? [i] : []));
+  if (takaAt.length > 1) throw new SyntaxError("More than one টাকা");
+  const poishaAt = raw.indexOf(POISHA);
+
+  if (poishaAt >= 0) {
+    if (takaAt.length === 1 && (takaAt[0] as number) > poishaAt) {
+      throw new SyntaxError("টাকা must come before পয়সা");
+    }
+    const after = raw.slice(poishaAt + 1);
+    const stray = after.find((t) => !ONLY.has(t));
+    if (stray !== undefined) throw new SyntaxError(`Unexpected word after পয়সা: "${stray}"`);
+
+    const takaTokens = takaAt.length === 1 ? raw.slice(0, takaAt[0] as number) : [];
+    let poishaTokens =
+      takaAt.length === 1 ? raw.slice((takaAt[0] as number) + 1, poishaAt) : raw.slice(0, poishaAt);
+
+    // A connector is allowed only between the taka part and the poisha part.
+    if (takaAt.length === 1) {
+      while (poishaTokens[0] && CONNECTORS.has(poishaTokens[0]))
+        poishaTokens = poishaTokens.slice(1);
+    }
+
+    if (hasPoint(takaTokens) || hasPoint(poishaTokens)) {
+      throw new SyntaxError("দশমিক cannot be mixed with পয়সা");
+    }
+    if (poishaTokens.length === 0) throw new SyntaxError("Missing poisha words");
+
+    const taka = takaTokens.length ? wordsToInteger(takaTokens) : 0n;
+    const poisha = wordsToInteger(poishaTokens);
+    if (poisha > 99n) throw new SyntaxError(`পয়সা must be 0 to 99, got ${poisha}`);
+    return moneyResult(negative, taka, poisha);
+  }
+
+  if (takaAt.length === 1) {
+    const takaTokens = raw.slice(0, takaAt[0] as number);
+    const after = raw.slice((takaAt[0] as number) + 1);
+    const stray = after.find((t) => !ONLY.has(t));
+    if (stray !== undefined) throw new SyntaxError(`Unexpected word after টাকা: "${stray}"`);
+    if (takaTokens.length === 0) throw new SyntaxError("No number words found");
+    return moneyResult(negative, wordsToInteger(takaTokens), 0n);
+  }
+
+  raw = raw.filter((t) => !ONLY.has(t));
   const pointAt = raw.findIndex((t) => POINT.has(t));
   const intTokens = pointAt >= 0 ? raw.slice(0, pointAt) : raw;
   const fracTokens = pointAt >= 0 ? raw.slice(pointAt + 1) : [];
