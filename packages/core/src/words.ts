@@ -112,7 +112,7 @@ export function toWords(input: NumericInput, opts: ToWordsOptions = {}): string 
   return out;
 }
 
-export interface ToTakaOptions extends Omit<ToWordsOptions, "pointWord"> {
+export interface ToTakaOptions extends Omit<ToWordsOptions, "pointWord" | "maxFractionDigits"> {
   /** Append মাত্র ("only"), as on cheques. Default true. */
   only?: boolean;
 }

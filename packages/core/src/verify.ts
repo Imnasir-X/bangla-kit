@@ -32,10 +32,11 @@ function centsToString(cents: bigint): string {
 
 function readFigure(raw: string): Cents | Failure {
   const cleaned = toEnglishDigits(raw.normalize("NFC"))
-    .replace(CURRENCY, "")
-    .replace(/[\s\u00A0\u202F]/g, "");
+    .replace(CURRENCY, " ")
+    .trim();
   if (!cleaned) return { error: "No figure found" };
-  const match = /^([+-])?(\d[\d,]*)(?:\.(\d+))?$/.exec(cleaned);
+  // Spaces may stand after the sign, never between digits: "1 BDT 2" is not twelve.
+  const match = /^([+-])?\s*(\d[\d,]*)(?:\.(\d+))?$/.exec(cleaned);
   if (!match) return { error: `Cannot read the figure "${raw.trim()}"` };
   const integerText = match[2] as string;
   if (integerText.includes(",") && !GROUPING.test(integerText)) {
