@@ -6,8 +6,8 @@ const nodeGlobals = { console: "readonly", process: "readonly", URL: "readonly" 
 
 const browserGlobals = Object.fromEntries(
   (
-    "Image addEventListener clearTimeout confirm document getSelection localStorage location " +
-    "navigator scrollTo setTimeout window"
+    "Image Request addEventListener caches clearTimeout confirm document fetch getSelection " +
+    "localStorage location navigator scrollTo self setTimeout window"
   )
     .split(" ")
     .map((name) => [name, "readonly"]),

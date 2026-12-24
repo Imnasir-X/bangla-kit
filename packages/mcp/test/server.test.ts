@@ -1,7 +1,7 @@
 import { describe, expect, it, beforeAll } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { createServer, VERSION } from "../src/index.js";
+import { createServer, GROUPS, VERSION } from "../src/index.js";
 import pkg from "../package.json";
 import server from "../server.json";
 
@@ -373,6 +373,21 @@ describe("bangla-kit MCP server", () => {
     expect((await call("bijoy_to_unicode", { text: "w", strict: true })).isError).toBe(true);
     const r = JSON.parse((await call("repair_bangla_text", { text: "evsjv‡`k wkÿv" })).text);
     expect(r).toEqual({ text: "বাংলাদেশ শিক্ষা", mode: "bijoy", changed: true });
+  });
+
+  it("puts every tool in exactly one group", async () => {
+    const { tools } = await client.listTools();
+    expect(Object.values(GROUPS).flat().sort()).toEqual(tools.map((t) => t.name).sort());
+  });
+
+  it("loads only the groups and tools asked for", async () => {
+    const small = new Client({ name: "test", version: "1" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([createServer({ only: ["names", "to_taka"] }).connect(a), small.connect(b)]);
+    const { tools } = await small.listTools();
+    expect(tools.map((t) => t.name).sort()).toEqual(["find_same_names", "match_names", "to_taka"]);
+    expect(() => createServer({ only: ["nmaes"] })).toThrow(/Unknown group or tool "nmaes"/);
+    await small.close();
   });
 
   it("server.json is accepted by the MCP registry", () => {

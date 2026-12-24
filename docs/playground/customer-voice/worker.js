@@ -1,4 +1,3 @@
-/* global self */
 import { extendPack, readMessages, readTable, TELCO_PACK, writeWorkbook } from "../lib/messages.js";
 
 let table = [];

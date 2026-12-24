@@ -4,8 +4,11 @@ Bangla for real systems: match names across Bangla and English letters, make SMS
 old Bijoy documents to Unicode, and write numbers, taka, phone and NID numbers. It works offline and
 gives the same results as the JavaScript, Python and Java versions.
 
+It is not on Packagist yet. Until then, install it from GitHub:
+
 ```bash
-composer require bangla-kit/bangla-kit
+composer config repositories.bangla-kit vcs https://github.com/Imnasir-X/bangla-kit
+composer require bangla-kit/bangla-kit:dev-main
 ```
 
 PHP 8.1 or newer with `mbstring`. Converting documents also needs the `zip` extension.

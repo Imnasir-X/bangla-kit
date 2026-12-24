@@ -3,15 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>
-      আবেদন ডেস্ক: কাগজ মেলানো, ফরমের তথ্য, ছবির মাপ, রশিদ আর জমির হিসাব | Application desk
-    </title>
+    <title>BanglaDesk: কাগজ মেলানো, ফরমের তথ্য, ছবির মাপ, রশিদ আর জমির হিসাব</title>
     <meta
       name="description"
-      content="কম্পিউটার ও অনলাইন আবেদনের দোকানের জন্য ফ্রি টুল। এনআইডি, জন্ম সনদ আর এসএসসি সনদ মিলিয়ে দেখুন, সঠিক বয়স বের করুন, ছবি ও স্বাক্ষর ছোট করুন, রশিদ ছাপুন। Free tools for computer shops. Nothing is uploaded."
+      content="কম্পিউটার ও অনলাইন আবেদনের দোকানের জন্য ফ্রি টুল। এনআইডি, জন্ম সনদ আর এসএসসি সনদ মিলিয়ে দেখুন, সঠিক বয়স বের করুন, ছবি ও স্বাক্ষর ছোট করুন, রশিদ ছাপুন। ইন্টারনেট ছাড়াও চলে। Free tools for computer shops. Works offline."
     />
     <link rel="canonical" href="https://imnasir-x.github.io/bangla-kit/application-desk/" />
-    <meta property="og:title" content="আবেদন ডেস্ক: কম্পিউটার দোকানের রোজকার কাজ এক জায়গায়" />
+    <meta property="og:title" content="BanglaDesk: কম্পিউটার দোকানের রোজকার কাজ এক জায়গায়" />
     <meta
       property="og:description"
       content="Free tools for shops that fill in online applications: check papers, exact age, photo size, receipts and land units."
@@ -23,10 +21,14 @@
     <link rel="stylesheet" href="../site.css" />
     <link rel="stylesheet" href="../fonts/anek.css" />
     <link rel="stylesheet" href="./desk.css" />
+    <link rel="manifest" href="./app.webmanifest" />
+    <link rel="icon" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <meta name="theme-color" content="#006a4e" />
   </head>
   <body>
     <div class="bar">
-      <a href="#home">আবেদন ডেস্ক</a>
+      <a href="#home" lang="en">BanglaDesk</a>
       <button id="next" type="button">নতুন গ্রাহক</button>
     </div>
 
@@ -80,6 +82,10 @@
             >
           </a>
         </nav>
+        <div class="actions">
+          <button id="install" type="button" hidden>এই কম্পিউটারে ইনস্টল করুন</button>
+          <span class="hint" id="offline" hidden>এখন ইন্টারনেট না থাকলেও চলবে।</span>
+        </div>
         <footer lang="en">
           Free tools for shops that fill in online applications. Everything happens in your browser.
           Made with <a href="../">Bangla Kit</a>, which is

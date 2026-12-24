@@ -38,7 +38,7 @@
           <a href="../sms-campaign/">SMS campaign checker</a>
           <a href="../customer-voice/">Customer complaints</a>
           <a href="../ai-guard/">Safe text for AI</a>
-          <a href="../application-desk/">Application desk</a>
+          <a href="../application-desk/">BanglaDesk</a>
           <a href="../name-match/">Match names</a>
           <a href="https://github.com/Imnasir-X/bangla-kit">Source code</a>
         </nav>
@@ -49,11 +49,22 @@
         <div class="two">
           <div>
             <label for="bj"><span lang="bn">বিজয় লেখা এখানে দিন</span> · Bijoy</label>
-            <textarea id="bj" rows="8" spellcheck="false"></textarea>
+            <textarea
+              id="bj"
+              rows="8"
+              placeholder="Avgvi †mvbvi evsjv"
+              spellcheck="false"
+            ></textarea>
           </div>
           <div>
             <label for="uni"><span lang="bn">ইউনিকোড লেখা এখানে আসবে</span> · Unicode</label>
-            <textarea id="uni" rows="8" lang="bn" spellcheck="false"></textarea>
+            <textarea
+              id="uni"
+              rows="8"
+              placeholder="আমার সোনার বাংলা"
+              lang="bn"
+              spellcheck="false"
+            ></textarea>
           </div>
         </div>
         <div class="actions">
@@ -65,7 +76,7 @@
           Type in either box. Pasted text has no font information, so English words in the Bijoy box
           turn into Bangla too. For mixed documents use the file converter below.
         </p>
-        <p class="notice warn" id="warn" hidden></p>
+        <p class="notice warn" id="warn" lang="bn" hidden></p>
       </section>
 
       <section>
@@ -149,7 +160,7 @@
         const kind = detectBanglaEncoding(text).encoding;
         if (kind === "unicode") {
           $("uni").value = text;
-          warn("This text is already Unicode, so nothing was changed.");
+          warn("এই লেখা আগে থেকেই ইউনিকোড, তাই কিছু বদলানো হয়নি।");
           return;
         }
         $("uni").value = bijoyToUnicode(text);
@@ -157,7 +168,7 @@
         const odd = $("uni").value.match(/\S*[A-Za-z\u0080-\u024F\u02C6\u2020-\u2030]\S*/g) ?? [];
         warn(
           odd.length
-            ? `Check these, they were not fully converted: ${[...new Set(odd)].slice(0, 12).join(", ")}`
+            ? `এগুলো পুরোপুরি বদলানো যায়নি, মিলিয়ে দেখুন: ${[...new Set(odd)].slice(0, 12).join(", ")}`
             : "",
         );
       }
@@ -286,8 +297,7 @@
         open([...e.dataTransfer.files]);
       });
 
-      $("bj").value = "Avgvi †mvbvi evsjv";
-      fromBijoy();
+      if ($("bj").value) fromBijoy(); // pasted while the page was still loading
     </script>
   </body>
 </html>

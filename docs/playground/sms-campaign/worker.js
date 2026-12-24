@@ -1,4 +1,3 @@
-/* global self */
 // Does the heavy work away from the page, so that a list of 100,000 rows does not freeze it.
 import {
   checkCampaign,

@@ -1,4 +1,4 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer, type RegisteredTool } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import {
   toWords,
@@ -80,9 +80,51 @@ function run(fn: () => string): ToolResult {
 /** 500 names against 500. */
 const MAX_NAME_PAIRS = 250_000;
 
+/** Every tool is in one group. Loading only the groups you need keeps the tool list short. */
+export const GROUPS = {
+  money: ["to_words", "to_taka", "from_words", "verify_amount", "parse_amount", "format_lakh"],
+  numbers: ["compact_number", "to_ordinal", "convert_digits"],
+  names: ["match_names", "find_same_names"],
+  sms: ["sms_info", "optimize_sms"],
+  bijoy: ["bijoy_to_unicode", "unicode_to_bijoy", "repair_bangla_text"],
+  text: ["clean_text", "check_bangla", "normalize_bangla", "bangla_search_key", "sort_bangla"],
+  roman: ["romanize_bangla", "bangla_slug"],
+  dates: ["bangla_date", "from_bangla_date", "format_bangla_datetime", "relative_time"],
+  ids: ["bd_phone", "validate_bd_id", "bd_district"],
+  units: ["convert_land", "convert_gold", "convert_weight", "gold_price"],
+} as const satisfies Record<string, readonly string[]>;
+
+function wantedTools(only: readonly string[]): Set<string> {
+  const groups: Record<string, readonly string[]> = GROUPS;
+  const all = Object.values(groups).flat();
+  return new Set(
+    only.flatMap((name) => {
+      if (Object.hasOwn(groups, name)) return groups[name]!;
+      if (all.includes(name)) return [name];
+      throw new Error(
+        `Unknown group or tool "${name}". Groups: ${Object.keys(groups).join(", ")}.`,
+      );
+    }),
+  );
+}
+
+export interface ServerOptions {
+  /** Load only these groups or tools, for example ["names", "sms", "to_taka"]. Default: all. */
+  only?: readonly string[];
+}
+
 /** Build the bangla-kit MCP server with one tool per core function. */
-export function createServer(): McpServer {
+export function createServer({ only }: ServerOptions = {}): McpServer {
   const server = new McpServer({ name: "bangla-kit", version: VERSION });
+  if (only) {
+    const wanted = wantedTools(only);
+    const register = server.registerTool.bind(server) as (...args: unknown[]) => RegisteredTool;
+    server.registerTool = ((name: string, ...rest: unknown[]) => {
+      const tool = register(name, ...rest);
+      if (!wanted.has(name)) tool.remove();
+      return tool;
+    }) as typeof server.registerTool;
+  }
 
   server.registerTool(
     "to_words",

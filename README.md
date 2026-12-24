@@ -4,7 +4,7 @@ Accurate Bangla numbers, taka, digits, text and dates, plus the Bangladeshi form
 
 **[Try it in the browser](https://imnasir-x.github.io/bangla-kit/)** · **[Every function, live](https://imnasir-x.github.io/bangla-kit/functions/)**
 
-Free tools, nothing is uploaded: **[Bijoy to Unicode for Word, Excel and PowerPoint](https://imnasir-x.github.io/bangla-kit/bijoy-to-unicode/)** · **[Bangla SMS cost calculator](https://imnasir-x.github.io/bangla-kit/sms-calculator/)** · **[SMS campaign checker](https://imnasir-x.github.io/bangla-kit/sms-campaign/)** · **[Customer complaint reader](https://imnasir-x.github.io/bangla-kit/customer-voice/)** · **[Safe text for AI](https://imnasir-x.github.io/bangla-kit/ai-guard/)** · **[Application desk](https://imnasir-x.github.io/bangla-kit/application-desk/)** · **[Match names in Bangla and English](https://imnasir-x.github.io/bangla-kit/name-match/)**
+Free tools, nothing is uploaded: **[Bijoy to Unicode for Word, Excel and PowerPoint](https://imnasir-x.github.io/bangla-kit/bijoy-to-unicode/)** · **[Bangla SMS cost calculator](https://imnasir-x.github.io/bangla-kit/sms-calculator/)** · **[SMS campaign checker](https://imnasir-x.github.io/bangla-kit/sms-campaign/)** · **[Customer complaint reader](https://imnasir-x.github.io/bangla-kit/customer-voice/)** · **[Safe text for AI](https://imnasir-x.github.io/bangla-kit/ai-guard/)** · **[BanglaDesk, for computer shops](https://imnasir-x.github.io/bangla-kit/application-desk/)** · **[Match names in Bangla and English](https://imnasir-x.github.io/bangla-kit/name-match/)**
 
 ![The Bijoy converter turning old text into Unicode, and the SMS calculator halving the cost of a message](docs/demo.gif)
 
@@ -38,15 +38,19 @@ All four languages pass the same test cases, so a Laravel site, a Java bank syst
 npm install bangla-kit
 ```
 
+The Python and PHP versions are not on PyPI or Packagist yet. Until then, install them from GitHub:
+
 ```bash
-pip install bangla-kit
+pip install "git+https://github.com/Imnasir-X/bangla-kit#subdirectory=packages/python"
 ```
 
 ```bash
-composer require bangla-kit/bangla-kit
+composer config repositories.bangla-kit vcs https://github.com/Imnasir-X/bangla-kit
+composer require bangla-kit/bangla-kit:dev-main
 ```
 
-For Java, see [packages/java](packages/java).
+For Java, see [packages/java](packages/java). The Python, PHP and Java versions share one version number, which is
+separate from the JavaScript one.
 
 ## Examples
 

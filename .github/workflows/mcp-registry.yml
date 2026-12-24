@@ -1,7 +1,7 @@
 name: MCP registry
 
-# Lists the version in packages/mcp/server.json on registry.modelcontextprotocol.io.
-# Run it after the Release workflow has put the same version of bangla-kit-mcp on npm.
+# Lists the current version of bangla-kit-mcp on registry.modelcontextprotocol.io.
+# Run it after the Release workflow has put that version on npm.
 # It signs in with this repository's identity, so it needs no secret.
 on:
   workflow_dispatch:
@@ -18,6 +18,10 @@ jobs:
         working-directory: packages/mcp
     steps:
       - uses: actions/checkout@v4
+      - name: Use the version that was released
+        run: |
+          jq --arg v "$(jq -r .version package.json)" '.version = $v | .packages[].version = $v' server.json > new.json
+          mv new.json server.json
       - name: Check that npm has this version
         run: npm view "bangla-kit-mcp@$(jq -r .version server.json)" version | grep .
       - name: Install mcp-publisher
