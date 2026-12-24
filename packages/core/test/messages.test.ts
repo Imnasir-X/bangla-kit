@@ -176,6 +176,14 @@ describe("readMessages", () => {
     expect(readMessages([], TELCO_PACK).topics[0]?.percent).toBe("0.0");
   });
 
+  it("lists the unknown words by how often they come", () => {
+    const { unreadWords } = readMessages(["zorp", "blick zorp", "blick zorp"], TELCO_PACK);
+    expect(unreadWords.map((w) => [w.word, w.count])).toEqual([
+      ["zorp", 3],
+      ["blick", 2],
+    ]);
+  });
+
   it("hides phone and account numbers, and keeps amounts", () => {
     expect(hideNumbers("+880 1712-345678, ০১৭১২৩৪৫৬৭৮, 1250 taka, 2 GB")).toBe(
       "•••••••, •••••••, 1250 taka, 2 GB",

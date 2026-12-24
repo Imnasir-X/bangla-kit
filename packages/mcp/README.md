@@ -16,6 +16,24 @@ mobile numbers, NID, TIN, BIN, postcodes, bKash/Nagad/Upay/Rocket accounts and d
 }
 ```
 
+## Load fewer tools
+
+The full list of 34 tools takes space in the assistant's memory in every chat. If you only need some
+of them, name the groups, or single tools:
+
+```json
+{
+  "mcpServers": {
+    "bangla-kit": {
+      "command": "npx",
+      "args": ["-y", "bangla-kit-mcp", "--only", "names,sms,to_taka"]
+    }
+  }
+}
+```
+
+Groups: `money`, `numbers`, `names`, `sms`, `bijoy`, `text`, `roman`, `dates`, `ids`, `units`.
+
 ## Tools
 
 | Tool                     | Input                                               | Example output                                 |

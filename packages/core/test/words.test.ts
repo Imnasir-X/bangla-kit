@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { toWords, toTaka, integerToWords, WORDS_0_99 } from "../src/index.js";
+import { fromWords, toWords, toTaka, integerToWords, WORDS_0_99 } from "../src/index.js";
 import golden from "./fixtures/words-0-99.json";
+import cldr from "./fixtures/words-0-99-cldr.json";
 
 describe("WORDS_0_99 golden list", () => {
   it("has exactly 100 entries that match the reviewed fixture", () => {
@@ -8,6 +9,26 @@ describe("WORDS_0_99 golden list", () => {
     for (let i = 0; i < 100; i++) {
       expect(toWords(i), `number ${i}`).toBe((golden.words as Record<string, string>)[String(i)]);
     }
+  });
+  it("agrees with the Unicode list, apart from known spelling choices", () => {
+    const differ = cldr.words.flatMap((w, n) =>
+      w === WORDS_0_99[n] ? [] : [[n, WORDS_0_99[n], w]],
+    );
+    // ঊন- or উন-, and a few words that have two accepted spellings.
+    expect(differ.map(([n]) => n)).toEqual([20, 28, 29, 39, 49, 52, 53, 56, 59, 69, 79, 88, 89]);
+    for (const [n, ours, theirs] of differ)
+      if (String(ours).startsWith("ঊন")) expect(theirs).toBe(String(ours).replace("ঊ", "উ"));
+      else expect(fromWords(String(theirs)).number).toBe(n);
+  });
+  it("reads every word of the Unicode list back as the right number", () => {
+    cldr.words.forEach((w, n) => expect(fromWords(w).number, w).toBe(n));
+  });
+  it.each([
+    ["সাতত্রিশ", 37],
+    ["চৌচল্লিশ", 44],
+    ["ছিষট্টি", 66],
+  ])("reads %s, a spelling that other tools write", (w, n) => {
+    expect(fromWords(w).number).toBe(n);
   });
   it("has no duplicates and no stray whitespace", () => {
     expect(new Set(WORDS_0_99).size).toBe(100);

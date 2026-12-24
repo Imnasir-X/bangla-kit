@@ -1,10 +1,15 @@
 # bangla-kit
 
-Accurate Bangla numbers, taka, digits, text and dates, plus the Bangladeshi form fields every app needs (mobile numbers, NID, TIN, BIN, postcodes, bKash/Nagad accounts, districts). It matches names across Bangla and English letters, makes SMS cheaper, converts old Bijoy documents to Unicode (beta), finds hidden characters, converts land, gold and weight units, and makes URL slugs. For JavaScript, Python, PHP and Java, on the command line, and as an MCP server with 34 tools for AI assistants. Everything runs on your own computer, with no API key.
+Bangla that computers get right: names, numbers, money, SMS and old Bijoy files. Free, open source, and it all runs on your own computer, with no account and no API key.
 
-**[Try it in the browser](https://imnasir-x.github.io/bangla-kit/)** · **[Every function, live](https://imnasir-x.github.io/bangla-kit/functions/)**
+| You are                                 | Start here                                                                                                                                                                                                                                   |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A computer or online application shop   | **[BanglaDesk](https://imnasir-x.github.io/bangla-kit/application-desk/)**: check papers, exact age, photo size, receipts, Bijoy files. In Bangla, and it works without internet                                                             |
+| A business with customers in Bangladesh | **[SMS campaign checker](https://imnasir-x.github.io/bangla-kit/sms-campaign/)**, **[complaint reader](https://imnasir-x.github.io/bangla-kit/customer-voice/)** and **[name matching](https://imnasir-x.github.io/bangla-kit/name-match/)** |
+| A developer                             | `npm install bangla-kit`, or [Python, PHP and Java](#install). **[Try every function live](https://imnasir-x.github.io/bangla-kit/functions/)**                                                                                              |
+| Using an AI assistant                   | The [MCP server](packages/mcp), so it calls exact code instead of guessing at Bangla numbers                                                                                                                                                 |
 
-Free tools, nothing is uploaded: **[Bijoy to Unicode for Word, Excel and PowerPoint](https://imnasir-x.github.io/bangla-kit/bijoy-to-unicode/)** · **[Bangla SMS cost calculator](https://imnasir-x.github.io/bangla-kit/sms-calculator/)** · **[SMS campaign checker](https://imnasir-x.github.io/bangla-kit/sms-campaign/)** · **[Customer complaint reader](https://imnasir-x.github.io/bangla-kit/customer-voice/)** · **[Safe text for AI](https://imnasir-x.github.io/bangla-kit/ai-guard/)** · **[Application desk](https://imnasir-x.github.io/bangla-kit/application-desk/)** · **[Match names in Bangla and English](https://imnasir-x.github.io/bangla-kit/name-match/)**
+Nothing you type or open on the website is uploaded. All tools: **[imnasir-x.github.io/bangla-kit](https://imnasir-x.github.io/bangla-kit/)**
 
 ![The Bijoy converter turning old text into Unicode, and the SMS calculator halving the cost of a message](docs/demo.gif)
 
@@ -38,15 +43,19 @@ All four languages pass the same test cases, so a Laravel site, a Java bank syst
 npm install bangla-kit
 ```
 
+The Python and PHP versions are not on PyPI or Packagist yet. Until then, install them from GitHub:
+
 ```bash
-pip install bangla-kit
+pip install "git+https://github.com/Imnasir-X/bangla-kit#subdirectory=packages/python"
 ```
 
 ```bash
-composer require bangla-kit/bangla-kit
+composer config repositories.bangla-kit vcs https://github.com/Imnasir-X/bangla-kit
+composer require bangla-kit/bangla-kit:dev-main
 ```
 
-For Java, see [packages/java](packages/java).
+For Java, see [packages/java](packages/java). The Python, PHP and Java versions share one version number, which is
+separate from the JavaScript one.
 
 ## Examples
 
@@ -230,17 +239,20 @@ convertGold("১ ভরি ৮ আনা", undefined, "gram").value; // "17.496"
 goldPrice("১ ভরি ৮ আনা", { pricePerVori: 150000, makingChargePercent: 10, vatPercent: 5 }).total; // "259875.00"
 ```
 
-**Which profile?** Local unit sizes differ by region, so every result says which profile was used and whether it is verified.
+**Which profile?** Local unit sizes differ by region, so every result names its profile. Its `verified` is true
+only when every unit in that conversion has a published source.
 
-| Kind   | Profile      | What it means                                                                |
-| ------ | ------------ | ---------------------------------------------------------------------------- |
-| land   | `standard`   | 1 কাঠা = 720 sq ft, 1 বিঘা = 20 কাঠা (common in Dhaka). Not yet verified.    |
-| land   | `decimal33`  | 1 বিঘা = 33 শতক (many districts). Not yet verified.                          |
-| land   | `chattogram` | কানি, গণ্ডা, কড়া, ক্রান্তি. Low confidence, check with a local land office. |
-| gold   | `bajus`      | 1 ভরি = 11.664 g (jewellers' convention). Not yet verified.                  |
-| gold   | `tola`       | 1 ভরি = 11.6638038 g (180 grains). Verified.                                 |
-| weight | `standard`   | 1 সের = 80 তোলা, 1 মণ = 40 সের. Not yet verified.                            |
-| weight | `market`     | 1 সের = 1 kg, 1 মণ = 40 kg (trade rounding). Not yet verified.               |
+| Kind   | Profile      | What it means                                                      | Still without a source                   |
+| ------ | ------------ | ------------------------------------------------------------------ | ---------------------------------------- |
+| land   | `standard`   | 1 কাঠা = 720 sq ft, 1 বিঘা = 20 কাঠা (common in Dhaka)             | কাঠা, বিঘা and ছটাক need an official one |
+| land   | `decimal33`  | 1 বিঘা = 33 শতক = 20 কাঠা (Rajshahi, Bogura, Gaibandha and others) | ছটাক                                     |
+| land   | `chattogram` | 1 কানি = 40 শতক = 20 গণ্ডা. A কানি of 160 শতক is used there too    | কড়া, ক্রান্তি                           |
+| gold   | `bajus`      | 1 ভরি = 11.664 g = 16 আনা = 96 রতি                                 | পয়েন্ট                                  |
+| gold   | `tola`       | 1 ভরি = 11.6638038 g (180 grains)                                  |                                          |
+| weight | `standard`   | 1 সের = 80 তোলা, 1 মণ = 40 সের                                     | পোয়া                                    |
+| weight | `market`     | 1 সের = 1 kg, 1 মণ = 40 kg (trade rounding)                        | all                                      |
+
+The sources are in [docs/VERIFY.md](docs/VERIFY.md).
 
 `goldPrice` never ships a price or a VAT rate: you supply both.
 
@@ -351,12 +363,12 @@ numbers can be ported to another operator.
 
 ## Accuracy
 
-Bangla number words from 1 to 99 are irregular, so each is a hand-written entry, kept in a
-[golden fixture](packages/core/test/fixtures/words-0-99.json) and diffed on every test run. The list
-is maintainer-reviewed; an independent native-speaker sign-off is still pending. Spelling follows
-the Bangla Academy list (for example ২৮ আটাশ, ৫২ বাহান্ন, ৮৮ আটাশি). Common alternative spellings
-are accepted when reading words back with `fromWords`, but never produced. Found a word you disagree
-with? Open an issue with a source.
+Bangla number words from 0 to 99 are irregular, so each is a hand-written entry. The spelling follows the
+Bangla Academy list (for example ২৮ আটাশ, ৫২ বাহান্ন, ৮৮ আটাশি), and every test run compares it with the
+[Unicode CLDR list](packages/core/test/fixtures/words-0-99-cldr.json), which was made independently. 87 of the 100
+are the same. Seven differ only in ঊন or উন, and six are words with two accepted spellings, such as বিশ and কুড়ি.
+`fromWords` reads both. A second native speaker has not signed the list off yet. Found a word you disagree with?
+Open an issue with a source.
 
 Every integer from 0 to 20,000, and thousands of random values up to 10^20, are checked by a round trip
 `fromWords(toWords(n)) === n`, in both the formal (এক শত, লক্ষ) and colloquial (একশো, লাখ) styles.
@@ -377,7 +389,6 @@ pnpm build
 
 - West Bengal calendar option (needs astronomical month boundaries, planned with verified tables)
 - A second native-speaker check of the Bijoy glyph table and the regional land, gold and weight values
-- Upazila data
 - The rest of the library in Python, PHP and Java (dates, units and romanisation are only in JavaScript today)
 
 ## Help check the data

@@ -5,12 +5,11 @@ old Bijoy documents to Unicode, and write numbers, taka, phone and NID numbers. 
 no dependencies, runs on Java 8 and newer, and gives the same results as the JavaScript, Python and
 PHP versions. Every class is safe to use from many threads.
 
-Download `bangla-kit-0.3.0.jar` from the
-[releases page](https://github.com/Imnasir-X/bangla-kit/releases) and add it to your project, or put
-it in your company's Maven repository:
+There is no ready-made jar to download yet. Build and install it from the source:
 
 ```bash
-mvn install:install-file -Dfile=bangla-kit-0.3.0.jar
+git clone https://github.com/Imnasir-X/bangla-kit
+mvn -f bangla-kit/packages/java/pom.xml install
 ```
 
 ```xml

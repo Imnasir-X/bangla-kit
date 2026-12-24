@@ -89,6 +89,27 @@ describe("convert", () => {
       }),
     ).toThrow(RangeError);
   });
+  it("says for each unit whether its size has a published source", () => {
+    expect(convertLand(1, "acre", "decimal").verified).toBe(true);
+    expect(convertLand(1, "acre", "katha").verified).toBe(false);
+    expect(convertLand("২ একর ৫ কাঠা", undefined, "decimal").verified).toBe(false);
+    expect(convertLand(1, "bigha", "decimal", { profile: "decimal33" }).verified).toBe(true);
+    expect(convertGold("১ ভরি ৩ আনা", undefined, "gram").verified).toBe(true);
+    expect(convertGold(1, "point", "gram").verified).toBe(false);
+    expect(convertWeight(1, "মণ", "কেজি").verified).toBe(true);
+    expect(convertWeight(1, "পোয়া", "গ্রাম").verified).toBe(false);
+    expect(convertWeight(1, "মণ", "কেজি", { profile: "market" }).verified).toBe(false);
+  });
+  it("gives the prices per ভরি that BAJUS published, from whole prices per gram", () => {
+    // The Financial Express, August 2026: 22, 21, 18 carat and traditional gold, on two days.
+    const published = [234038, 223541, 191931, 156822, 229664, 219342, 188374, 153848];
+    const perGram = [20065, 19165, 16455, 13445, 19690, 18805, 16150, 13190];
+    const grams = (profile: "bajus" | "tola") =>
+      convertGold(1, "vori", "gram", { profile, fractionDigits: 7 }).number;
+    expect(perGram.map((p) => Math.round(p * grams("bajus")))).toEqual(published);
+    const other = perGram.map((p) => Math.round(p * grams("tola")));
+    expect(other.filter((p, i) => p === published[i])).toEqual([]);
+  });
   it("profiles are consistent", () => {
     expect(Object.keys(LAND_PROFILES)).toEqual(["standard", "decimal33", "chattogram"]);
     expect(GOLD_PROFILES.tola.verified).toBe(true);

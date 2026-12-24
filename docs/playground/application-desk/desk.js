@@ -3,6 +3,7 @@
 import * as bill from "./bill.js";
 import { $ } from "./dom.js";
 import * as form from "./form.js";
+import "./install.js";
 import "./land.js";
 import * as papers from "./papers.js";
 import * as photo from "./photo.js";

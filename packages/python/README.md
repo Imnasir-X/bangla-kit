@@ -4,8 +4,10 @@ Bangla for real systems: match names across Bangla and English letters, make SMS
 old Bijoy documents to Unicode, and write numbers, taka, phone and NID numbers. It works offline, has
 no dependencies, and gives the same results as the JavaScript, PHP and Java versions.
 
+It is not on PyPI yet. Until then, install it from GitHub:
+
 ```bash
-pip install bangla-kit
+pip install "git+https://github.com/Imnasir-X/bangla-kit#subdirectory=packages/python"
 ```
 
 Python 3.9 or newer.

@@ -33,6 +33,20 @@ jobs:
           TZ=UTC pnpm vitest run packages/core/test/date.test.ts
           TZ=Asia/Tokyo pnpm vitest run packages/core/test/date.test.ts
 
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm --filter bangla-kit build
+      - run: pnpm e2e
+
   python:
     runs-on: ubuntu-24.04 # the newest image that still has Python 3.9
     strategy:
