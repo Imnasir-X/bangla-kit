@@ -8,6 +8,7 @@ let imageUrl = "";
 let saveUrl = "";
 let at = { x: 0.5, y: 0.5 }; // the middle of the crop, as a part of the picture
 let run = 0;
+let opening = 0;
 let timer;
 
 const size = () => ({ w: num(val("p-w")), h: num(val("p-h")) });
@@ -154,6 +155,7 @@ const soon = () => {
 
 async function open(file) {
   if (!file) return;
+  const me = ++opening; // a newer file, or a new customer, stops this one
   const url = URL.createObjectURL(file);
   const next = new Image();
   next.src = url;
@@ -161,10 +163,12 @@ async function open(file) {
     await next.decode();
   } catch {
     URL.revokeObjectURL(url);
+    if (me !== opening) return;
     $("photoError").hidden = false;
     $("photoError").textContent = "এই ফাইলটা খোলা যায়নি। JPG বা PNG ছবি দিন।";
     return;
   }
+  if (me !== opening) return URL.revokeObjectURL(url);
   URL.revokeObjectURL(imageUrl);
   imageUrl = url;
   image = next;
@@ -213,9 +217,9 @@ canvas.addEventListener("keydown", (e) => {
   move((step[0] * canvas.width) / 50, (step[1] * canvas.height) / 50);
 });
 
-export const isUsed = () => image !== null;
 /** Forget the picture. The size stays: the next customer often needs the same. */
 export function reset() {
+  opening++;
   URL.revokeObjectURL(imageUrl);
   URL.revokeObjectURL(saveUrl);
   imageUrl = saveUrl = "";
