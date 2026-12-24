@@ -3,6 +3,7 @@ import { expect, test } from "./site.js";
 const PAGES = [
   "",
   "application-desk/",
+  "banglish/",
   "bijoy-to-unicode/",
   "sms-calculator/",
   "sms-campaign/",
@@ -31,4 +32,14 @@ test("Bijoy text pasted while the page still loads is converted", async ({ page,
   await page.goto(`${site.url}bijoy-to-unicode/`, { waitUntil: "commit" });
   await page.fill("#bj", "¯_vbxq miKvi");
   await expect(page.locator("#uni")).toHaveValue("স্থানীয় সরকার");
+});
+
+test("Banglish is converted, and an unsure word can be changed", async ({ page, site }) => {
+  await page.goto(`${site.url}banglish/`);
+  await page.fill("#in", "ami pore jabo");
+  await expect(page.locator("#out")).toHaveText("আমি পরে যাবো");
+  await page.click("#out button");
+  await page.click("#choices button:nth-child(2)");
+  await expect(page.locator("#out")).not.toHaveText("আমি পরে যাবো");
+  await expect(page.locator("#out button")).toHaveCount(0);
 });

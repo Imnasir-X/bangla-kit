@@ -29,6 +29,7 @@ describe("bangla-kit MCP server", () => {
       "bangla_date",
       "bangla_search_key",
       "bangla_slug",
+      "banglish_to_bangla",
       "bd_district",
       "bd_phone",
       "bijoy_to_unicode",
@@ -345,6 +346,17 @@ describe("bangla-kit MCP server", () => {
     expect(
       JSON.parse((await call("gold_price", { weight: "1 vori", pricePerVori: 100 })).text).vat,
     ).toBe("0.00");
+  });
+
+  it("turns Banglish into Bangla and says what to check", async () => {
+    const r = JSON.parse(
+      (await call("banglish_to_bangla", { text: "robi net pore dekhbo", words: { robi: "রবি" } }))
+        .text,
+    );
+    expect(r.text).toBe("রবি নেট পরে দেখবো");
+    expect(r.check).toMatchObject([{ input: "pore", output: "পরে" }]);
+    const kept = await call("banglish_to_bangla", { text: "amar balance", english: "keep" });
+    expect(JSON.parse(kept.text).text).toBe("আমার balance");
   });
 
   it("romanises and slugs", async () => {

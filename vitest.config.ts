@@ -2,7 +2,10 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: {
-    alias: { "bangla-kit": new URL("./packages/core/src/index.ts", import.meta.url).pathname },
+    alias: {
+      "bangla-kit/banglish": new URL("./packages/core/src/banglish.ts", import.meta.url).pathname,
+      "bangla-kit": new URL("./packages/core/src/index.ts", import.meta.url).pathname,
+    },
   },
   test: {
     include: ["packages/*/test/**/*.test.ts", "spec/*.test.ts"],

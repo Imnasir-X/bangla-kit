@@ -44,6 +44,7 @@ import {
   optimizeSms,
   verifyAmount,
 } from "bangla-kit";
+import { banglishToBangla } from "bangla-kit/banglish";
 import pkg from "../package.json" with { type: "json" };
 
 export const VERSION: string = pkg.version;
@@ -88,7 +89,7 @@ export const GROUPS = {
   sms: ["sms_info", "optimize_sms"],
   bijoy: ["bijoy_to_unicode", "unicode_to_bijoy", "repair_bangla_text"],
   text: ["clean_text", "check_bangla", "normalize_bangla", "bangla_search_key", "sort_bangla"],
-  roman: ["romanize_bangla", "bangla_slug"],
+  roman: ["banglish_to_bangla", "romanize_bangla", "bangla_slug"],
   dates: ["bangla_date", "from_bangla_date", "format_bangla_datetime", "relative_time"],
   ids: ["bd_phone", "validate_bd_id", "bd_district"],
   units: ["convert_land", "convert_gold", "convert_weight", "gold_price"],
@@ -744,6 +745,35 @@ export function createServer({ only }: ServerOptions = {}): McpServer {
       annotations: READ_ONLY,
     },
     async ({ text, scheme, capitalize }) => run(() => romanize(text, { scheme, capitalize })),
+  );
+
+  server.registerTool(
+    "banglish_to_bangla",
+    {
+      title: "Banglish to Bangla",
+      description:
+        'Turn Bangla typed in English letters (Banglish) into Bangla script: "taka kete nise keno" becomes টাকা কেটে নিছে কেন. Works from a word list, so the same text always gives the same answer. Returns { text, check }: check lists the words it was not sure of, with other words each could be. Pick by the meaning of the sentence. English sentences, links and codes are left as they are.',
+      inputSchema: {
+        text: z.string().max(20_000).describe("The Banglish text."),
+        words: z
+          .record(z.string(), z.string())
+          .optional()
+          .describe('Names and products to write your way, e.g. { "robi": "রবি" }.'),
+        english: z
+          .enum(["bangla", "keep"])
+          .optional()
+          .describe("bangla (default) writes balance as ব্যালেন্স. keep leaves it in English."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ text, words, english }) =>
+      run(() => {
+        const r = banglishToBangla(text, { words, english });
+        const check = r.words
+          .filter((w) => !w.sure)
+          .map(({ input, output, others }) => ({ input, output, others }));
+        return json({ text: r.text, check });
+      }),
   );
 
   server.registerTool(

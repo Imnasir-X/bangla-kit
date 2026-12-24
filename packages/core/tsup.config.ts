@@ -18,5 +18,15 @@ export default defineConfig([
     format: ["esm", "cjs"],
     dts: true,
   },
+  {
+    ...shared,
+    // On its own, with its word list as plain letters: escaped, it is twice the size.
+    entry: ["src/banglish.ts"],
+    format: ["esm", "cjs"],
+    dts: true,
+    esbuildOptions: (o) => {
+      o.charset = "utf8";
+    },
+  },
   { ...shared, entry: ["src/cli.ts"], format: ["esm"], sourcemap: false, platform: "node" },
 ]);

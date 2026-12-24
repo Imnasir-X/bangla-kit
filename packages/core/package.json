@@ -123,12 +123,23 @@
         "default": "./dist/upazilas.cjs"
       }
     },
+    "./banglish": {
+      "import": {
+        "types": "./dist/banglish.d.ts",
+        "default": "./dist/banglish.js"
+      },
+      "require": {
+        "types": "./dist/banglish.d.cts",
+        "default": "./dist/banglish.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "THIRD_PARTY.md"
   ],
   "engines": {
     "node": ">=20"
