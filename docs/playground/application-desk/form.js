@@ -144,7 +144,7 @@ const PERSON = ["name", "nameBn", "father", "mother", "born"];
 /** Fill the person from the papers, if nothing is typed here yet. */
 export function fill(person, force = false) {
   if (force || PERSON.every((f) => !val(`f-${f}`)))
-    for (const f of PERSON) $(`f-${f}`).value = person[f];
+    for (const f of PERSON) if (person[f]) $(`f-${f}`).value = person[f];
   show();
 }
 export const customer = () => ({
