@@ -19,12 +19,15 @@
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r typecheck",
     "changeset": "changeset",
-    "version-packages": "changeset version",
-    "release": "pnpm build && changeset publish"
+    "version-packages": "changeset version && node scripts/sync-versions.mjs && prettier --write packages/mcp/server.json",
+    "release": "pnpm build && changeset publish",
+    "site": "node scripts/build-site.mjs _site",
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.0",
     "@eslint/js": "^9.0.0",
+    "@playwright/test": "1.63.0",
     "@types/node": "^22.0.0",
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^9.0.0",

@@ -394,5 +394,6 @@ describe("bangla-kit MCP server", () => {
     expect(server.description.length).toBeLessThanOrEqual(100);
     expect(server.name).toBe(pkg.mcpName);
     expect(server.packages[0]?.identifier).toBe(pkg.name);
+    expect([server.version, server.packages[0]?.version]).toEqual([VERSION, VERSION]);
   });
 });

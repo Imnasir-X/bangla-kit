@@ -23,6 +23,10 @@ line right or wrong, and press **Send on GitHub**. Skip any line you are not sur
 Two rules also need a source: that a VAT BIN has 9 digits, and that a Rocket account is the mobile
 number plus one digit.
 
+Every test run also compares the number words with the list in Unicode CLDR 49.1. The 13 that differ
+are spelling choices (ঊনত্রিশ or উনত্রিশ, বিশ or কুড়ি), so a reviewer only needs to decide which spelling
+a printed page should use.
+
 ## Leads for the unit values
 
 These were found by searching. Nobody on the project has confirmed them yet, so a direct look at the

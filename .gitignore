@@ -11,3 +11,6 @@ __pycache__
 .ruff_cache
 target
 vendor
+_site/
+test-results/
+playwright-report/

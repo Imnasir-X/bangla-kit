@@ -1,10 +1,15 @@
 # bangla-kit
 
-Accurate Bangla numbers, taka, digits, text and dates, plus the Bangladeshi form fields every app needs (mobile numbers, NID, TIN, BIN, postcodes, bKash/Nagad accounts, districts). It matches names across Bangla and English letters, makes SMS cheaper, converts old Bijoy documents to Unicode (beta), finds hidden characters, converts land, gold and weight units, and makes URL slugs. For JavaScript, Python, PHP and Java, on the command line, and as an MCP server with 34 tools for AI assistants. Everything runs on your own computer, with no API key.
+Bangla that computers get right: names, numbers, money, SMS and old Bijoy files. Free, open source, and it all runs on your own computer, with no account and no API key.
 
-**[Try it in the browser](https://imnasir-x.github.io/bangla-kit/)** · **[Every function, live](https://imnasir-x.github.io/bangla-kit/functions/)**
+| You are                                 | Start here                                                                                                                                                                                                                                   |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A computer or online application shop   | **[BanglaDesk](https://imnasir-x.github.io/bangla-kit/application-desk/)**: check papers, exact age, photo size, receipts, Bijoy files. In Bangla, and it works without internet                                                             |
+| A business with customers in Bangladesh | **[SMS campaign checker](https://imnasir-x.github.io/bangla-kit/sms-campaign/)**, **[complaint reader](https://imnasir-x.github.io/bangla-kit/customer-voice/)** and **[name matching](https://imnasir-x.github.io/bangla-kit/name-match/)** |
+| A developer                             | `npm install bangla-kit`, or [Python, PHP and Java](#install). **[Try every function live](https://imnasir-x.github.io/bangla-kit/functions/)**                                                                                              |
+| Using an AI assistant                   | The [MCP server](packages/mcp), so it calls exact code instead of guessing at Bangla numbers                                                                                                                                                 |
 
-Free tools, nothing is uploaded: **[Bijoy to Unicode for Word, Excel and PowerPoint](https://imnasir-x.github.io/bangla-kit/bijoy-to-unicode/)** · **[Bangla SMS cost calculator](https://imnasir-x.github.io/bangla-kit/sms-calculator/)** · **[SMS campaign checker](https://imnasir-x.github.io/bangla-kit/sms-campaign/)** · **[Customer complaint reader](https://imnasir-x.github.io/bangla-kit/customer-voice/)** · **[Safe text for AI](https://imnasir-x.github.io/bangla-kit/ai-guard/)** · **[BanglaDesk, for computer shops](https://imnasir-x.github.io/bangla-kit/application-desk/)** · **[Match names in Bangla and English](https://imnasir-x.github.io/bangla-kit/name-match/)**
+Nothing you type or open on the website is uploaded. All tools: **[imnasir-x.github.io/bangla-kit](https://imnasir-x.github.io/bangla-kit/)**
 
 ![The Bijoy converter turning old text into Unicode, and the SMS calculator halving the cost of a message](docs/demo.gif)
 
@@ -355,12 +360,12 @@ numbers can be ported to another operator.
 
 ## Accuracy
 
-Bangla number words from 1 to 99 are irregular, so each is a hand-written entry, kept in a
-[golden fixture](packages/core/test/fixtures/words-0-99.json) and diffed on every test run. The list
-is maintainer-reviewed; an independent native-speaker sign-off is still pending. Spelling follows
-the Bangla Academy list (for example ২৮ আটাশ, ৫২ বাহান্ন, ৮৮ আটাশি). Common alternative spellings
-are accepted when reading words back with `fromWords`, but never produced. Found a word you disagree
-with? Open an issue with a source.
+Bangla number words from 0 to 99 are irregular, so each is a hand-written entry. The spelling follows the
+Bangla Academy list (for example ২৮ আটাশ, ৫২ বাহান্ন, ৮৮ আটাশি), and every test run compares it with the
+[Unicode CLDR list](packages/core/test/fixtures/words-0-99-cldr.json), which was made independently. 87 of the 100
+are the same. Seven differ only in ঊন or উন, and six are words with two accepted spellings, such as বিশ and কুড়ি.
+`fromWords` reads both. A second native speaker has not signed the list off yet. Found a word you disagree with?
+Open an issue with a source.
 
 Every integer from 0 to 20,000, and thousands of random values up to 10^20, are checked by a round trip
 `fromWords(toWords(n)) === n`, in both the formal (এক শত, লক্ষ) and colloquial (একশো, লাখ) styles.
@@ -381,7 +386,6 @@ pnpm build
 
 - West Bengal calendar option (needs astronomical month boundaries, planned with verified tables)
 - A second native-speaker check of the Bijoy glyph table and the regional land, gold and weight values
-- Upazila data
 - The rest of the library in Python, PHP and Java (dates, units and romanisation are only in JavaScript today)
 
 ## Help check the data

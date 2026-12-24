@@ -1,10 +1,11 @@
 name: MCP registry
 
 # Lists the current version of bangla-kit-mcp on registry.modelcontextprotocol.io.
-# Run it after the Release workflow has put that version on npm.
+# The Release workflow runs it after it has put a new version on npm.
 # It signs in with this repository's identity, so it needs no secret.
 on:
   workflow_dispatch:
+  workflow_call: # from release.yml, after bangla-kit-mcp was published
 
 permissions:
   contents: read
@@ -18,12 +19,14 @@ jobs:
         working-directory: packages/mcp
     steps:
       - uses: actions/checkout@v4
-      - name: Use the version that was released
+      - name: Wait until npm shows this version
         run: |
-          jq --arg v "$(jq -r .version package.json)" '.version = $v | .packages[].version = $v' server.json > new.json
-          mv new.json server.json
-      - name: Check that npm has this version
-        run: npm view "bangla-kit-mcp@$(jq -r .version server.json)" version | grep .
+          wanted="bangla-kit-mcp@$(jq -r .version server.json)"
+          for i in $(seq 20); do
+            npm view "$wanted" version --prefer-online 2> /dev/null | grep . && exit 0
+            sleep 30
+          done
+          echo "$wanted is not on npm" && exit 1
       - name: Install mcp-publisher
         run: |
           curl -fsSL https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz \

@@ -1,0 +1,34 @@
+import { expect, test } from "./site.js";
+
+const PAGES = [
+  "",
+  "application-desk/",
+  "bijoy-to-unicode/",
+  "sms-calculator/",
+  "sms-campaign/",
+  "customer-voice/",
+  "ai-guard/",
+  "name-match/",
+  "functions/",
+  "review/",
+];
+
+for (const path of PAGES) {
+  test(`/${path} opens and fits a phone`, async ({ page, site }) => {
+    await page.setViewportSize({ width: 360, height: 760 });
+    await page.goto(site.url + path, { waitUntil: "networkidle" });
+    await expect(page.locator("h1:visible")).toHaveCount(1);
+    const sideways = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(sideways).toBeLessThanOrEqual(0);
+  });
+}
+
+test("Bijoy text pasted while the page still loads is converted", async ({ page, site }) => {
+  await page.route("**/lib/*.js", async (r) => {
+    await new Promise((done) => setTimeout(done, 300));
+    await r.continue();
+  });
+  await page.goto(`${site.url}bijoy-to-unicode/`, { waitUntil: "commit" });
+  await page.fill("#bj", "¯_vbxq miKvi");
+  await expect(page.locator("#uni")).toHaveValue("স্থানীয় সরকার");
+});

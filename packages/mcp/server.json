@@ -16,7 +16,9 @@
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "bangla-kit-mcp",
       "version": "0.3.2",
-      "transport": { "type": "stdio" }
+      "transport": {
+        "type": "stdio"
+      }
     }
   ]
 }
