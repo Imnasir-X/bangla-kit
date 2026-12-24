@@ -1,5 +1,15 @@
 # bangla-kit
 
+## 0.6.0
+
+### Minor Changes
+
+- e363937: Land, gold and weight: `verified` now answers for the units in each conversion, not for a whole profile, and the values were checked against published sources. An acre, a ভরি or a মণ is now `verified: true`. A কাঠা of 720 square feet, a পয়েন্ট and a পোয়া are still `false`. No size changed.
+
+### Patch Changes
+
+- e363937: `fromWords` reads five more spellings: সাতত্রিশ (37), চৌচল্লিশ (44), তিপান্ন (53), ছাপান্ন (56) and ছিষট্টি (66). The number words are now checked against the Unicode CLDR list on every test run.
+
 ## 0.5.0
 
 ### Minor Changes
