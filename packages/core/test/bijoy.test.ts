@@ -64,6 +64,19 @@ describe("bijoyToUnicode", () => {
     expect(bijoyToUnicode("K„ K…")).toBe("কৃ কৃ");
     expect(bijoyToUnicode("ª Ö «")).toBe("্র ্র ্র");
   });
+  it("reads conjuncts built from half letters", () => {
+    expect(bijoyToUnicode("¯_vbxq")).toBe("স্থানীয়");
+    expect(bijoyToUnicode("Avbš`")).toBe("আনন্দ");
+    expect(bijoyToUnicode("¯^vÿi m^vÿi ¯evÿi")).toBe("স্বাক্ষর স্বাক্ষর স্বাক্ষর");
+    expect(bijoyToUnicode("m¤§vb m¤gvb m¤¥vb")).toBe("সম্মান সম্মান সম্মান");
+    expect(bijoyToUnicode("w¯_wZ")).toBe("স্থিতি"); // the vowel sign goes after the whole conjunct
+    expect(bijoyToUnicode("™f~Z")).toBe("দ্ভূত");
+  });
+  it("leaves punctuation next to a letter alone", () => {
+    expect(bijoyToUnicode("b’Uv")).toBe("ন’টা");
+    expect(bijoyToUnicode("•Kg")).toBe("•কম");
+    expect(bijoyToUnicode("bvg—Kwig")).toBe("নাম—করিম");
+  });
   it("orders phala, vowel signs and candrabindu the Unicode way", () => {
     expect(bijoyToUnicode("Ky¨")).toBe("ক্যু");
     expect(bijoyToUnicode("Kuv")).toBe("কাঁ");

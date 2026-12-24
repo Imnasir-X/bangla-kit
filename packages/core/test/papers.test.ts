@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comparePapers, readDate } from "../src/papers.js";
+import { ageOn, comparePapers, readDate } from "../src/papers.js";
 import type { PaperCheck } from "../src/papers.js";
 import fixture from "./fixtures/papers.json" with { type: "json" };
 
@@ -97,4 +97,46 @@ it("refuses a wrong call", () => {
   expect(() => comparePapers("phone" as "name", [])).toThrow(RangeError);
   expect(() => comparePapers("name", [1] as unknown as string[])).toThrow(TypeError);
   expect(() => comparePapers("name", "a" as unknown as string[])).toThrow(TypeError);
+});
+
+describe("ageOn", () => {
+  const age = (birth: string, on: string): string => Object.values(ageOn(birth, on)).join("-");
+
+  it("counts full years, months and days", () => {
+    expect(age("1999-03-12", "2026-12-24")).toBe("27-9-12");
+    expect(age("1999-03-12", "2026-03-11")).toBe("26-11-27");
+    expect(age("1999-03-12", "2026-03-12")).toBe("27-0-0");
+    expect(age("2000-01-01", "2000-01-01")).toBe("0-0-0");
+    expect(age("1999-12-31", "2000-01-01")).toBe("0-0-1");
+  });
+
+  it("handles days that some months do not have", () => {
+    expect(age("2000-02-29", "2023-02-28")).toBe("22-11-30");
+    expect(age("2000-02-29", "2023-03-01")).toBe("23-0-0");
+    expect(age("2000-02-29", "2024-02-29")).toBe("24-0-0");
+    expect(age("2001-01-31", "2001-02-28")).toBe("0-0-28");
+    expect(age("2001-01-31", "2001-03-01")).toBe("0-1-0");
+    expect(age("2001-01-31", "2001-03-31")).toBe("0-2-0");
+  });
+
+  it("moves forward by exactly one day at a time", () => {
+    for (const birth of ["2000-02-29", "2001-01-31", "2003-08-30", "1999-12-01"]) {
+      let last = [-1, 0, 0];
+      for (let t = Date.parse(birth); t < Date.parse(birth) + 1600 * 864e5; t += 864e5) {
+        const { years, months, days } = ageOn(birth, new Date(t).toISOString().slice(0, 10));
+        const now = [years, months, days];
+        expect(months).toBeLessThan(12);
+        const nextDay = years === last[0] && months === last[1] && days === (last[2] as number) + 1;
+        expect(nextDay || days === 0).toBe(true);
+        last = now;
+      }
+    }
+  });
+
+  it("refuses other formats and a birth after the date", () => {
+    expect(() => ageOn("12/03/1999", "2026-12-24")).toThrow(RangeError);
+    expect(() => ageOn("1999-02-30", "2026-12-24")).toThrow(RangeError);
+    expect(() => ageOn("1999-03-12", 5 as never)).toThrow(RangeError);
+    expect(() => ageOn("2026-12-25", "2026-12-24")).toThrow(RangeError);
+  });
 });

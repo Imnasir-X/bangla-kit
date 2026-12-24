@@ -58,3 +58,10 @@ type the words yourself:
 The glyph list was derived from `@abdalgolabs/ansi-unicode-converter` (MIT, Copyright (c) 2026
 abdnahid) and cross-read against `bijoy-unicode-converter` (MIT). One typo in the first was not copied
 (`×~` mapped to a lowercase `x‚`).
+
+In December 2026 the table was compared with three more MIT packages, read as data and not run:
+`legacy-font-converter`, `@kovapdf/bijoy-unicode` and `bijoy2unicode`. Every full letter and vowel sign
+agreed. They also read conjuncts built from half letters (`¯_` for স্থ, `` š` `` for ন্দ), which this table
+did not, so those spellings were added for reading. These packages share ancestors too, so this is
+still not a check against the real font. Two glyphs are disputed: `²` (ক্ষ্ম here, ক্ষ্ণ in one package)
+and `¹` (not converted here: জ্ঞ in two, গ্গ in one).

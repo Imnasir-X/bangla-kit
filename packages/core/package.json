@@ -113,6 +113,16 @@
         "default": "./dist/papers.cjs"
       }
     },
+    "./upazilas": {
+      "import": {
+        "types": "./dist/upazilas.d.ts",
+        "default": "./dist/upazilas.js"
+      },
+      "require": {
+        "types": "./dist/upazilas.d.cts",
+        "default": "./dist/upazilas.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [

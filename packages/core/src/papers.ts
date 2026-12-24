@@ -230,3 +230,41 @@ export function comparePapers(kind: PaperKind, values: readonly string[]): Paper
     }),
   };
 }
+
+export interface Age {
+  years: number;
+  months: number;
+  days: number;
+}
+
+/**
+ * The exact age on a date, in full years, months and days, as job forms ask for it. Both dates are
+ * "YYYY-MM-DD" (use `readDate` for anything else). A month is full when the same day comes round
+ * again. If a month has no such day, it is full on the 1st of the next one: someone born on 29
+ * February turns a year older on 1 March in an ordinary year.
+ *
+ * @example ageOn("1999-03-12", "2026-12-24") // { years: 27, months: 9, days: 12 }
+ */
+export function ageOn(birth: string, on: string): Age {
+  const parse = (text: string): [number, number, number] => {
+    if (typeof text !== "string" || !/^\d{4}-\d\d-\d\d$/.test(text) || readDate(text) !== text)
+      throw new RangeError(`Not a date like "1999-03-12": "${String(text)}"`);
+    return text.split("-").map(Number) as [number, number, number];
+  };
+  const [y, m, d] = parse(birth);
+  const [year, month, day] = parse(on);
+  if (on < birth) throw new RangeError("The birth date is after the other date");
+  // When that month has no such day, the 1st of the next month counts.
+  const dayAfter = (count: number): number => {
+    const last = new Date(Date.UTC(y, m + count, 0)).getUTCDate();
+    return Date.UTC(y, m - 1 + count + (d > last ? 1 : 0), d > last ? 1 : d);
+  };
+  const end = Date.UTC(year, month - 1, day);
+  let full = (year - y) * 12 + month - m;
+  if (dayAfter(full) > end) full--;
+  return {
+    years: Math.floor(full / 12),
+    months: full % 12,
+    days: Math.round((end - dayAfter(full)) / 86_400_000),
+  };
+}

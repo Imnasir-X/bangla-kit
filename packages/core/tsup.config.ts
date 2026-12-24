@@ -13,6 +13,7 @@ export default defineConfig([
       "src/messages.ts",
       "src/guard.ts",
       "src/papers.ts",
+      "src/upazilas.ts",
     ],
     format: ["esm", "cjs"],
     dts: true,

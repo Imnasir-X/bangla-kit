@@ -4,10 +4,20 @@ import prettier from "eslint-config-prettier";
 
 const nodeGlobals = { console: "readonly", process: "readonly", URL: "readonly" };
 
+const browserGlobals = Object.fromEntries(
+  (
+    "Image addEventListener clearTimeout confirm document getSelection localStorage location " +
+    "navigator scrollTo setTimeout window"
+  )
+    .split(" ")
+    .map((name) => [name, "readonly"]),
+);
+
 export default tseslint.config(
   { ignores: ["**/dist/**", "**/coverage/**", "**/node_modules/**", "**/target/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { languageOptions: { globals: nodeGlobals } },
+  { files: ["docs/**/*.js"], languageOptions: { globals: browserGlobals } },
   prettier,
 );
