@@ -239,17 +239,20 @@ convertGold("১ ভরি ৮ আনা", undefined, "gram").value; // "17.496"
 goldPrice("১ ভরি ৮ আনা", { pricePerVori: 150000, makingChargePercent: 10, vatPercent: 5 }).total; // "259875.00"
 ```
 
-**Which profile?** Local unit sizes differ by region, so every result says which profile was used and whether it is verified.
+**Which profile?** Local unit sizes differ by region, so every result names its profile. Its `verified` is true
+only when every unit in that conversion has a published source.
 
-| Kind   | Profile      | What it means                                                                |
-| ------ | ------------ | ---------------------------------------------------------------------------- |
-| land   | `standard`   | 1 কাঠা = 720 sq ft, 1 বিঘা = 20 কাঠা (common in Dhaka). Not yet verified.    |
-| land   | `decimal33`  | 1 বিঘা = 33 শতক (many districts). Not yet verified.                          |
-| land   | `chattogram` | কানি, গণ্ডা, কড়া, ক্রান্তি. Low confidence, check with a local land office. |
-| gold   | `bajus`      | 1 ভরি = 11.664 g (jewellers' convention). Not yet verified.                  |
-| gold   | `tola`       | 1 ভরি = 11.6638038 g (180 grains). Verified.                                 |
-| weight | `standard`   | 1 সের = 80 তোলা, 1 মণ = 40 সের. Not yet verified.                            |
-| weight | `market`     | 1 সের = 1 kg, 1 মণ = 40 kg (trade rounding). Not yet verified.               |
+| Kind   | Profile      | What it means                                                      | Still without a source                   |
+| ------ | ------------ | ------------------------------------------------------------------ | ---------------------------------------- |
+| land   | `standard`   | 1 কাঠা = 720 sq ft, 1 বিঘা = 20 কাঠা (common in Dhaka)             | কাঠা, বিঘা and ছটাক need an official one |
+| land   | `decimal33`  | 1 বিঘা = 33 শতক = 20 কাঠা (Rajshahi, Bogura, Gaibandha and others) | ছটাক                                     |
+| land   | `chattogram` | 1 কানি = 40 শতক = 20 গণ্ডা. A কানি of 160 শতক is used there too    | কড়া, ক্রান্তি                           |
+| gold   | `bajus`      | 1 ভরি = 11.664 g = 16 আনা = 96 রতি                                 | পয়েন্ট                                  |
+| gold   | `tola`       | 1 ভরি = 11.6638038 g (180 grains)                                  |                                          |
+| weight | `standard`   | 1 সের = 80 তোলা, 1 মণ = 40 সের                                     | পোয়া                                    |
+| weight | `market`     | 1 সের = 1 kg, 1 মণ = 40 kg (trade rounding)                        | all                                      |
+
+The sources are in [docs/VERIFY.md](docs/VERIFY.md).
 
 `goldPrice` never ships a price or a VAT rate: you supply both.
 

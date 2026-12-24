@@ -47,7 +47,7 @@ export interface Quantity {
   /** e.g. "৩,৬০০ বর্গফুট". */
   text: string;
   profile: string;
-  /** False when the profile's values have not been checked against an authoritative source. */
+  /** False when the size of a unit used here has not been checked against a published source. */
   verified: boolean;
 }
 
@@ -165,6 +165,7 @@ function quantity(
   r: Resolved,
   id: string,
   value: Q,
+  verified: boolean,
   opts: ConvertOptions<string>,
 ): Quantity {
   const fd = checkFd(opts.fractionDigits, 4);
@@ -178,7 +179,7 @@ function quantity(
     unitBn: def.bn,
     text: `${shown} ${def.bn}`,
     profile: r.profile.name,
-    verified: r.profile.verified,
+    verified,
   };
 }
 
@@ -235,13 +236,21 @@ export function parseMeasure(
   };
 }
 
-function toBase(kind: MeasureKind, r: Resolved, value: NumericInput, from: string | undefined): Q {
+/** The value in the base unit, and the units it was written in. */
+function toBase(
+  kind: MeasureKind,
+  r: Resolved,
+  value: NumericInput,
+  from: string | undefined,
+): { total: Q; units: string[] } {
   if (from === undefined) {
     if (typeof value !== "string")
       throw new TypeError("Give a unit to convert from, or text that includes units");
-    return readMeasure(kind, value, r).total;
+    const { total, parts } = readMeasure(kind, value, r);
+    return { total, units: parts.map((p) => p.unit) };
   }
-  return mul(q(value), r.size(unitId(kind, from)));
+  const id = unitId(kind, from);
+  return { total: mul(q(value), r.size(id)), units: [id] };
 }
 
 function convert<U extends string>(
@@ -252,9 +261,11 @@ function convert<U extends string>(
   opts: ConvertOptions<U>,
 ): Quantity {
   const r = resolve(kind, opts.profile as string | UnitProfile<string> | undefined);
-  const base = toBase(kind, r, value, from);
+  const { total, units } = toBase(kind, r, value, from);
   const toId = unitId(kind, to);
-  return quantity(kind, r, toId, div(base, r.size(toId)), opts as ConvertOptions<string>);
+  const { verified, unverified = [] } = r.profile;
+  const sure = verified && ![...units, toId].some((u) => unverified.includes(u));
+  return quantity(kind, r, toId, div(total, r.size(toId)), sure, opts as ConvertOptions<string>);
 }
 
 /**
@@ -312,7 +323,7 @@ export function formatMeasure(
   }
   const fd = checkFd(opts.fractionDigits, 2);
   const r = resolve(kind, opts.profile);
-  const total = toBase(kind, r, value, unit === null ? undefined : unit);
+  const { total } = toBase(kind, r, value, unit === null ? undefined : unit);
   if (total.n < 0n) throw new RangeError("formatMeasure needs a value of zero or more");
   const ids = [...new Set(opts.into.map((u) => unitId(kind, u)))]
     .map((id) => ({ id, size: r.size(id) }))

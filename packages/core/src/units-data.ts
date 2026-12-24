@@ -1,8 +1,8 @@
 // Unit names, aliases and profiles for land, gold and traditional weight in Bangladesh.
 //
 // Sizes are exact fractions of the base unit (land: square foot, gold and weight: gram), written
-// as "720", "435.6" or "11.664/16". `verified: false` marks values that need a source before anyone
-// relies on them. Nothing here is fetched at runtime.
+// as "720", "435.6" or "11.664/16". `verified: false` and `unverified` mark values that need a source
+// before anyone relies on them. How each value was checked: docs/VERIFY.md. Nothing here is fetched at runtime.
 
 export type MeasureKind = "land" | "gold" | "weight";
 
@@ -29,8 +29,10 @@ export interface UnitProfile<U extends string> {
   description: string;
   /** Exact size of each unit in the base unit (land: square foot; gold and weight: gram). */
   units: Partial<Record<U, string>>;
-  /** False when the values have not been checked against an authoritative source. */
+  /** False when the values have not been checked against a published source. */
   verified: boolean;
+  /** Units of a verified profile that still have no published source. */
+  unverified?: readonly U[];
   /** Where the values come from, or what still needs checking. */
   source: string;
 }
@@ -67,21 +69,24 @@ export const LAND_PROFILES: Readonly<
     description:
       "1 কাঠা = 720 sq ft, 1 ছটাক = 45 sq ft, 1 বিঘা = 20 কাঠা = 14,400 sq ft (common in Dhaka).",
     units: { ...LAND_EXACT, katha: "720", chhatak: "45", bigha: "14400" },
-    verified: false,
+    verified: true,
+    unverified: ["katha", "bigha", "chhatak"],
     source:
-      "Acre, decimal, square metre and hectare are exact. কাঠা, ছটাক and বিঘা are the common Dhaka values and still need checking against an official source.",
+      "Acre, decimal, square metre and hectare are exact. কাঠা and বিঘা are given for Bangladesh by Wikipedia (Katha), and still need an official source.",
   },
   decimal33: {
     name: "decimal33",
     description: "1 বিঘা = 33 শতক and 1 কাঠা = 1.65 শতক (a practice in many districts).",
     units: { ...LAND_EXACT, katha: "718.74", chhatak: "718.74/16", bigha: "14374.8" },
-    verified: false,
+    verified: true,
+    unverified: ["chhatak"],
     source:
-      "Derived from 1 বিঘা = 33 শতক. Needs checking: where it applies, and whether it should be the default.",
+      "Banglapedia, Agrometrology: 1 বিঘা = 33 শতক = 20 কাঠা in Rajshahi, Bogura and Gaibandha, and a 33 শতক বিঘা in Pabna, Kushtia and Mymensingh. Other districts differ.",
   },
   chattogram: {
     name: "chattogram",
-    description: "Regional কানি, গণ্ডা, কড়া and ক্রান্তি, with 1 কানি = 40 শতক.",
+    description:
+      "Regional কানি, গণ্ডা, কড়া and ক্রান্তি, with the small কানি of 40 শতক. A কানি of 160 শতক is also used there.",
     units: {
       ...LAND_EXACT,
       kani: "17424",
@@ -89,9 +94,10 @@ export const LAND_PROFILES: Readonly<
       kora: "17424/80",
       kranti: "17424/240",
     },
-    verified: false,
+    verified: true,
+    unverified: ["kora", "kranti"],
     source:
-      "Low confidence. These regional values must be checked with a local land office before use.",
+      "Banglapedia, Agrometrology: in Chattogram 1 কানি is 160 or 40 শতক, and the গণ্ডা of the small one is 2 শতক. Ask which কানি is meant.",
   },
 });
 
@@ -109,8 +115,10 @@ export const GOLD_PROFILES: Readonly<Record<"bajus" | "tola", UnitProfile<GoldUn
         gram: "1",
         mg: "0.001",
       },
-      verified: false,
-      source: "Common jewellers' value of 11.664 g per ভরি. Needs checking against BAJUS or BSTI.",
+      verified: true,
+      unverified: ["point"],
+      source:
+        "BAJUS prices per ভরি (The Financial Express, August 2026) are whole prices per gram times 11.664, in 8 of 8 cases. আনা and রতি: published jewellers' tables of 0.729 g and 0.1215 g.",
     },
     tola: {
       name: "tola",
@@ -142,8 +150,10 @@ export const WEIGHT_PROFILES: Readonly<Record<"standard" | "market", UnitProfile
         kg: "1000",
         g: "1",
       },
-      verified: false,
-      source: "From the British standard seer of 80 tolas. Needs checking.",
+      verified: true,
+      unverified: ["poa"],
+      source:
+        "The Bengal standard of 1833: 180 grains to the তোলা, 5 তোলা to the ছটাক, 16 ছটাক to the সের, 40 সের to the মণ. Banglapedia also gives 80 তোলা and 40 সের.",
     },
     market: {
       name: "market",
