@@ -1,0 +1,14 @@
+@font-face {
+  font-family: "Anek Bangla";
+  src: url("./anek-bangla-bengali.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: "Anek Bangla";
+  src: url("./anek-bangla-latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-200B, U+200E-206F, U+20AC, U+2190-2193, U+2212;
+}

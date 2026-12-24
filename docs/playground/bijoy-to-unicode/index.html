@@ -23,39 +23,43 @@
   <body>
     <main>
       <header>
-        <h1>Bijoy to Unicode converter</h1>
+        <h1><span lang="bn">বিজয় থেকে ইউনিকোড</span></h1>
         <p lang="bn">
           বিজয় (SutonnyMJ) লেখা বা পুরো Word, Excel ও PowerPoint ফাইল ইউনিকোড বাংলায় রূপান্তর
           করুন।
         </p>
-        <p>Free. Your text and files stay on your computer: nothing is uploaded.</p>
+        <p>
+          Bijoy to Unicode converter. Free, and nothing is uploaded: your text and files stay on
+          your computer.
+        </p>
         <nav>
           <a href="../">All tools</a>
           <a href="../sms-calculator/">SMS calculator</a>
           <a href="../sms-campaign/">SMS campaign checker</a>
           <a href="../customer-voice/">Customer complaints</a>
           <a href="../ai-guard/">Safe text for AI</a>
+          <a href="../application-desk/">Application desk</a>
           <a href="../name-match/">Match names</a>
           <a href="https://github.com/Imnasir-X/bangla-kit">Source code</a>
         </nav>
       </header>
 
       <section>
-        <h2>Paste text</h2>
+        <h2><span lang="bn">লেখা পেস্ট করুন</span> · Paste text</h2>
         <div class="two">
           <div>
-            <label for="bj">Bijoy</label>
+            <label for="bj"><span lang="bn">বিজয় লেখা এখানে দিন</span> · Bijoy</label>
             <textarea id="bj" rows="8" spellcheck="false"></textarea>
           </div>
           <div>
-            <label for="uni">Unicode</label>
+            <label for="uni"><span lang="bn">ইউনিকোড লেখা এখানে আসবে</span> · Unicode</label>
             <textarea id="uni" rows="8" lang="bn" spellcheck="false"></textarea>
           </div>
         </div>
         <div class="actions">
-          <button class="primary" id="copy">Copy Unicode</button>
-          <button id="copyBj">Copy Bijoy</button>
-          <button id="clear">Clear</button>
+          <button class="primary" id="copy"><span lang="bn">ইউনিকোড কপি করুন</span></button>
+          <button id="copyBj"><span lang="bn">বিজয় কপি করুন</span></button>
+          <button id="clear"><span lang="bn">মুছে ফেলুন</span></button>
         </div>
         <p class="hint">
           Type in either box. Pasted text has no font information, so English words in the Bijoy box
@@ -65,7 +69,7 @@
       </section>
 
       <section>
-        <h2>Convert files: Word, Excel and PowerPoint</h2>
+        <h2><span lang="bn">পুরো ফাইল বদলান</span> · Word, Excel and PowerPoint files</h2>
         <label class="drop" id="drop">
           <input type="file" id="file" accept=".docx,.xlsx,.pptx" multiple />
           Choose files or drop them here (.docx, .xlsx, .pptx)<br />
@@ -91,7 +95,11 @@
       </section>
 
       <section>
-        <h2>Please check the result</h2>
+        <h2><span lang="bn">ব্যবহারের আগে মিলিয়ে দেখুন</span> · Please check the result</h2>
+        <p lang="bn">
+          এটা এখনো পরীক্ষামূলক। সনদ, দলিল বা আইনি কাগজ হলে মূল লেখার সঙ্গে মিলিয়ে দেখে তারপর
+          ব্যবহার করুন।
+        </p>
         <p>
           This converter is in beta. Its character table has not been fully checked against the real
           SutonnyMJ font, so read a certificate, a deed or a legal paper against the original before
@@ -159,15 +167,15 @@
         warn("");
       });
       async function copy(button, id) {
-        const label = button.textContent;
+        const label = button.innerHTML; // our own markup, never what was typed
         try {
           await navigator.clipboard.writeText($(id).value);
         } catch {
           $(id).select();
           document.execCommand("copy");
         }
-        button.textContent = "Copied";
-        setTimeout(() => (button.textContent = label), 1200);
+        button.textContent = "কপি হয়েছে";
+        setTimeout(() => (button.innerHTML = label), 1200);
       }
       $("copy").addEventListener("click", (e) => copy(e.currentTarget, "uni"));
       $("copyBj").addEventListener("click", (e) => copy(e.currentTarget, "bj"));

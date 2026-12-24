@@ -103,6 +103,26 @@
         "default": "./dist/guard.cjs"
       }
     },
+    "./papers": {
+      "import": {
+        "types": "./dist/papers.d.ts",
+        "default": "./dist/papers.js"
+      },
+      "require": {
+        "types": "./dist/papers.d.cts",
+        "default": "./dist/papers.cjs"
+      }
+    },
+    "./upazilas": {
+      "import": {
+        "types": "./dist/upazilas.d.ts",
+        "default": "./dist/upazilas.js"
+      },
+      "require": {
+        "types": "./dist/upazilas.d.cts",
+        "default": "./dist/upazilas.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [

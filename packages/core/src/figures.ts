@@ -1,5 +1,6 @@
 import { WORDS_0_99 } from "./data.js";
 import { toEnglishDigits } from "./digits.js";
+import { monthOf, MONTHS } from "./internal/months.js";
 import { add, cmp, make, mul, q, sub, toDecimal } from "./internal/rational.js";
 import type { Q } from "./internal/rational.js";
 import { isValidPhone, parsePhone } from "./phone.js";
@@ -94,22 +95,7 @@ const unitOf = (word: string | undefined): FigureKind | undefined =>
     ? undefined
     : UNITS.find(([w]) => (w.length < 3 ? word === w : word.startsWith(w)))?.[1];
 
-const MONTHS: readonly string[] = [
-  "jan|জানুয়ারি|জানুয়ারী",
-  "feb|ফেব্রুয়ারি|ফেব্রুয়ারী",
-  "mar|মার্চ",
-  "apr|এপ্রিল",
-  "may|মে",
-  "jun|জুন",
-  "jul|জুলাই",
-  "aug|আগস্ট|অগাস্ট",
-  "sep|সেপ্টেম্বর",
-  "oct|অক্টোবর",
-  "nov|নভেম্বর",
-  "dec|ডিসেম্বর",
-].map(nfc);
 const MONTH_WORD = `(${MONTHS.join("|")})[a-z]*`;
-const monthOf = (word: string): number => MONTHS.findIndex((m) => m.split("|").includes(word)) + 1;
 
 type Word = { text: string; from: number; to: number };
 
