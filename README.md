@@ -4,7 +4,7 @@ Accurate Bangla numbers, taka, digits, text and dates, plus the Bangladeshi form
 
 **[Try it in the browser](https://imnasir-x.github.io/bangla-kit/)** · **[Every function, live](https://imnasir-x.github.io/bangla-kit/functions/)**
 
-Free tools, nothing is uploaded: **[Bijoy to Unicode for Word, Excel and PowerPoint](https://imnasir-x.github.io/bangla-kit/bijoy-to-unicode/)** · **[Bangla SMS cost calculator](https://imnasir-x.github.io/bangla-kit/sms-calculator/)** · **[SMS campaign checker](https://imnasir-x.github.io/bangla-kit/sms-campaign/)** · **[Customer complaint reader](https://imnasir-x.github.io/bangla-kit/customer-voice/)** · **[Safe text for AI](https://imnasir-x.github.io/bangla-kit/ai-guard/)** · **[Match names in Bangla and English](https://imnasir-x.github.io/bangla-kit/name-match/)**
+Free tools, nothing is uploaded: **[Bijoy to Unicode for Word, Excel and PowerPoint](https://imnasir-x.github.io/bangla-kit/bijoy-to-unicode/)** · **[Bangla SMS cost calculator](https://imnasir-x.github.io/bangla-kit/sms-calculator/)** · **[SMS campaign checker](https://imnasir-x.github.io/bangla-kit/sms-campaign/)** · **[Customer complaint reader](https://imnasir-x.github.io/bangla-kit/customer-voice/)** · **[Safe text for AI](https://imnasir-x.github.io/bangla-kit/ai-guard/)** · **[Application desk](https://imnasir-x.github.io/bangla-kit/application-desk/)** · **[Match names in Bangla and English](https://imnasir-x.github.io/bangla-kit/name-match/)**
 
 ![The Bijoy converter turning old text into Unicode, and the SMS calculator halving the cost of a message](docs/demo.gif)
 
@@ -23,6 +23,7 @@ Free tools, nothing is uploaded: **[Bijoy to Unicode for Word, Excel and PowerPo
 | `bangla-kit/campaign`            | Check the cost and the numbers of an SMS list           |
 | `bangla-kit/messages`            | Read customer messages in Bangla, Banglish and English  |
 | `bangla-kit/guard`               | Hide private details from an AI, and check its figures  |
+| `bangla-kit/papers`              | Compare names and birth dates across a person's papers  |
 | [`bangla-kit-mcp`](packages/mcp) | MCP server with 34 tools                                |
 | [Python](packages/python)        | Names, SMS, Bijoy files, numbers, taka, phone, NID      |
 | [PHP](packages/php)              | The same                                                |
@@ -321,6 +322,7 @@ have had. There is a matching [skill](skills/bangla-amount-check/SKILL.md) you c
 | `checkCampaign(rows, opts)` from `bangla-kit/campaign`                                                           | Cost of an SMS list or log, wrong and repeated numbers, cheaper texts, and the templates that waste the most. It checks how a number is written, not whether it is in use                                                      |
 | `readMessages(messages, pack)` from `bangla-kit/messages`                                                        | What a list of customer messages is about, with counts, examples and what was not understood. Also `createMessageReader`, `extendPack`, `soundKey`. **Beta**                                                                   |
 | `hideDetails(text, opts?)`, `restoreDetails(text, found)`, `checkAnswer(source, answer)` from `bangla-kit/guard` | Take private details out before an AI sees a text, put them back after, and compare the figures in its answer with the source. **Beta**                                                                                        |
+| `comparePapers(kind, values)`, `readDate(text)` from `bangla-kit/papers`                                         | Compare one name or birth date across the NID, birth certificate and other papers, and mark the letters that differ. It cannot say which paper is right. **Beta**                                                              |
 | `convertOffice(file, opts?)` from `bangla-kit/office`                                                            | Bijoy .docx, .xlsx or .pptx to Unicode, with the words and places to check. **Beta**                                                                                                                                           |
 | `bijoyToUnicode` / `unicodeToBijoy` / `detectBanglaEncoding` / `repairBanglaText`                                | Legacy Bijoy (SutonnyMJ) text to Unicode and back, detect the encoding, best-effort repair of pasted PDF text. **Beta**, see docs/bijoy.md                                                                                     |
 | `fromWords(s)`                                                                                                   | Bangla number words back to an exact number, and cheque-style taka and poisha: "এক হাজার টাকা পঞ্চাশ পয়সা মাত্র" gives "1000.50"                                                                                              |

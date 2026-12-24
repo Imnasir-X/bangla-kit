@@ -103,6 +103,16 @@
         "default": "./dist/guard.cjs"
       }
     },
+    "./papers": {
+      "import": {
+        "types": "./dist/papers.d.ts",
+        "default": "./dist/papers.js"
+      },
+      "require": {
+        "types": "./dist/papers.d.cts",
+        "default": "./dist/papers.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [

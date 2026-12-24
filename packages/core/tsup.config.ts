@@ -12,6 +12,7 @@ export default defineConfig([
       "src/campaign.ts",
       "src/messages.ts",
       "src/guard.ts",
+      "src/papers.ts",
     ],
     format: ["esm", "cjs"],
     dts: true,
