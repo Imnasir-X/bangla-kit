@@ -1,5 +1,18 @@
 # bangla-kit-mcp
 
+## 0.4.0
+
+### Minor Changes
+
+- e363937: `--only names,sms` loads only the groups or tools you name, so the tool list takes less of the assistant's memory. Without it, all 34 tools load as before.
+
+### Patch Changes
+
+- e363937: Land, gold and weight: `verified` now answers for the units in each conversion, not for a whole profile, and the values were checked against published sources. An acre, a ভরি or a মণ is now `verified: true`. A কাঠা of 720 square feet, a পয়েন্ট and a পোয়া are still `false`. No size changed.
+- Updated dependencies [e363937]
+- Updated dependencies [e363937]
+  - bangla-kit@0.6.0
+
 ## 0.3.2
 
 ### Patch Changes
