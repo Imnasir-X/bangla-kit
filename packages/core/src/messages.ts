@@ -66,7 +66,6 @@ export interface MessageReader {
 }
 
 const CACHE = 200_000;
-const NOTHING: ReadonlySet<string> = new Set();
 
 /** Verbs with "not" written on the end: আসেনি, korini, asena. */
 const JOINED_NOT = /(?:\u09C7|\u09BF|ই|\u09DF|\u09AF\u09BC)(?:নি|না|নাই)$|[eiy]n(?:a|i|ai)$/;
@@ -85,7 +84,7 @@ export function createMessageReader(pack: TopicPack): MessageReader {
     for (const raw of list.split(",")) {
       const word = clean(raw.trim());
       const parts = word.split(/\s+/);
-      if (parts.length > 1) phrases.push({ idea, keys: parts.map(soundKey) });
+      if (parts.length > 1) phrases.push({ idea, keys: parts.map((p) => soundKey(p) || p) });
       else if (word.endsWith("*")) stems.push({ key: soundKey(word), idea });
       else {
         put(word, idea);
@@ -175,7 +174,10 @@ export function createMessageReader(pack: TopicPack): MessageReader {
     read(message) {
       if (typeof message !== "string") throw new TypeError("read expects a string");
       const tokens = tokenize(message);
-      const parts = tokens.map((t) => (/^\d+$/.test(t.text) ? NOTHING : partsOf(t.text)));
+      const parts = tokens.map((t) =>
+        // A number has no sound: "1 bar" needs the same 1.
+        /^\d+$/.test(t.text) ? new Set(partKeys.filter((k) => k === t.text)) : partsOf(t.text),
+      );
       for (const [i, own] of parts.entries())
         for (const start of own)
           for (const p of starts.get(start) ?? [])

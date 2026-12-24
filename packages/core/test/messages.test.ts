@@ -47,6 +47,28 @@ describe("soundKey", () => {
 });
 
 describe("reading a message", () => {
+  it.each([
+    "নেট কিনতে চাই",
+    "ami net kinte chai",
+    "কিন্তু নেট ব্যবহার করি",
+    "বন্ধু সিগন্যাল দেখো",
+    "kal internet nilam",
+    "নেট করছি",
+  ])("does not take a common word for a complaint: %s", (text) => {
+    expect(topics(text)).toEqual([]);
+  });
+
+  it("still reads the complaint beside a common word", () => {
+    expect(topics("কিন্তু নেট পাই না")).toEqual(["slow-data"]);
+    expect(topics("নেট পাই না")).toEqual(["slow-data"]);
+    expect(topics("টাওয়ার নাই")).toEqual(["signal"]);
+    expect(topics("সিম কাজ করে না")).toEqual(["sim"]);
+    expect(topics("only one bar of signal")).toEqual(["signal"]);
+    expect(topics("only 1 bar of signal")).toEqual(["signal"]);
+    expect(topics("সিগন্যাল ১ bar")).toEqual(["signal"]);
+    expect(topics("signal 4 bar")).toEqual([]);
+  });
+
   it("reads one complaint in any spelling the same way", () => {
     for (const m of ["টাকা কেটে নিছে", "taka kete nise", "tk kete nilo", "You cut my money"])
       expect(topics(m)).toEqual(["money-cut"]);

@@ -3,504 +3,266 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>bangla-kit playground</title>
+    <title>Bangla Kit: free tools for Bangla text, SMS and customer messages | বাংলা কিট</title>
     <meta
       name="description"
-      content="Try bangla-kit in your browser: Bangla number words, taka cheque text, lakh formatting, the Bangladesh calendar, phone, NID and district checks."
+      content="Free tools that read, check and fix Bangla text: customer complaints, SMS campaigns, safe text for AI, Bijoy to Unicode and name matching. Nothing is uploaded. বাংলা লেখার ফ্রি টুল।"
     />
+    <link rel="canonical" href="https://imnasir-x.github.io/bangla-kit/" />
+    <meta
+      property="og:title"
+      content="Bangla Kit: free tools that read, check and fix Bangla text"
+    />
+    <meta
+      property="og:description"
+      content="Customer complaints, SMS campaigns, safe text for AI, old Bijoy files and names. Free, in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://imnasir-x.github.io/bangla-kit/" />
+    <meta property="og:image" content="https://imnasir-x.github.io/bangla-kit/og/home.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./home.css" />
   </head>
   <body>
-    <main>
-      <header>
-        <h1>bangla-kit playground</h1>
-        <p>
-          Bangla numbers, taka, dates, times and Bangladeshi form fields, done right. Everything
-          runs in your browser with the real library.
-        </p>
-        <nav>
-          <a href="./bijoy-to-unicode/">Bijoy to Unicode</a>
-          <a href="./sms-calculator/">SMS calculator</a>
-          <a href="./sms-campaign/">SMS campaign checker</a>
-          <a href="./customer-voice/">Customer complaints</a>
-          <a href="./ai-guard/">Safe text for AI</a>
-          <a href="./name-match/">Match names</a>
-          <a href="./review/">Help check the data</a>
-          <a href="https://github.com/Imnasir-X/bangla-kit">GitHub</a>
-          <a href="https://www.npmjs.com/package/bangla-kit">npm</a>
-          <a href="https://www.npmjs.com/package/bangla-kit-mcp">MCP server</a>
-        </nav>
-      </header>
-
-      <section>
-        <h2>Number and taka</h2>
-        <div class="row">
-          <div>
-            <label for="num">Number (English or Bangla digits, commas allowed)</label>
-            <input id="num" value="1250000.75" inputmode="decimal" />
-          </div>
-          <div>
-            <label for="style">Style</label>
-            <select id="style">
-              <option value="formal">Formal (এক শত, লক্ষ)</option>
-              <option value="colloquial">Colloquial (একশো, লাখ)</option>
-            </select>
+    <div class="band top">
+      <nav class="bar">
+        <b>Bangla Kit</b>
+        <a href="#tools">Tools</a>
+        <a href="#developers">For developers</a>
+        <a href="https://github.com/Imnasir-X/bangla-kit">GitHub</a>
+      </nav>
+      <div class="hero">
+        <div>
+          <h1 lang="bn">বাংলা লেখা পড়ে, যাচাই করে, ঠিক করে</h1>
+          <p class="lead">Free tools that read, check and fix Bangla text.</p>
+          <p class="sub">
+            For customer messages, SMS campaigns, old Bijoy files and lists of names. They work in
+            your browser, so nothing you paste is uploaded.
+          </p>
+          <div class="actions">
+            <a class="button" href="#tools">See the tools</a>
+            <a class="button line" href="#developers">Use it in your code</a>
           </div>
         </div>
-        <dl id="numOut"></dl>
-      </section>
+        <div class="try">
+          <label for="message">Try it: write what a customer might send</label>
+          <textarea id="message" rows="3">
+ভাই আমার নম্বর ০১৭০০০০০০০১। ৯৯ টাকার প্যাক কিনলাম, টাকা কেটে নিছে কিন্তু নেট পাই না</textarea>
+          <div class="pick" id="pick" role="group" aria-label="Examples">
+            <button type="button" aria-pressed="true">বাংলা</button>
+            <button type="button" aria-pressed="false">Banglish</button>
+            <button type="button" aria-pressed="false">English</button>
+          </div>
+          <dl class="answers" aria-live="polite">
+            <div>
+              <dt>The complaint</dt>
+              <dd id="topics">
+                <mark>Slow or no internet</mark> <mark>Money taken from the balance</mark>
+              </dd>
+            </div>
+            <div>
+              <dt>Safe to give to an AI</dt>
+              <dd id="safe">
+                ভাই আমার নম্বর <mark>[PHONE_1]</mark>। ৯৯ টাকার প্যাক কিনলাম, টাকা কেটে নিছে কিন্তু
+                নেট পাই না
+              </dd>
+            </div>
+            <div>
+              <dt>Sent as an SMS</dt>
+              <dd id="sms">2 SMS for 83 characters</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
 
-      <section>
-        <h2>Read an amount</h2>
-        <div class="row">
+    <main class="band" id="tools" style="max-width: none; margin: 0">
+      <h2>Tools for a business</h2>
+
+      <article class="tool">
+        <div>
+          <h3><a href="./customer-voice/">Customer complaint reader</a></h3>
+          <p lang="bn">হাজার হাজার মেসেজ থেকে জানুন, গ্রাহক কী নিয়ে অভিযোগ করছেন।</p>
+          <p>
+            Counts what people complain about, however they spell it. Built first for mobile
+            operators.
+          </p>
+          <a class="go" href="./customer-voice/">Read your messages</a>
+        </div>
+        <div class="change">
           <div>
-            <label for="words">Bangla words, ১২ লাখ ৫০ হাজার, 1.5 crore, ৳ ২.৫ কোটি টাকা</label>
-            <input id="words" value="১২ লাখ ৫০ হাজার টাকা" />
+            <small>Three customers wrote</small><span id="v1">টাকা কেটে নিছে</span><br /><span
+              id="v2"
+              >taka kete nise</span
+            ><br /><span id="v3">my balance was deducted</span>
+          </div>
+          <div>
+            <small>The report says</small>Money taken from the balance<strong>3 customers</strong>
           </div>
         </div>
-        <dl id="wordsOut"></dl>
-      </section>
+      </article>
 
-      <section>
-        <h2>Dates and times</h2>
-        <div class="row">
+      <article class="tool">
+        <div>
+          <h3><a href="./sms-campaign/">SMS campaign checker</a></h3>
+          <p lang="bn">পাঠানোর আগেই দেখুন কোথায় টাকা নষ্ট হচ্ছে।</p>
+          <p>Finds messages that cost double, wrong numbers and repeated rows in an Excel list.</p>
+          <a class="go" href="./sms-campaign/">Check a campaign</a>
+        </div>
+        <div class="change">
           <div>
-            <label for="date">Gregorian date</label>
-            <input id="date" type="date" />
+            <small>To 10,000 people, as written</small
+            ><span id="s1"
+              >Dear customer, get <mark class="bad">৳</mark>50 cashback on a
+              <mark class="bad">৳</mark>299 recharge today only. Dial *121# to check the
+              offer.</span
+            ><strong>20,000 SMS</strong>
           </div>
           <div>
-            <label for="time">Time</label>
-            <input id="time" type="time" value="16:30" />
+            <small>With Tk in place of the ৳ sign</small
+            ><span id="s2"
+              >Dear customer, get <mark>Tk</mark> 50 cashback on a <mark>Tk</mark> 299 recharge
+              today only. Dial *121# to check the offer.</span
+            ><strong>10,000 SMS</strong>
           </div>
         </div>
-        <dl id="dateOut"></dl>
-        <div class="row" style="margin-top: 18px">
+      </article>
+
+      <article class="tool">
+        <div>
+          <h3><a href="./ai-guard/">Safe text for AI</a></h3>
+          <p lang="bn">এআই-কে দেওয়ার আগে গ্রাহকের ফোন আর এনআইডি নম্বর লুকান।</p>
+          <p>
+            Hides private numbers before the AI sees them, then checks the amounts in its answer.
+          </p>
+          <a class="go" href="./ai-guard/">Make a text safe</a>
+        </div>
+        <div class="change">
           <div>
-            <label for="bdate">Bangla date to Gregorian</label>
-            <input id="bdate" value="১ বৈশাখ ১৪৩৩" />
+            <small>What the AI gets</small
+            ><span id="g1">ফোন <mark>[PHONE_1]</mark>, বিল ৳১,২৫০</span>
+          </div>
+          <div>
+            <small>What the AI wrote, checked</small
+            ><span id="g2">আপনার বিল <mark class="bad">এক হাজার পাঁচশত</mark> টাকা</span
+            ><strong>The bill was ৳১,২৫০</strong>
           </div>
         </div>
-        <dl id="bdateOut"></dl>
-      </section>
+      </article>
 
-      <section>
-        <h2>Mobile number</h2>
-        <div class="row">
-          <div>
-            <label for="phone">Any format: 01712-345678, +880 1712 345678, ০১৭১২৩৪৫৬৭৮</label>
-            <input id="phone" value="+880 1712-345678" inputmode="tel" />
-          </div>
-        </div>
-        <dl id="phoneOut"></dl>
-      </section>
-
-      <section>
-        <h2>ID and account numbers</h2>
-        <div class="row">
-          <div>
-            <label for="idVal">Value</label>
-            <input id="idVal" value="19902691234567890" />
-          </div>
-          <div>
-            <label for="idKind">Kind</label>
-            <select id="idKind">
-              <option value="nid">NID</option>
-              <option value="tin">e-TIN</option>
-              <option value="bin">VAT BIN</option>
-              <option value="postcode">Postcode</option>
-              <option value="bkash">bKash</option>
-              <option value="nagad">Nagad</option>
-              <option value="upay">Upay</option>
-              <option value="rocket">Rocket</option>
-            </select>
-          </div>
-        </div>
-        <dl id="idOut"></dl>
-      </section>
-
-      <section>
-        <h2>District lookup</h2>
-        <div class="row">
-          <div>
-            <label for="dist">English, Bangla or old spelling (Comilla, Bogra, যশোর)</label>
-            <input id="dist" value="Comilla" />
-          </div>
-        </div>
-        <dl id="distOut"></dl>
-      </section>
-
-      <section>
-        <h2>Text health check</h2>
-        <div class="row">
-          <div>
-            <label for="hc"
-              >Paste Bangla text. The sample hides a zero-width space and a misplaced reph.</label
-            >
-            <textarea id="hc" rows="2"></textarea>
-          </div>
-        </div>
-        <dl id="hcOut"></dl>
-        <ul id="hcIssues" class="issues"></ul>
-      </section>
-
-      <section>
-        <h2>SMS counter</h2>
-        <div class="row">
-          <div>
-            <label for="sms">Message</label>
-            <textarea id="sms" rows="3"></textarea>
-          </div>
-          <div>
-            <label for="smsCost">Cost per SMS (taka)</label>
-            <input id="smsCost" value="0.25" inputmode="decimal" />
-            <label for="smsRcpt" style="margin-top: 8px">Recipients</label>
-            <input id="smsRcpt" value="1000" inputmode="numeric" />
-          </div>
-        </div>
-        <dl id="smsOut"></dl>
-      </section>
-
-      <section>
-        <h2>Land, gold and weight</h2>
-        <div class="row">
-          <div>
-            <label for="unitKind">Kind</label>
-            <select id="unitKind">
-              <option value="land">Land (জমি)</option>
-              <option value="gold">Gold (স্বর্ণ)</option>
-              <option value="weight">Weight (ওজন)</option>
-            </select>
-            <label for="unitProfile" style="margin-top: 8px">Which profile?</label>
-            <select id="unitProfile"></select>
-          </div>
-          <div>
-            <label for="unitVal">Value, with units</label>
-            <input id="unitVal" value="২ বিঘা ৫ কাঠা" />
-            <label for="unitTo" style="margin-top: 8px">Convert to</label>
-            <input id="unitTo" value="sqft" />
-          </div>
-        </div>
-        <dl id="unitOut"></dl>
-        <p class="hint">
-          Local unit sizes differ by region. Check the profile before relying on a result.
-        </p>
-      </section>
-
-      <section>
-        <h2>Romanise and slugs</h2>
-        <label for="rom">Bangla text</label>
-        <input id="rom" />
-        <dl id="romOut"></dl>
-      </section>
-
-      <section>
-        <h2>Bijoy to Unicode <span class="hint">(beta)</span></h2>
-        <div class="row">
-          <div>
-            <label for="bj">Bijoy / SutonnyMJ text</label>
-            <textarea id="bj" rows="3"></textarea>
-          </div>
-          <div>
-            <label for="uni">Unicode Bangla</label>
-            <textarea id="uni" rows="3"></textarea>
-          </div>
-        </div>
-        <dl id="bjOut"></dl>
-        <p class="hint">
-          Old Word files and PDFs look like <code>Avgvi †mvbvi evsjv</code>. Paste either side. The
-          glyph table is not yet verified against the real font.
-        </p>
-      </section>
-
-      <section>
-        <h2>Use it</h2>
-        <pre>npm install bangla-kit</pre>
-        <p>Or give Claude, Cursor or any MCP client the same functions as tools:</p>
-        <pre>
-{
-  "mcpServers": {
-    "bangla-kit": { "command": "npx", "args": ["-y", "bangla-kit-mcp"] }
-  }
-}</pre>
-      </section>
-
-      <footer>MIT licensed. Found a wrong word? Open an issue on GitHub with a source.</footer>
+      <ul class="more">
+        <li>
+          <a href="./bijoy-to-unicode/">Bijoy to Unicode</a
+          ><span
+            ><span id="b1">Avgvi †mvbvi evsjv</span> becomes <mark id="b2">আমার সোনার বাংলা</mark>,
+            also in Word, Excel and PowerPoint files</span
+          >
+        </li>
+        <li>
+          <a href="./name-match/">Match names</a
+          ><span
+            ><span id="n1">Mohammad Rahim Uddin</span> and <span id="n2">মোঃ রহিম উদ্দীন</span> are
+            <mark>the same name</mark></span
+          >
+        </li>
+        <li>
+          <a href="./sms-calculator/">SMS calculator</a
+          ><span>How many SMS one text needs, and why</span>
+        </li>
+        <li>
+          <a href="./functions/">Every function, live</a
+          ><span
+            >Taka in words, the Bangla calendar, land and gold units, districts, NID and phone
+            checks</span
+          >
+        </li>
+      </ul>
     </main>
 
+    <div class="band dev" id="developers">
+      <h2>For developers</h2>
+      <div class="two">
+        <div>
+          <p>
+            Every tool here is built on one open-source TypeScript library. It has no dependencies,
+            needs no API key and works offline.
+          </p>
+          <div class="links">
+            <a href="https://github.com/Imnasir-X/bangla-kit">Source and guide</a>
+            <a href="https://www.npmjs.com/package/bangla-kit">npm package</a>
+            <a href="https://www.npmjs.com/package/bangla-kit-mcp">MCP server, for AI assistants</a>
+            <a href="./functions/">Try every function</a>
+          </div>
+        </div>
+        <pre tabindex="0"><code>npm install bangla-kit
+
+import { toTaka } from "bangla-kit";
+
+toTaka(1250);
+// <span id="d1">এক হাজার দুই শত পঞ্চাশ টাকা মাত্র</span></code></pre>
+      </div>
+    </div>
+
+    <div class="band plain">
+      <h2>How far to trust it</h2>
+      <p>
+        These tools use word lists and fixed rules, so the same text always gives the same answer.
+        They make mistakes. The pages for complaints and for AI say how they scored on examples we
+        wrote ourselves, and what they cannot do.
+      </p>
+      <p>
+        Do you read Bangla well? <a href="./review/">Help check our word lists</a>. It takes about
+        ten minutes and no coding.
+      </p>
+    </div>
+
     <script type="module">
-      import * as bk from "./lib/index.js";
+      import { smsInfo } from "./lib/index.js";
+      import { hideDetails } from "./lib/guard.js";
+      import { createMessageReader, TELCO_PACK } from "./lib/messages.js";
 
       const $ = (id) => document.getElementById(id);
-      const esc = (s) =>
-        String(s).replace(
-          /[&<>"]/g,
-          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+      const reader = createMessageReader(TELCO_PACK);
+      const label = new Map(TELCO_PACK.topics.map((t) => [t.id, t.label]));
+      const EXAMPLES = [
+        $("message").defaultValue,
+        "vai amar number 01700000001. 99 takar pack kinlam, taka kete nise kintu net pai na",
+        "My number is 01700000001. I bought a 99 taka pack, the money was cut but there is no internet",
+      ];
+      const mark = (text) => {
+        const m = document.createElement("mark");
+        m.textContent = text;
+        return m;
+      };
+
+      function show() {
+        const text = $("message").value;
+        const { topics, praise } = reader.read(text);
+        $("topics").replaceChildren(
+          ...(topics.length
+            ? topics.flatMap((t) => [mark(label.get(t.id)), " "])
+            : [praise ? "None. It says something good" : "None that it knows"]),
         );
-      function show(id, rows) {
-        $(id).innerHTML = rows
-          .map(([k, v, cls]) => `<dt>${esc(k)}</dt><dd class="${cls ?? ""}">${esc(v)}</dd>`)
-          .join("");
+        $("safe").replaceChildren(
+          ...hideDetails(text)
+            .text.split(/(\[[A-Z]+_\d+\])/)
+            .map((part, i) => (i % 2 ? mark(part) : part)),
+        );
+        const { segments, characters } = smsInfo(text);
+        $("sms").textContent = `${segments} SMS for ${characters} characters`;
+        [...$("pick").children].forEach((b, i) =>
+          b.setAttribute("aria-pressed", String(text === EXAMPLES[i])),
+        );
       }
-      function attempt(id, fn) {
-        try {
-          show(id, fn());
-        } catch (e) {
-          show(id, [["Error", e.message, "bad"]]);
-        }
-      }
-
-      function num() {
-        attempt("numOut", () => {
-          const n = $("num").value;
-          const colloquial = $("style").value === "colloquial";
-          const o = colloquial ? { hundred: "colloquial", lakh: "লাখ" } : {};
-          return [
-            ["In words", bk.toWords(n, o)],
-            ["Taka (cheque)", bk.toTaka(n, o)],
-            ["Lakh grouping", bk.formatLakh(n)],
-            ["Bangla digits", bk.formatLakh(n, { digits: "bn" })],
-            ["Short", bk.compactNumber(n)],
-          ];
-        });
-      }
-      function words() {
-        attempt("wordsOut", () => {
-          const v = bk.parseAmount($("words").value).value;
-          return [
-            ["Number", bk.formatLakh(v)],
-            ["Short", bk.compactNumber(v)],
-            ["Taka", bk.toTaka(v)],
-          ];
-        });
-      }
-      function date() {
-        attempt("dateOut", () => {
-          const d = bk.toBanglaDate($("date").value);
-          const iso = $("date").value;
-          const [y, mo, da] = iso.split("-").map(Number);
-          const [h, mi] = $("time").value.split(":").map(Number);
-          const when = { year: y, month: mo, day: da, hour: h, minute: mi };
-          return [
-            [
-              "In Bangla",
-              bk.formatGregorianDate(iso, { weekday: true }) +
-                ", " +
-                bk.formatTime($("time").value),
-            ],
-            ["Spoken", bk.formatTime($("time").value, { style: "words" })],
-            ["From now", bk.relativeTime(when)],
-            ["Bangla calendar", d.formatted],
-            ["Month", d.monthName],
-            ["Season", d.season],
-            ["Weekday", d.weekday],
-          ];
-        });
-      }
-      function bdate() {
-        attempt("bdateOut", () => {
-          const g = bk.fromBanglaDate($("bdate").value);
-          return [
-            ["Gregorian", g.iso],
-            ["In Bangla", `${g.weekday}, ${g.formatted}`],
-          ];
-        });
-      }
-      function hc() {
-        attempt("hcOut", () => {
-          const t = $("hc").value;
-          const r = bk.checkBangla(t);
-          const list = $("hcIssues");
-          list.innerHTML = r.issues
-            .map(
-              (i) =>
-                `<li class="sev-${i.severity}"><b>${esc(i.code)}</b>at ${i.index}: ${esc(i.message)}${i.fix !== undefined ? " Fix: " + esc(JSON.stringify(i.fix)) : ""}</li>`,
-            )
-            .join("");
-          return [
-            ["Result", r.ok ? "Looks clean" : "Problems found", r.ok ? "ok" : "bad"],
-            ["Repaired", bk.normalizeBangla(t)],
-            ["Search key", bk.banglaSearchKey(t)],
-            ["Loose key", bk.banglaSearchKey(t, { loose: true })],
-            ["Characters", `${r.stats.graphemes} seen, ${t.length} in .length`],
-          ];
-        });
-      }
-      function sms() {
-        attempt("smsOut", () => {
-          const r = bk.smsInfo($("sms").value, {
-            costPerSegment: $("smsCost").value,
-            recipients: Number($("smsRcpt").value),
-          });
-          return [
-            [
-              "Encoding",
-              r.encoding === "UCS-2" ? "UCS-2 (Unicode, 70 per SMS)" : "GSM-7 (160 per SMS)",
-            ],
-            ["Segments", `${r.segments} SMS, ${r.remaining} left in the last one`],
-            ["Characters", `${r.characters} (${r.units} units)`],
-            [
-              "Forced Unicode by",
-              r.nonGsmChars.length ? r.nonGsmChars.slice(0, 12).join(" ") : "nothing",
-            ],
-            ["Total cost", "৳ " + bk.formatLakh(r.cost, { digits: "bn" })],
-          ];
-        });
-      }
-      const UNIT_DEFAULTS = {
-        land: ["২ বিঘা ৫ কাঠা", "sqft"],
-        gold: ["১ ভরি ৮ আনা", "gram"],
-        weight: ["২ মণ ১০ সের", "kg"],
-      };
-      const UNIT_PROFILES = {
-        land: Object.keys(bk.LAND_PROFILES),
-        gold: Object.keys(bk.GOLD_PROFILES),
-        weight: Object.keys(bk.WEIGHT_PROFILES),
-      };
-      function units() {
-        attempt("unitOut", () => {
-          const kind = $("unitKind").value;
-          const profile = $("unitProfile").value;
-          const to = $("unitTo").value.trim();
-          const convert = { land: bk.convertLand, gold: bk.convertGold, weight: bk.convertWeight }[
-            kind
-          ];
-          const r = convert($("unitVal").value, undefined, to, { profile });
-          const p = parseMeasure($("unitVal").value, kind, profile);
-          return [
-            ["Result", r.text],
-            ["Exact", `${r.value} ${r.unit}`],
-            [
-              "Profile",
-              `${r.profile}${r.verified ? " (verified)" : " (not yet verified)"}`,
-              r.verified ? "ok" : "bad",
-            ],
-            ["Total in " + p.baseUnit, p.total],
-          ];
-        });
-      }
-      function parseMeasure(text, kind, profile) {
-        return bk.parseMeasure(text, kind, { profile });
-      }
-      function rom() {
-        attempt("romOut", () => {
-          const v = $("rom").value;
-          const slug = (o) => {
-            try {
-              return bk.slugify(v, o);
-            } catch (e) {
-              return e.message;
-            }
-          };
-          return [
-            ["Simple", bk.romanize(v)],
-            ["ISO 15919-based", bk.romanize(v, { scheme: "iso" })],
-            ["Slug", slug({})],
-            ["Slug (Bangla kept)", slug({ keepBangla: true })],
-            ["If taken", slug({ existing: [slug({})] })],
-          ];
-        });
-      }
-      function bijoy(from) {
-        attempt("bjOut", () => {
-          if (from === "bj") $("uni").value = bk.bijoyToUnicode($("bj").value);
-          else $("bj").value = bk.unicodeToBijoy($("uni").value);
-          const g = bk.detectBanglaEncoding($("bj").value);
-          const r = bk.repairBanglaText($("bj").value);
-          return [
-            [
-              "Detected (left box)",
-              `${g.encoding} (${Math.round(g.bijoyScore * 100)}% Bijoy words)`,
-            ],
-            ["Auto repair of left box", `${r.mode}${r.changed ? "" : ", nothing to change"}`],
-          ];
-        });
-      }
-      function phone() {
-        attempt("phoneOut", () => {
-          const v = $("phone").value;
-          const p = bk.parsePhone(v);
-          return [
-            ["Valid", "Yes", "ok"],
-            ["E.164", p.e164],
-            ["Display", bk.formatPhone(v)],
-            ["Bangla", bk.formatPhone(v, { digits: "bn" })],
-            ["Operator (by prefix)", p.operator],
-          ];
-        });
-      }
-      function id() {
-        attempt("idOut", () => {
-          const kind = $("idKind").value;
-          const v = $("idVal").value;
-          let ok;
-          const rows = [];
-          if (kind === "nid") {
-            const n = bk.parseNid(v);
-            ok = !!n;
-            if (n) {
-              rows.push(["Kind", n.kind]);
-              if (n.birthYear) rows.push(["Birth year", n.birthYear]);
-            }
-          } else if (kind === "tin") ok = bk.isValidTin(v);
-          else if (kind === "bin") ok = bk.isValidBin(v);
-          else if (kind === "postcode") ok = bk.isValidPostcode(v);
-          else ok = bk.isValidWalletNumber(v, kind);
-          return [
-            ["Format", ok ? "Valid" : "Not valid", ok ? "ok" : "bad"],
-            ...rows,
-            ["Note", "Format check only, not a registry lookup"],
-          ];
-        });
-      }
-      function dist() {
-        attempt("distOut", () => {
-          const d = bk.findDistrict($("dist").value);
-          if (!d) return [["Result", "No match", "bad"]];
-          return [
-            ["District", d.en],
-            ["বাংলা", d.bn],
-            ["Division", d.division],
-          ];
-        });
-      }
-
-      $("date").value = new Date().toISOString().slice(0, 10);
-      const wire = (ids, fn) => {
-        for (const i of ids) $(i).addEventListener("input", fn);
-        fn();
-      };
-      wire(["num", "style"], num);
-      wire(["words"], words);
-      wire(["date", "time"], date);
-      wire(["bdate"], bdate);
-      $("hc").value = "র্যাব\u200B বাড়ি ক্ষমা";
-      wire(["hc"], hc);
-      $("sms").value = "আপনার OTP কোড 482913। ৫ মিনিটের মধ্যে ব্যবহার করুন।";
-      wire(["sms", "smsCost", "smsRcpt"], sms);
-      const fillProfiles = () => {
-        const kind = $("unitKind").value;
-        $("unitProfile").innerHTML = UNIT_PROFILES[kind]
-          .map((n) => `<option>${n}</option>`)
-          .join("");
-      };
-      $("unitKind").addEventListener("change", () => {
-        const [v, t] = UNIT_DEFAULTS[$("unitKind").value];
-        $("unitVal").value = v;
-        $("unitTo").value = t;
-        fillProfiles();
-        units();
-      });
-      fillProfiles();
-      wire(["unitVal", "unitTo", "unitProfile"], units);
-      $("rom").value = "আমার সোনার বাংলা";
-      wire(["rom"], rom);
-      $("bj").value = "Avgvi †mvbvi evsjv";
-      $("bj").addEventListener("input", () => bijoy("bj"));
-      $("uni").addEventListener("input", () => bijoy("uni"));
-      bijoy("bj");
-      wire(["phone"], phone);
-      wire(["idVal", "idKind"], id);
-      wire(["dist"], dist);
+      $("message").addEventListener("input", show);
+      [...$("pick").children].forEach((b, i) =>
+        b.addEventListener("click", () => {
+          $("message").value = EXAMPLES[i];
+          show();
+        }),
+      );
+      show();
     </script>
   </body>
 </html>

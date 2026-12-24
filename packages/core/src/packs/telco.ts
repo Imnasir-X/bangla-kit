@@ -8,8 +8,7 @@ import type { TopicPack } from "../messages.js";
 export const TELCO_PACK: TopicPack = {
   id: "telco",
   words: {
-    NETWORK:
-      "নেটওয়ার্ক, network, signal, সিগন্যাল, টাওয়ার, tower, coverage, bars, reception, নেট পাই না, টাওয়ার নাই",
+    NETWORK: "নেটওয়ার্ক, network, signal, সিগন্যাল, টাওয়ার, tower, coverage, bars, reception",
     NET: "নেট, net, internet, ইন্টারনেট, 4g, 5g, 3g, youtube, facebook, wifi, 2g, browse, browsing, ভিডিও, video, page, ব্রাউজ",
     DATA: "mb, gb, এমবি, জিবি, data, ডাটা, ডেটা, megabyte, internet pack, ইন্টারনেট প্যাক",
     PACK: "pack, প্যাক, package, প্যাকেজ, bundle, বান্ডেল",
@@ -30,7 +29,7 @@ export const TELCO_PACK: TopicPack = {
     REASON: "কারণ, karon, reason, অকারণে",
     LEAVE:
       "চলে যায়, চলে গেছে, chole jay, chole gese, gone, disappear*, উধাও, নাই হয়ে, gayeb, গায়েব, উধাও, vanish*, zero, জিরো, শূন্য, chole jai, missing, হাওয়া",
-    LOW: "কম, kom, low, কমে, kome",
+    LOW: "কম, kom, low, কমে, kome, one bar, 1 bar",
     MUCH: "বেশি, beshi, beshy, অনেক, onek, high, too, এত, eto, খুব, khub, বাড়াই*, barai*, barse, বাড়ছে, বেড়ে, bere, increase*, অতিরিক্ত, otirikto, double, দ্বিগুণ",
     PRICE:
       "দাম, dam, price, rate, রেট, খরচ, cost, কলরেট, মূল্য, dame, দামে, charge, price barai, মূল্যবৃদ্ধি",
@@ -73,7 +72,8 @@ export const TELCO_PACK: TopicPack = {
     BAD: "খারাপ, kharap, bad, poor, weak, দুর্বল, durbol, সমস্যা, somossa, problem, প্রবলেম, issue, worst, ফালতু, faltu, বাজে, baje, জঘন্য, kharab, যা তা, ja ta, obostha baje, terrible, horrible, pathetic, third class, থার্ড ক্লাস, bhua, ভুয়া, noise, বাজে অবস্থা, lousy",
     GOOD: "ভালো, valo, bhalo, good, great, best, সুন্দর, sundor, excellent, nice, ধন্যবাদ, love, চমৎকার, দারুণ, osthir, অস্থির, সন্তুষ্ট, shontushto, সেরা, sera, perfect, perfectly, awesome, amazing, অসাধারণ, oshadharon, khushi, খুশি, দোয়া রইল, joss, জোস",
     // Common words that sound like a word in another list.
-    OTHER: "নেয়, nay, ney, কোথায়, kothay, kothai, খাতা, khata",
+    OTHER:
+      "নেয়, nay, ney, কোথায়, kothay, kothai, খাতা, khata, কিন্তু, kintu, কিনতে, kinte, নিই, now, নিচে, niche, ছিলেন, আছে, ache, থাকতে, thakte, করেন, koren, করছি, করছে, করেছি, korchi, korche, korsi, আসতে, বন্ধু, তেমন, bondhu, temon, কাল, কালকে, kal, kalke, কেমন, kemon, চেষ্টা, chesta, of, come, need, last, month, still",
     GREETING: "good morning, good night, good evening, শুভ সকাল",
     NEG: "না, na, নাই, nai, নেই, nei, নি, ni, নয়, noy, no, not, never, cant, cannot, dont, doesnt, didnt, wont, isnt",
   },
@@ -168,7 +168,7 @@ export const TELCO_PACK: TopicPack = {
       id: "sim",
       label: "SIM, registration or MNP",
       labelBn: "সিম, রেজিস্ট্রেশন বা এমএনপি",
-      rules: ["SIM STOP|BLOCK|BAD", "SIM START NEG", "MNP"],
+      rules: ["SIM WORK NEG", "SIM STOP|BLOCK|BAD", "SIM START NEG", "MNP"],
     },
     {
       id: "spam",
