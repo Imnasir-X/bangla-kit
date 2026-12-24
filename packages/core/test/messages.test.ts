@@ -64,6 +64,9 @@ describe("reading a message", () => {
     expect(topics("টাওয়ার নাই")).toEqual(["signal"]);
     expect(topics("সিম কাজ করে না")).toEqual(["sim"]);
     expect(topics("only one bar of signal")).toEqual(["signal"]);
+    expect(topics("only 1 bar of signal")).toEqual(["signal"]);
+    expect(topics("সিগন্যাল ১ bar")).toEqual(["signal"]);
+    expect(topics("signal 4 bar")).toEqual([]);
   });
 
   it("reads one complaint in any spelling the same way", () => {
