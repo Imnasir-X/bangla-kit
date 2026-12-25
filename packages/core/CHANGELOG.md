@@ -1,5 +1,20 @@
 # bangla-kit
 
+## 0.7.0
+
+### Minor Changes
+
+- b18cbfd: New `bangla-kit/banglish`: `banglishToBangla()` turns Bangla typed in English letters into Bangla script. "taka kete nise keno" becomes "টাকা কেটে নিছে কেন". It works from a list of 61,000 words with no AI and no internet, and each word says whether it is sure and what else it could be. How it was measured is in docs/banglish.md. New MCP tool: `banglish_to_bangla`.
+- b18cbfd: New `bangla-kit/voice`. `fromSpeech()` finds exact amounts, phone numbers, dates, times, codes and percentages in spoken Bangla: দেড় হাজার টাকা is 1500. When words can mean two things, such as কাল, it says so and gives the choices. `toSpeech()` writes the figures in a text the way a voice should say them. New MCP tools: `read_spoken_bangla` and `write_for_speech`.
+
+  `fromWords()` and `parseAmount()` now read সাড়ে, সোয়া, পৌনে, দেড় and আড়াই.
+
+  `readFigures()` and `checkAnswer()` no longer read কয়েক হাজার, হাজার হাজার or বার বার as exact numbers, and they read দেড়শো and সোয়া লাখ.
+
+### Patch Changes
+
+- b18cbfd: Long and strange text no longer freezes the library. 20 KB of hidden characters took `checkBangla`, `normalizeBangla`, `banglaSearchKey`, `slugify`, `romanize`, `compareBangla` and the message reader many seconds or more. They now answer in a moment, with the same results. If you check text that strangers send you, please update.
+
 ## 0.6.0
 
 ### Minor Changes
