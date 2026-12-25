@@ -1,6 +1,6 @@
 # bangla-kit-mcp
 
-An MCP server with 34 read-only tools for Bangla. It matches names across Bangla and English letters,
+An MCP server with 37 read-only tools for Bangla. It matches names across Bangla and English letters,
 makes SMS cheaper, writes number words and cheque text, formats
 lakh and crore, converts digits, cleans text, converts Bangla calendar dates both ways, writes dates
 and times in Bangla, says relative time, shortens numbers (১.৩ কোটি), reads amounts like "1.5 crore",
@@ -18,7 +18,7 @@ mobile numbers, NID, TIN, BIN, postcodes, bKash/Nagad/Upay/Rocket accounts and d
 
 ## Load fewer tools
 
-The full list of 34 tools takes space in the assistant's memory in every chat. If you only need some
+The full list of 37 tools takes space in the assistant's memory in every chat. If you only need some
 of them, name the groups, or single tools:
 
 ```json
@@ -32,7 +32,7 @@ of them, name the groups, or single tools:
 }
 ```
 
-Groups: `money`, `numbers`, `names`, `sms`, `bijoy`, `text`, `roman`, `dates`, `ids`, `units`.
+Groups: `money`, `numbers`, `names`, `sms`, `bijoy`, `text`, `speech`, `roman`, `dates`, `ids`, `units`.
 
 ## Tools
 
@@ -67,6 +67,9 @@ Groups: `money`, `numbers`, `names`, `sms`, `bijoy`, `text`, `roman`, `dates`, `
 | `convert_gold`           | `value`, `from?`, `to`, `profile?`                  | JSON: 11.664 gram, profile, verified flag      |
 | `convert_weight`         | `value`, `from?`, `to`, `profile?`                  | JSON: 40 সের, profile, verified flag           |
 | `gold_price`             | `weight`, `pricePerVori`, `making?`                 | JSON: base, making, vat, total                 |
+| `read_spoken_bangla`     | `text`, `today?`                                    | দেড় হাজার টাকা is 1500                        |
+| `write_for_speech`       | `text`                                              | পাঁচশো টাকা                                    |
+| `banglish_to_bangla`     | `text`, `words?`, `english?`                        | টাকা কেটে নিছে কেন                             |
 | `romanize_bangla`        | `text`, `scheme?`, `capitalize?`                    | amar sonar bangla                              |
 | `bangla_slug`            | `text`, `maxLength?`, `existing?`                   | amar-sonar-bangla                              |
 | `bijoy_to_unicode`       | `text`, `strict?`                                   | আমার সোনার বাংলা (beta)                        |

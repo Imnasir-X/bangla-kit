@@ -1,4 +1,5 @@
 import { toEnglishDigits } from "./digits.js";
+import { toWords } from "./words.js";
 import { fromWords, type FromWordsResult } from "./fromwords.js";
 
 const UNITS: Record<string, bigint> = {
@@ -89,7 +90,11 @@ export function parseAmount(text: string): FromWordsResult {
     else {
       // A single Bangla number word mixed with digits: "১২ লাখ পঞ্চাশ হাজার".
       try {
-        value = toDec(fromWords(t).value);
+        // সাড়ে ৩ হাজার is read as সাড়ে তিন হাজার.
+        const next = tokens[k + 1] ?? "";
+        const small = /^\d{1,2}$/.test(next) ? toWords(next) : "";
+        value = toDec(fromWords(small ? `${t} ${small}` : t).value);
+        if (small) k += 1;
       } catch {
         throw new SyntaxError(`Cannot read "${t}" in "${text}"`);
       }

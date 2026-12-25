@@ -2,12 +2,14 @@
 
 Bangla that computers get right: names, numbers, money, SMS and old Bijoy files. Free, open source, and it all runs on your own computer, with no account and no API key.
 
-| You are                                 | Start here                                                                                                                                                                                                                                   |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A computer or online application shop   | **[BanglaDesk](https://imnasir-x.github.io/bangla-kit/application-desk/)**: check papers, exact age, photo size, receipts, Bijoy files. In Bangla, and it works without internet                                                             |
-| A business with customers in Bangladesh | **[SMS campaign checker](https://imnasir-x.github.io/bangla-kit/sms-campaign/)**, **[complaint reader](https://imnasir-x.github.io/bangla-kit/customer-voice/)** and **[name matching](https://imnasir-x.github.io/bangla-kit/name-match/)** |
-| A developer                             | `npm install bangla-kit`, or [Python, PHP and Java](#install). **[Try every function live](https://imnasir-x.github.io/bangla-kit/functions/)**                                                                                              |
-| Using an AI assistant                   | The [MCP server](packages/mcp), so it calls exact code instead of guessing at Bangla numbers                                                                                                                                                 |
+| You are                                        | Start here                                                                                                                                                                                                                                   |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A developer                                    | `npm install bangla-kit`, or [Python, PHP and Java](#install). **[Try every function live](https://imnasir-x.github.io/bangla-kit/functions/)**                                                                                              |
+| Building a voice assistant, call centre or IVR | **[The voice layer](https://imnasir-x.github.io/bangla-kit/voice/)**: দেড় হাজার টাকা becomes 1500, and ৳১,২৫০ becomes words to read aloud                                                                                                   |
+| Working with chat, comments or search          | **[Banglish to Bangla](https://imnasir-x.github.io/bangla-kit/banglish/)**: taka kete nise becomes টাকা কেটে নিছে                                                                                                                            |
+| A business with customers in Bangladesh        | **[SMS campaign checker](https://imnasir-x.github.io/bangla-kit/sms-campaign/)**, **[complaint reader](https://imnasir-x.github.io/bangla-kit/customer-voice/)** and **[name matching](https://imnasir-x.github.io/bangla-kit/name-match/)** |
+| Using an AI assistant                          | The [MCP server](packages/mcp), so it calls exact code instead of guessing at Bangla numbers                                                                                                                                                 |
+| A computer or online application shop          | **[BanglaDesk](https://imnasir-x.github.io/bangla-kit/application-desk/)**: check papers, exact age, photo size, receipts, Bijoy files. In Bangla, and it works without internet                                                             |
 
 Nothing you type or open on the website is uploaded. All tools: **[imnasir-x.github.io/bangla-kit](https://imnasir-x.github.io/bangla-kit/)**
 
@@ -20,20 +22,22 @@ Nothing you type or open on the website is uploaded. All tools: **[imnasir-x.git
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![M8ven Verified](https://m8ven.ai/badge/mcp/imnasir-x-bangla-kit-kjr43z?variant=verified&v=0747e66bfe01e648472bee0da5a5f9f5)](https://m8ven.ai/mcp/imnasir-x-bangla-kit-kjr43z?s=readme)
 
-| Package                          | What it is                                                                      |
-| -------------------------------- | ------------------------------------------------------------------------------- |
-| [`bangla-kit`](packages/core)    | Zero-dependency, fully typed core library (ESM and CJS)                         |
-| `bangla-kit/zod`                 | Ready-made Zod schemas for Bangladeshi form fields                              |
-| `bangla-kit/office`              | Convert Bijoy Word, Excel and PowerPoint files                                  |
-| `bangla-kit/campaign`            | Check the cost and the numbers of an SMS list                                   |
-| `bangla-kit/messages`            | Read customer messages in Bangla, Banglish and English                          |
-| `bangla-kit/guard`               | Hide private details from an AI, and check its figures                          |
-| `bangla-kit/papers`              | Compare names and birth dates across a person's papers, and exact age on a date |
-| `bangla-kit/upazilas`            | The 503 upazilas, in Bangla and English, by district                            |
-| [`bangla-kit-mcp`](packages/mcp) | MCP server with 34 tools                                                        |
-| [Python](packages/python)        | Names, SMS, Bijoy files, numbers, taka, phone, NID                              |
-| [PHP](packages/php)              | The same                                                                        |
-| [Java](packages/java)            | The same                                                                        |
+| Package                          | What it is                                                                                |
+| -------------------------------- | ----------------------------------------------------------------------------------------- |
+| [`bangla-kit`](packages/core)    | Zero-dependency, fully typed core library (ESM and CJS)                                   |
+| `bangla-kit/zod`                 | Ready-made Zod schemas for Bangladeshi form fields                                        |
+| `bangla-kit/voice`               | Spoken Bangla to exact amounts, dates and phone numbers, and figures to words for a voice |
+| `bangla-kit/banglish`            | Turn Bangla typed in English letters into Bangla script                                   |
+| `bangla-kit/office`              | Convert Bijoy Word, Excel and PowerPoint files                                            |
+| `bangla-kit/campaign`            | Check the cost and the numbers of an SMS list                                             |
+| `bangla-kit/messages`            | Read customer messages in Bangla, Banglish and English                                    |
+| `bangla-kit/guard`               | Hide private details from an AI, and check its figures                                    |
+| `bangla-kit/papers`              | Compare names and birth dates across a person's papers, and exact age on a date           |
+| `bangla-kit/upazilas`            | The 503 upazilas, in Bangla and English, by district                                      |
+| [`bangla-kit-mcp`](packages/mcp) | MCP server with 37 tools                                                                  |
+| [Python](packages/python)        | Names, SMS, Bijoy files, numbers, taka, phone, NID                                        |
+| [PHP](packages/php)              | The same                                                                                  |
+| [Java](packages/java)            | The same                                                                                  |
 
 All four languages pass the same test cases, so a Laravel site, a Java bank system and a Python script get the same answer.
 
@@ -191,6 +195,45 @@ It finds phone, NID, card, account, passport and TIN numbers, emails, OTPs, PINs
 
 `optimizeSms` never changes your words, only characters such as ৳, curly quotes and hidden spaces, and it lists every change. The price here is an example: use your own provider's rate, and pass two rates if Bangla and English cost different amounts.
 
+### Voice: spoken Bangla to exact data, and back
+
+```ts
+import { fromSpeech, toSpeech } from "bangla-kit/voice";
+
+const { text, values } = fromSpeech("রহিমকে দেড় হাজার টাকা পাঠাও কাল বিকাল চারটায়");
+text; // "রহিমকে ১,৫০০ টাকা পাঠাও কাল বিকাল ৪টায়"
+values[0]; // { kind: "money", value: "1500", said: "দেড় হাজার টাকা", sure: true, others: [] }
+values[1]; // a date with sure: false, because কাল is tomorrow or yesterday
+
+toSpeech("বিল ৳১,২৫০, কল করুন *121#");
+// "বিল এক হাজার দুইশো পঞ্চাশ টাকা, কল করুন স্টার এক দুই এক হ্যাশ"
+```
+
+For voice assistants, call centres and IVR. Use it with any speech recognition and any Bangla voice: it works on the
+words, not the sound. It reads amounts, phone numbers, dates, times, codes and percentages. [What it reads, how it was
+tested, and where it fails](docs/voice.md).
+
+### Banglish to Bangla
+
+```ts
+import { banglishToBangla } from "bangla-kit/banglish";
+
+banglishToBangla("taka kete nise keno").text; // "টাকা কেটে নিছে কেন"
+banglishToBangla("vai net onek slow").text; // "ভাই নেট অনেক স্লো"
+
+const { text, words } = banglishToBangla("ami pore jabo");
+text; // "আমি পরে যাবো"
+words[1]; // { input: "pore", output: "পরে", sure: false, others: ["পড়ে", ...], index: 4 }
+```
+
+It works from 61,000 Bangla words and spelling rules, with no AI and no internet. One spelling can stand for two
+words, so each word says whether it is `sure`. On 3,000 words from sentences that other people wrote in Banglish, it
+gave exactly the expected word 78% of the time, and 93% when it was sure. [How it was measured, and where it
+fails](docs/banglish.md).
+
+English sentences, links and codes are left alone. Pass `words` for names and products, and `english: "keep"` to leave
+words such as balance in English. The word list is 200 KB when compressed, so it is only loaded if you import it.
+
 ### Romanisation and slugs
 
 ```ts
@@ -297,7 +340,7 @@ const Checkout = z.object({
 Then ask: "Write ৳12,50,000.75 on a cheque in Bangla." The assistant calls `to_taka` and gets
 `বারো লক্ষ পঞ্চাশ হাজার টাকা পঁচাত্তর পয়সা মাত্র`, exactly.
 
-The server exposes 34 tools. It can say whether two records carry the same name, make an SMS cheaper, check a customer's phone number ("is 01612-345678 valid, and which operator?"),
+The server exposes 37 tools. It can say whether two records carry the same name, make an SMS cheaper, check a customer's phone number ("is 01612-345678 valid, and which operator?"),
 look up a district from an old spelling, count the SMS segments in a Bangla message, convert কাঠা to square feet,
 or turn Bijoy text from an old Word file into Unicode. Every tool is local, read-only and needs no API key.
 The full list is in [packages/mcp/README.md](packages/mcp/README.md).
@@ -328,6 +371,8 @@ have had. There is a matching [skill](skills/bangla-amount-check/SKILL.md) you c
 | `splitGraphemes(s)` / `graphemeLength(s)` / `truncateText(s, max)`                                               | Count, split and cut text by what people see: conjuncts, vowel signs and emoji stay whole                                                                                                                                      |
 | `smsInfo(text, opts?)`                                                                                           | SMS segments (GSM-7 160/153, UCS-2 70/67), characters that force Unicode, remaining space, exact cost for many recipients. Standard 3GPP counting; pass `limits` if your gateway counts differently                            |
 | `convertLand` / `convertGold` / `convertWeight` / `parseMeasure` / `formatMeasure` / `goldPrice`                 | Land (কাঠা, বিঘা, শতক, একর...), gold (ভরি, আনা, রতি) and traditional weights (মণ, সের, তোলা). Exact arithmetic, named regional profiles, text like "২ বিঘা ৫ কাঠা", deed-style output, gold pricing with making charge and VAT |
+| `fromSpeech(s, opts?)` / `toSpeech(s)` from `bangla-kit/voice`                                                   | Exact values in spoken Bangla, with `sure` and `others`, and figures written as they are said                                                                                                                                  |
+| `banglishToBangla(s, opts?)` from `bangla-kit/banglish`                                                          | Bangla typed in English letters into Bangla script, with `sure` and `others` for each word                                                                                                                                     |
 | `romanize(s, opts?)` / `slugify(s, opts?)`                                                                       | Bangla in Latin letters (readable `simple` scheme or strict `iso`), and URL slugs with a length limit, `keepBangla` and `-2, -3` collision handling                                                                            |
 | `optimizeSms(text, opts?)`                                                                                       | A cheaper text with the same words, every change, and the cost before and after                                                                                                                                                |
 | `matchNames(a, b, opts?)`                                                                                        | Compare two names in Bangla or English letters: score, verdict and reasons. For review by a person, see docs/names.md                                                                                                          |
@@ -389,7 +434,8 @@ pnpm build
 
 - West Bengal calendar option (needs astronomical month boundaries, planned with verified tables)
 - A second native-speaker check of the Bijoy glyph table and the regional land, gold and weight values
-- The rest of the library in Python, PHP and Java (dates, units and romanisation are only in JavaScript today)
+- The voice layer and Banglish to Bangla in Python, PHP and Java, then the rest of the library (dates, units and romanisation are only in
+  JavaScript today)
 
 ## Help check the data
 

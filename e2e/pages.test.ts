@@ -3,6 +3,8 @@ import { expect, test } from "./site.js";
 const PAGES = [
   "",
   "application-desk/",
+  "voice/",
+  "banglish/",
   "bijoy-to-unicode/",
   "sms-calculator/",
   "sms-campaign/",
@@ -31,4 +33,43 @@ test("Bijoy text pasted while the page still loads is converted", async ({ page,
   await page.goto(`${site.url}bijoy-to-unicode/`, { waitUntil: "commit" });
   await page.fill("#bj", "¯_vbxq miKvi");
   await expect(page.locator("#uni")).toHaveValue("স্থানীয় সরকার");
+});
+
+test("Banglish is converted, and an unsure word can be changed", async ({ page, site }) => {
+  await page.goto(`${site.url}banglish/`);
+  await page.fill("#in", "ami pore jabo");
+  await expect(page.locator("#out")).toHaveText("আমি পরে যাবো");
+  await page.click("#out button");
+  await page.click("#choices button:nth-child(2)");
+  await expect(page.locator("#out")).not.toHaveText("আমি পরে যাবো");
+  await expect(page.locator("#out button")).toHaveCount(0);
+});
+
+test("a spoken sentence fills the form, and asks when a word means two things", async ({
+  page,
+  site,
+}) => {
+  // Stands in for the browser's own speech recognition, which needs a microphone and the internet.
+  await page.addInitScript(() => {
+    class Fake {
+      onresult?: (e: unknown) => void;
+      onend?: () => void;
+      start(): void {
+        const transcript = "রহিমকে দেড় হাজার টাকা পাঠাও কাল বিকাল চারটায়";
+        this.onresult?.({ results: [[{ transcript }]] });
+        this.onend?.();
+      }
+    }
+    Object.assign(window, { SpeechRecognition: Fake, webkitSpeechRecognition: Fake });
+  });
+  await page.goto(`${site.url}voice/`);
+  await page.click("#speak");
+  const field = (label: string) => page.locator(".field", { hasText: label });
+  await expect(field("Amount").locator("strong")).toHaveText("৳১,৫০০");
+  await expect(field("To ·").locator("strong")).toHaveText("রহিম");
+  await expect(field("Time").locator("strong")).toHaveText("বিকাল ৪:০০");
+  await expect(field("Date")).toHaveClass(/ask/);
+  await field("Date").locator("button").nth(1).click();
+  await expect(field("Date")).toHaveClass(/filled/);
+  await expect(page.locator("#aloud")).toContainText("এক হাজার দুইশো পঞ্চাশ টাকা পঞ্চাশ পয়সা");
 });

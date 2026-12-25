@@ -44,6 +44,8 @@ import {
   optimizeSms,
   verifyAmount,
 } from "bangla-kit";
+import { banglishToBangla } from "bangla-kit/banglish";
+import { fromSpeech, toSpeech } from "bangla-kit/voice";
 import pkg from "../package.json" with { type: "json" };
 
 export const VERSION: string = pkg.version;
@@ -88,7 +90,8 @@ export const GROUPS = {
   sms: ["sms_info", "optimize_sms"],
   bijoy: ["bijoy_to_unicode", "unicode_to_bijoy", "repair_bangla_text"],
   text: ["clean_text", "check_bangla", "normalize_bangla", "bangla_search_key", "sort_bangla"],
-  roman: ["romanize_bangla", "bangla_slug"],
+  speech: ["read_spoken_bangla", "write_for_speech"],
+  roman: ["banglish_to_bangla", "romanize_bangla", "bangla_slug"],
   dates: ["bangla_date", "from_bangla_date", "format_bangla_datetime", "relative_time"],
   ids: ["bd_phone", "validate_bd_id", "bd_district"],
   units: ["convert_land", "convert_gold", "convert_weight", "gold_price"],
@@ -744,6 +747,66 @@ export function createServer({ only }: ServerOptions = {}): McpServer {
       annotations: READ_ONLY,
     },
     async ({ text, scheme, capitalize }) => run(() => romanize(text, { scheme, capitalize })),
+  );
+
+  server.registerTool(
+    "read_spoken_bangla",
+    {
+      title: "Read spoken Bangla",
+      description:
+        "Get the exact values from Bangla that a person said, given the text from speech recognition: দেড় হাজার টাকা is 1500, আগামী রবিবার বিকাল চারটায় is a date and 16:00, and a phone number said digit by digit becomes digits. Returns { text, values }. A value with sure: false can mean something else, listed in others. Ask the person before you use it, above all for money.",
+      inputSchema: {
+        text: z.string().max(20_000).describe("The words that were said, in Bangla script."),
+        today: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .optional()
+          .describe("The day আজ is counted from, YYYY-MM-DD. Default today in Bangladesh."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ text, today }) => run(() => json(fromSpeech(text, { today }))),
+  );
+
+  server.registerTool(
+    "write_for_speech",
+    {
+      title: "Write Bangla to be read aloud",
+      description:
+        "Turn the figures in a Bangla text into the words a person would say, for a text-to-speech voice or an IVR recording: ৳১,২৫০, 16/12/2026, 4:30 PM, 01712345678, *121#, 5GB, 15%. Links are left alone.",
+      inputSchema: { text: z.string().max(20_000).describe("The text to be read aloud.") },
+      annotations: READ_ONLY,
+    },
+    async ({ text }) => run(() => toSpeech(text)),
+  );
+
+  server.registerTool(
+    "banglish_to_bangla",
+    {
+      title: "Banglish to Bangla",
+      description:
+        'Turn Bangla typed in English letters (Banglish) into Bangla script: "taka kete nise keno" becomes টাকা কেটে নিছে কেন. Works from a word list, so the same text always gives the same answer. Returns { text, check }: check lists the words it was not sure of, with other words each could be. Pick by the meaning of the sentence. English sentences, links and codes are left as they are.',
+      inputSchema: {
+        text: z.string().max(20_000).describe("The Banglish text."),
+        words: z
+          .record(z.string(), z.string())
+          .optional()
+          .describe('Names and products to write your way, e.g. { "robi": "রবি" }.'),
+        english: z
+          .enum(["bangla", "keep"])
+          .optional()
+          .describe("bangla (default) writes balance as ব্যালেন্স. keep leaves it in English."),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ text, words, english }) =>
+      run(() => {
+        const r = banglishToBangla(text, { words, english });
+        const check = r.words
+          .filter((w) => !w.sure)
+          .map(({ input, output, others }) => ({ input, output, others }));
+        return json({ text: r.text, check });
+      }),
   );
 
   server.registerTool(

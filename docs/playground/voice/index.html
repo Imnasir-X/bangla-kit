@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Speak Bangla, get exact numbers | মুখের বাংলা থেকে সঠিক হিসাব</title>
+    <meta
+      name="description"
+      content="Say দেড় হাজার টাকা and get 1500. Spoken Bangla amounts, phone numbers, dates and times become exact data. Free and open source. মুখে বলুন, ফরম নিজে পূরণ হবে।"
+    />
+    <link rel="canonical" href="https://imnasir-x.github.io/bangla-kit/voice/" />
+    <meta property="og:title" content="Speak Bangla, get exact numbers" />
+    <meta
+      property="og:description"
+      content="Say দেড় হাজার টাকা and get 1500. Amounts, phone numbers, dates and times."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://imnasir-x.github.io/bangla-kit/voice/" />
+    <meta property="og:image" content="https://imnasir-x.github.io/bangla-kit/og/speak.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="../site.css" />
+    <style>
+      #said {
+        font-size: 1.35rem;
+        line-height: 1.6;
+      }
+      #form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 12px;
+        margin-top: 18px;
+      }
+      .field {
+        border: 1px solid #d9d7cf;
+        border-radius: 10px;
+        padding: 12px 14px;
+        min-height: 88px;
+      }
+      .field small {
+        display: block;
+      }
+      .field strong {
+        display: block;
+        font-size: 1.5rem;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+      }
+      .field.filled {
+        border-color: #006a4e;
+        background: #e4f2ec;
+      }
+      .field.ask {
+        border-color: #a3200f;
+        background: #fdf1ee;
+      }
+      .field button {
+        margin: 6px 6px 0 0;
+      }
+      #aloud {
+        font-size: 1.2rem;
+        line-height: 1.7;
+        min-height: 2em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Speak Bangla, get exact numbers</h1>
+        <p lang="bn">মুখে বলুন, ফরম নিজে পূরণ হবে।</p>
+        <p>
+          People say <b lang="bn">দেড় হাজার</b>. A computer needs 1500. Say or type a sentence and
+          watch the form fill.
+        </p>
+        <nav>
+          <a href="../">All tools</a>
+          <a href="../banglish/">Banglish to Bangla</a>
+          <a href="../name-match/">Name matching</a>
+          <a href="../sms-calculator/">SMS calculator</a>
+          <a href="https://github.com/Imnasir-X/bangla-kit">Source code</a>
+        </nav>
+      </header>
+
+      <section>
+        <label for="said">What the person says</label>
+        <textarea id="said" lang="bn" rows="3" maxlength="5000" spellcheck="false"></textarea>
+        <div class="actions">
+          <button class="primary" id="speak">Speak</button>
+          <button id="sample">Show an example</button>
+        </div>
+        <p id="status" role="status">
+          When you press Speak, your browser does the listening. Chrome sends the sound to Google
+          for that. What you type stays on your computer.
+        </p>
+        <div id="form" aria-live="polite"></div>
+      </section>
+
+      <section>
+        <h2>The other way: ready to be read aloud</h2>
+        <label for="written">A message with figures</label>
+        <textarea id="written" lang="bn" rows="2" maxlength="5000" spellcheck="false">
+আপনার বিল ৳১,২৫০.৫০, শেষ তারিখ 28/12/2026 বিকাল ৪:৩০। *121# ডায়াল করুন।</textarea>
+        <p id="aloud" lang="bn"></p>
+        <div class="actions"><button id="listen">Listen</button></div>
+        <p id="voice-status" role="status"></p>
+      </section>
+
+      <section>
+        <h2>When it asks you</h2>
+        <p>
+          Some words mean two things. <b lang="bn">কাল</b> is tomorrow or yesterday, and
+          <b lang="bn">এক লাখ বিশ</b> can be 1,00,020 or 1,20,000. Those fields turn red with the
+          choices, so nobody sends the wrong amount.
+        </p>
+        <p>
+          It does not listen by itself: it reads the words from any speech recognition.
+          <a href="https://github.com/Imnasir-X/bangla-kit/blob/main/docs/voice.md"
+            >How it was tested, and where it fails</a
+          >.
+        </p>
+      </section>
+
+      <footer>
+        Made with <a href="https://github.com/Imnasir-X/bangla-kit">bangla-kit</a>, an open-source
+        Bangla library. Developers: <code>fromSpeech()</code> and <code>toSpeech()</code> in
+        <code>npm install bangla-kit</code>.
+      </footer>
+    </main>
+
+    <script type="module">
+      import { fromSpeech, toSpeech } from "../lib/voice.js";
+      import { formatGregorianDate, formatLakh, formatTime, toBanglaDigits } from "../lib/index.js";
+
+      const $ = (id) => document.getElementById(id);
+      const EXAMPLE =
+        "রহিমকে শূন্য এক সাত ডাবল এক দুই দুই তিন তিন চার চার নম্বরে দেড় হাজার টাকা পাঠাও কাল বিকাল চারটায়";
+      const LABELS = {
+        to: ["To", "কাকে"],
+        phone: ["Phone", "মোবাইল"],
+        money: ["Amount", "টাকা"],
+        date: ["Date", "তারিখ"],
+        time: ["Time", "সময়"],
+        percent: ["Percent", "শতাংশ"],
+        code: ["Code", "কোড"],
+        year: ["Year", "সাল"],
+        number: ["Number", "সংখ্যা"],
+      };
+      const lakh = (v) => formatLakh(v, { digits: "bn" });
+      const nice = {
+        money: (v) => `৳${lakh(v)}`,
+        date: (v) => formatGregorianDate(v, { weekday: true }),
+        time: (v) => formatTime(v),
+        percent: (v) => `${lakh(v)}%`,
+        number: (v) => lakh(v),
+      };
+      const show = (kind, v) => (nice[kind] ? nice[kind](v) : toBanglaDigits(v));
+      // আমাকে, থেকে and আজকে end like a name with কে, but are not one.
+      const NOT_NAMES =
+        /^(?:আমা|তোমা|আপনা|তা|তাঁ|ও|ওঁ|এ|যা|কা|আমাদের|তোমাদের|আপনাদের|তাদের|ওদের|সবাই|থে|আজ|কাল|কা?লকে|গতকাল|আগামীকাল|এ|দি|বুঝ)কে$/;
+
+      function field(kind, value, ask = []) {
+        const box = document.createElement("div");
+        const [en, bn] = LABELS[kind];
+        const label = document.createElement("small");
+        label.textContent = `${en} · ${bn}`;
+        const strong = document.createElement("strong");
+        strong.lang = "bn";
+        const set = (v) => {
+          strong.textContent = v || "\u2013";
+          box.className = `field${v ? " filled" : ""}`;
+        };
+        box.append(label, strong);
+        set(value);
+        if (ask.length > 1) {
+          box.className = "field ask";
+          for (const choice of ask) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.lang = "bn";
+            b.textContent = choice;
+            b.addEventListener("click", () => {
+              set(choice);
+              for (const other of box.querySelectorAll("button")) other.remove();
+            });
+            box.append(b);
+          }
+        }
+        return box;
+      }
+
+      function fill() {
+        const said = $("said").value.normalize("NFC");
+        const { values } = fromSpeech(said);
+        const name = said
+          .split(/[\s,।]+/)
+          .find((w) => w.length > 3 && w.endsWith("কে") && !NOT_NAMES.test(w));
+        const fields = [field("to", name?.slice(0, -2))];
+        const seen = new Set();
+        for (const v of values) {
+          seen.add(v.kind);
+          const text = v.to
+            ? `${show(v.kind, v.value)} – ${show(v.kind, v.to)}`
+            : show(v.kind, v.value);
+          fields.push(
+            field(v.kind, text, v.sure ? [] : [text, ...v.others.map((o) => show(v.kind, o))]),
+          );
+        }
+        for (const kind of ["phone", "money", "date", "time"])
+          if (!seen.has(kind)) fields.push(field(kind, ""));
+        const order = Object.values(LABELS).map(([en]) => en);
+        const at = (f) => order.indexOf(f.firstChild.textContent.split(" · ")[0]);
+        $("form").replaceChildren(...fields.sort((a, b) => at(a) - at(b)));
+      }
+
+      const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
+      let listening = null;
+      $("speak").addEventListener("click", () => {
+        if (!Recognition) {
+          $("status").textContent =
+            "This browser cannot listen. Type the sentence, or open this page in Chrome.";
+          return;
+        }
+        if (listening) return listening.stop();
+        const r = new Recognition();
+        r.lang = "bn-BD";
+        r.interimResults = true;
+        let problem = "";
+        r.onresult = (e) => {
+          $("said").value = [...e.results].map((x) => x[0].transcript).join(" ");
+          fill();
+        };
+        r.onerror = (e) => {
+          problem =
+            e.error === "not-allowed"
+              ? "The browser did not allow the microphone. Allow it for this page, then try again."
+              : e.error === "no-speech"
+                ? "Nothing was heard. Try again, closer to the microphone."
+                : "The browser could not listen. Check your internet, or type the sentence.";
+        };
+        r.onend = () => {
+          listening = null;
+          $("speak").textContent = "Speak";
+          $("status").textContent =
+            problem || "Done. Correct the text above if a word was misheard.";
+        };
+        listening = r;
+        $("speak").textContent = "Stop";
+        $("status").textContent = "Listening. Say a sentence in Bangla.";
+        r.start();
+      });
+      $("said").addEventListener("input", fill);
+      $("sample").addEventListener("click", () => {
+        $("said").value = EXAMPLE;
+        fill();
+      });
+
+      const aloud = () => ($("aloud").textContent = toSpeech($("written").value.trim()));
+      $("written").addEventListener("input", aloud);
+      $("listen").addEventListener("click", () => {
+        const voice = window.speechSynthesis?.getVoices().find((v) => /^bn/i.test(v.lang));
+        if (!voice) {
+          $("voice-status").textContent =
+            "This computer has no Bangla voice, so it cannot play the sound. The words above are what a voice would say.";
+          return;
+        }
+        const u = new SpeechSynthesisUtterance($("aloud").textContent);
+        u.voice = voice;
+        u.lang = voice.lang;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
+      });
+      window.speechSynthesis?.getVoices(); // some browsers load the list only when it is asked for
+      fill();
+      aloud();
+    </script>
+  </body>
+</html>

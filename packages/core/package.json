@@ -123,12 +123,33 @@
         "default": "./dist/upazilas.cjs"
       }
     },
+    "./banglish": {
+      "import": {
+        "types": "./dist/banglish.d.ts",
+        "default": "./dist/banglish.js"
+      },
+      "require": {
+        "types": "./dist/banglish.d.cts",
+        "default": "./dist/banglish.cjs"
+      }
+    },
+    "./voice": {
+      "import": {
+        "types": "./dist/voice.d.ts",
+        "default": "./dist/voice.js"
+      },
+      "require": {
+        "types": "./dist/voice.d.cts",
+        "default": "./dist/voice.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "THIRD_PARTY.md"
   ],
   "engines": {
     "node": ">=20"

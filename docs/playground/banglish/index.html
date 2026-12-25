@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Banglish to Bangla converter | বাংলিশ থেকে বাংলা</title>
+    <meta
+      name="description"
+      content="Turn Bangla typed in English letters into Bangla script: taka kete nise becomes টাকা কেটে নিছে. Free, nothing is uploaded. বাংলিশ লেখা বাংলায় বদলান।"
+    />
+    <link rel="canonical" href="https://imnasir-x.github.io/bangla-kit/banglish/" />
+    <meta property="og:title" content="Banglish to Bangla converter" />
+    <meta
+      property="og:description"
+      content="Turn Bangla typed in English letters into Bangla script. Free, in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://imnasir-x.github.io/bangla-kit/banglish/" />
+    <meta property="og:image" content="https://imnasir-x.github.io/bangla-kit/og/banglish.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="../site.css" />
+    <style>
+      #out {
+        min-height: 9.5em;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 1.25rem;
+        line-height: 1.7;
+      }
+      #out button {
+        all: unset;
+        cursor: pointer;
+        border-bottom: 2px dotted currentColor;
+        color: #a3200f;
+      }
+      #out button:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+      }
+      #choices {
+        min-height: 3.4em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Banglish to Bangla</h1>
+        <p lang="bn">ইংরেজি অক্ষরে লেখা বাংলা, বাংলা অক্ষরে বদলে নিন।</p>
+        <p>Free. Your text stays on your computer: nothing is uploaded.</p>
+        <nav>
+          <a href="../">All tools</a>
+          <a href="../voice/">Speak Bangla</a>
+          <a href="../bijoy-to-unicode/">Bijoy to Unicode</a>
+          <a href="../name-match/">Name matching</a>
+          <a href="../sms-calculator/">SMS calculator</a>
+          <a href="../customer-voice/">Customer complaints</a>
+          <a href="https://github.com/Imnasir-X/bangla-kit">Source code</a>
+        </nav>
+      </header>
+
+      <section>
+        <div class="two">
+          <div>
+            <label for="in">Banglish</label>
+            <textarea
+              id="in"
+              rows="8"
+              maxlength="20000"
+              spellcheck="false"
+              placeholder="ami tomake bhalobashi"
+            ></textarea>
+          </div>
+          <div>
+            <b id="out-label">বাংলা</b>
+            <div id="out" lang="bn" role="region" aria-labelledby="out-label"></div>
+          </div>
+        </div>
+        <div class="actions" id="choices" aria-live="polite"></div>
+        <div class="actions">
+          <button class="primary" id="copy">Copy the Bangla</button>
+          <button id="sample">Show an example</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Red words need a look</h2>
+        <p>
+          One Banglish spelling can stand for two words: <b>pore</b> is পরে or পড়ে. Those words,
+          and words it does not know, are red. Click one to choose another.
+        </p>
+        <p>
+          On 3,000 words from sentences that other people wrote, it gave exactly the expected word
+          78% of the time, and 93% when it was sure.
+          <a href="https://github.com/Imnasir-X/bangla-kit/blob/main/docs/banglish.md"
+            >How it was measured, and where it fails</a
+          >.
+        </p>
+      </section>
+
+      <footer>
+        Made with <a href="https://github.com/Imnasir-X/bangla-kit">bangla-kit</a>, an open-source
+        Bangla library. Developers: <code>banglishToBangla()</code> in
+        <code>npm install bangla-kit</code>.
+      </footer>
+    </main>
+
+    <script type="module">
+      import { banglishToBangla } from "../lib/banglish.js";
+
+      const $ = (id) => document.getElementById(id);
+      const EXAMPLE =
+        "vai amar balance theke 50 taka kete nise. net o onek slow.\nami office er pore call dibo, tokhon ektu dekhben please.";
+      // What the person chose instead, by the word as they typed it.
+      const chosen = new Map();
+
+      function choose(word) {
+        const box = $("choices");
+        box.replaceChildren();
+        for (const option of [word.output, ...word.others]) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.lang = "bn";
+          b.textContent = option;
+          b.addEventListener("click", () => {
+            chosen.set(word.input.toLowerCase(), option);
+            show();
+          });
+          box.append(b);
+        }
+        if (word.others.length === 0) box.textContent = "No other word is close to this one.";
+      }
+
+      function show() {
+        const { text, words } = banglishToBangla($("in").value, {
+          words: Object.fromEntries(chosen),
+        });
+        $("choices").replaceChildren();
+        const parts = [];
+        let at = 0;
+        for (const word of words) {
+          const start = text.indexOf(word.output, at);
+          if (start < 0) continue;
+          parts.push(text.slice(at, start));
+          if (word.sure) parts.push(word.output);
+          else {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = word.output;
+            b.title = word.input;
+            b.addEventListener("click", () => choose(word));
+            parts.push(b);
+          }
+          at = start + word.output.length;
+        }
+        $("out").replaceChildren(...parts, text.slice(at));
+      }
+
+      let timer;
+      $("in").addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = setTimeout(show, 120);
+      });
+      $("sample").addEventListener("click", () => {
+        $("in").value = EXAMPLE;
+        show();
+      });
+      $("copy").addEventListener("click", async (e) => {
+        const button = e.currentTarget;
+        const label = button.textContent;
+        try {
+          await navigator.clipboard.writeText($("out").textContent);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Your browser did not allow copying";
+        }
+        setTimeout(() => (button.textContent = label), 1600);
+      });
+      if ($("in").value) show();
+    </script>
+  </body>
+</html>
