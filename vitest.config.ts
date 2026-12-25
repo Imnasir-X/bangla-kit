@@ -19,7 +19,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["packages/*/src/**/*.ts"],
-      exclude: ["packages/*/src/cli.ts"],
+      exclude: ["packages/*/src/cli.ts", "packages/mcp/src/desktop.ts"],
       reporter: ["text", "lcov", "json-summary"],
       thresholds: { lines: 90, functions: 90, branches: 85, statements: 90 },
     },

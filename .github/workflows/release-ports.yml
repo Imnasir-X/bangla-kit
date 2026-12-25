@@ -76,7 +76,7 @@ jobs:
           TAG: v${{ needs.build.outputs.version }}
         run: |
           gh release view "$TAG" > /dev/null 2>&1 && exit 0
-          gh release create "$TAG" files/dist/* files/jars/* --target "$GITHUB_SHA" \
+          gh release create "$TAG" files/dist/* files/jars/* --target "$GITHUB_SHA" --latest=false \
             --title "Python, PHP and Java $TAG" \
             --notes "Install: \`pip install bangla-kit\`, \`composer require bangla-kit/bangla-kit\`, or download the jar below."
 

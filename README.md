@@ -329,6 +329,10 @@ const Checkout = z.object({
 
 ## Use it from Claude, Cursor or any MCP client
 
+**Claude Desktop:** download [bangla-kit.mcpb](https://github.com/Imnasir-X/bangla-kit/releases/latest/download/bangla-kit.mcpb), double-click it and press Install. You need nothing else.
+
+Any other MCP client:
+
 ```json
 {
   "mcpServers": {

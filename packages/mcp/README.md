@@ -4,6 +4,23 @@ Exact Bangla for AI assistants. Ask Claude, Cursor or any MCP app about lakh and
 calendar, a Bijoy file or a list of SMS, and it calls tested code instead of guessing. 45 tools, no
 account, no API key, and nothing leaves your computer except what your assistant already sees.
 
+## Claude Desktop: one file, no setup
+
+1. Download **[bangla-kit.mcpb](https://github.com/Imnasir-X/bangla-kit/releases/latest/download/bangla-kit.mcpb)**.
+2. Double-click it. If nothing opens, drag it into the Claude Desktop window, or use Settings >
+   Extensions > Advanced settings > Install Extension.
+3. Press Install. Both settings are optional: a folder with Bijoy files, and your kind of work.
+
+Then ask: ৳১২,৫০,০০০ কথায় লেখো.
+
+**বাংলায়:** উপরের ফাইলটি নামান, ডাবল ক্লিক করুন, তারপর Install চাপুন। আর কিছু ইনস্টল করতে হবে না।
+
+It is for Windows and macOS. For a new version, download the file again and install it over the old one.
+
+## Other apps
+
+Cursor, VS Code and others need [Node.js](https://nodejs.org) 20 or later, and this in their MCP settings:
+
 ```json
 {
   "mcpServers": {

@@ -46,3 +46,30 @@ jobs:
       contents: read
       id-token: write
     uses: ./.github/workflows/mcp-registry.yml
+
+  # The file for Claude Desktop. The newest server release must be the "latest" one, because the
+  # download link is releases/latest/download/bangla-kit.mcpb.
+  desktop:
+    needs: release
+    if: contains(needs.release.outputs.packages, '"bangla-kit')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --filter bangla-kit-mcp bundle
+      - name: Attach it to the release
+        working-directory: packages/mcp
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="bangla-kit-mcp@$(jq -r .version package.json)"
+          gh release upload "$tag" desktop/dist/bangla-kit.mcpb --clobber
+          gh release edit "$tag" --latest
