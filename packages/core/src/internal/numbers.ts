@@ -168,7 +168,7 @@ export function wordsOf(text: string): Word[] {
     };
     if (/^[\u0980-\u09FF]/.test(word) && !SMALL.has(word) && !SCALE.has(word)) {
       const tails = [...HUNDRED, ...COUNTED, ...UNITS.map(([w]) => w)];
-      for (let n = word.length - 1; n > 1; n--)
+      for (let n = Math.min(word.length - 1, 16); n > 1; n--)
         if (
           (SMALL.has(word.slice(0, n)) || MIXED.has(word.slice(0, n))) &&
           tails.some((t) => (t.length > 2 ? word.slice(n).startsWith(t) : word.slice(n) === t))

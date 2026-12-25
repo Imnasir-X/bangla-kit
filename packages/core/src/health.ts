@@ -99,11 +99,19 @@ function strayJoiner(s: string, j: number): boolean {
   );
 }
 
-/** The previous character, looking through characters that normalisation removes. */
-function prevOf(s: string, i: number): string | undefined {
-  let j = i - 1;
-  while (j >= 0 && (skippable(s[j] as string) || strayJoiner(s, j))) j--;
-  return j >= 0 ? s[j] : undefined;
+/**
+ * For every place, the previous character, looking through characters that normalisation removes. In
+ * one pass, so that a long run of hidden characters does not take minutes.
+ */
+function previous(s: string): (string | undefined)[] {
+  const out: (string | undefined)[] = [];
+  let last: string | undefined;
+  for (let i = 0; i < s.length; i++) {
+    out.push(last);
+    const c = s[i] as string;
+    if (!skippable(c) && !strayJoiner(s, i)) last = c;
+  }
+  return out;
 }
 
 const hasBase = (c: string | undefined): boolean => isConsonant(c) || c === NUKTA;
@@ -160,10 +168,11 @@ const joiners: Rule = (s) => {
 
 const visualOrder: Rule = (s) => {
   const out: Raw[] = [];
+  const before = previous(s);
   for (let i = 0; i < s.length; i++) {
     const kar = s[i] as string;
     if (!PREBASE_KARS.has(kar)) continue;
-    const prev = prevOf(s, i);
+    const prev = before[i];
     if (hasBase(prev) || isKar(prev) || !isConsonant(s[i + 1])) continue;
     let j = i + 1;
     const letter = () => {
@@ -245,6 +254,7 @@ const doubleHasanta: Rule = (s) => {
 
 const signs: Rule = (s) => {
   const out: Raw[] = [];
+  const before = previous(s);
   const dangling = (i: number, what: string) =>
     out.push({
       code: "DANGLING_SIGN",
@@ -255,7 +265,7 @@ const signs: Rule = (s) => {
     });
   for (let i = 0; i < s.length; i++) {
     const c = s[i] as string;
-    const prev = prevOf(s, i);
+    const prev = before[i];
     if (isKar(c)) {
       if (!hasBase(prev) && !isKar(prev)) dangling(i, "Vowel sign");
     } else if (c === HASANTA) {
@@ -419,18 +429,13 @@ const RULES: Rule[] = [
 
 function collect(s: string): BanglaIssue[] {
   const accepted: BanglaIssue[] = [];
-  const overlaps = (a: Raw) =>
-    accepted.some(
-      (b) =>
-        a.length > 0 &&
-        b.length > 0 &&
-        a.index < b.index + b.length &&
-        b.index < a.index + a.length,
-    );
+  const taken = new Uint8Array(s.length);
   for (const rule of RULES) {
     for (const raw of rule(s)) {
-      if (!overlaps(raw))
-        accepted.push({ ...raw, text: s.slice(raw.index, raw.index + raw.length) });
+      const end = raw.index + raw.length;
+      if (taken.subarray(raw.index, end).includes(1)) continue;
+      taken.fill(1, raw.index, end);
+      accepted.push({ ...raw, text: s.slice(raw.index, end) });
     }
   }
   if (s !== s.normalize("NFC")) {
@@ -502,9 +507,14 @@ export function normalizeBangla(input: string, opts: NormalizeBanglaOptions = {}
           (i.code !== "FINAL_TA_HASANTA" || khanda === "fix-all"),
       );
       if (fixes.length === 0) break;
-      for (const f of fixes.sort((a, b) => b.index - a.index)) {
-        s = s.slice(0, f.index) + (f.fix as string) + s.slice(f.index + f.length);
+      // They stand in order and do not overlap.
+      let next = "";
+      let at = 0;
+      for (const f of fixes) {
+        next += s.slice(at, f.index) + (f.fix as string);
+        at = f.index + f.length;
       }
+      s = next + s.slice(at);
     }
     s = s.normalize("NFC");
     if (s === before) break;

@@ -2,6 +2,7 @@ import { WORDS } from "./banglish-words.js";
 import { BanglishSearch, LONGEST, oneLetter } from "./internal/banglish-search.js";
 import {
   ENGLISH_ENDINGS,
+  BANGLA_ONLY,
   ENGLISH_ONLY,
   ENGLISH_WORDS,
   SHORT_FORMS,
@@ -116,12 +117,14 @@ function read(word: string): Reading {
 
 // Left alone: links, emails, @names, #tags, *121#, and codes such as TX9A8B.
 const PIECES =
-  /(?:https?:\/\/|www\.)\S+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|[@#][\w.]+|\*[\d*]+#|\b[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|bd|io|app)\b(?:\/\S*)?|(\d+)(gb|mb|tk|taka|min|minute|ta|ti|er|e|te|din)\b|[A-Za-z]*\d[A-Za-z\d]*|[A-Za-z]+(?:['’][A-Za-z]+)*/gi;
+  /(?:https?:\/\/|www\.)\S+|(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]+)+|[@#][\w.]+|\*[\d*]+#|(?<![\w.-])(?:[\w-]{1,63}\.){1,5}(?:com|net|org|bd|io|app)\b(?:\/\S*)?|(\d+)(gb|mb|tk|taka|min|minute|ta|ti|er|e|te|din)\b|[A-Za-z]*\d[A-Za-z\d]*|[A-Za-z]+(?:['’][A-Za-z]+)*/gi;
 
 const isEnglish = (sentence: string): boolean => {
   const words = sentence.toLowerCase().match(/[a-z]+(?:['’][a-z]+)*/g) ?? [];
   const plain = new Set(words.filter((w) => ENGLISH_ONLY.has(w)));
   const all = words.filter((w) => ENGLISH_ONLY.has(w) || ENGLISH_WORDS.has(w));
+  // "I need balance koto" is Banglish with English in it.
+  if (words.some((w) => BANGLA_ONLY.has(w))) return false;
   return plain.size >= 2 && all.length >= words.length * 0.4;
 };
 

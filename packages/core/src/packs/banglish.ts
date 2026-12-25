@@ -242,3 +242,11 @@ export const ENGLISH_ONLY = new Set(
   they them there their about after before into just very want need any some more most only also you love
   get got been than then our us an as if so all no because please back how me i am`.split(/\s+/),
 );
+
+/** One of these makes a sentence Banglish, however much English is in it. None is an English word. */
+export const BANGLA_ONLY = new Set(
+  `koto kotho keno kobe kothay kokhon kivabe kibhabe amar ami amake apni apnar apnader apnara tumi
+  tomar amader amra hobe hoise hoyeche hoyse hocche hosse korbo korte koren koro korchi korsi kore
+  korun lagbe jonno jonne dorkar parbo parchi parsi parben kintu ekhon ekhono kichu bolen bolben
+  asbe asben ache achen nai koy kon taile tahole`.split(/\s+/),
+);

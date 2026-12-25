@@ -12,7 +12,9 @@ function groupIndian(intText: string): string {
   if (intText.length <= 3) return intText;
   const last3 = intText.slice(-3);
   const head = intText.slice(0, -3);
-  return `${head.replace(/\B(?=(\d{2})+(?!\d))/g, ",")},${last3}`;
+  const first = head.length % 2;
+  const pairs = head.slice(first).match(/../g) ?? [];
+  return [...(first ? [head[0]] : []), ...pairs, last3].join(",");
 }
 
 /**

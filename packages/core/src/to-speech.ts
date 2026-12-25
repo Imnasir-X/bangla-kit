@@ -71,8 +71,9 @@ const SCALE_SAID: Record<string, string> = {
 const NUM = "(\\d+(?:,\\d{2,3})*(?:\\.\\d+)?)";
 const B = "(?<![\\d.,])";
 const PERIOD = "(ভোর|সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত)";
-/** Left exactly as written: links and email addresses. */
-const KEEP = /(?:https?:\/\/|www\.)\S+|[\w.+-]+@[\w-]+\.[\w.]+/gi;
+/** Left exactly as written: links, with or without http, and email addresses. */
+const KEEP =
+  /(?:https?:\/\/|www\.)\S+|(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}\.[\w.]+|(?<![\w.-])(?:[a-z0-9][a-z0-9-]{0,62}\.){1,5}(?:com|net|org|bd|io|app|info|xyz)\b(?:\/\S*)?/gi;
 const MONTH = `(${MONTHS.join("|")})[a-z]*(?![\\p{L}\\p{M}])`;
 const CODE = nfc(
   "(কোড|ওটিপি|পিন|code|otp|pin|অ্যাকাউন্ট|একাউন্ট|account|a\\/c|এনআইডি|nid)((?:\\s*(?:নম্বর|নাম্বার|নং|number|no\\.?|হলো|হল|is|[:#-]))*\\s*)",

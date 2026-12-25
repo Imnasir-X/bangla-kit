@@ -185,4 +185,9 @@ describe("readFigures", () => {
     expect(readFigures("হাজার হাজার টাকা")).toEqual([]);
     expect(readFigures("সাড়ে লাখ টাকা")).toEqual(readFigures("লাখ টাকা"));
   });
+
+  it("leaves a link without http alone", () => {
+    expect(toSpeech("robi.com.bd/5 দেখুন")).toBe("robi.com.bd/5 দেখুন");
+    expect(toSpeech("bkash.com 5GB")).toContain("bkash.com পাঁচ");
+  });
 });

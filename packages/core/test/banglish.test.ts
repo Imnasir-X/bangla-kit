@@ -127,4 +127,11 @@ describe("BanglishSearch", () => {
     const search = new BanglishSearch(["তার", "তাঁর"].sort(), [5, 1]);
     expect(search.find("tar")[0]?.word).toBe(["তার", "তাঁর"].sort()[1]);
   });
+
+  it("reads Banglish with a lot of English in it", () => {
+    expect(banglishToBangla("I need balance koto").text).toMatch(/ব্যালেন্স কত$/);
+    expect(banglishToBangla("I need help with my account").text).toBe(
+      "I need help with my account",
+    );
+  });
 });

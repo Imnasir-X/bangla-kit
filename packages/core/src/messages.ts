@@ -66,6 +66,8 @@ export interface MessageReader {
 }
 
 const CACHE = 200_000;
+/** Longer runs of letters are not words, and comparing them would take seconds. */
+const LONGEST = 60;
 
 /** Verbs with "not" written on the end: আসেনি, korini, asena. */
 const JOINED_NOT = /(?:\u09C7|\u09BF|ই|\u09DF|\u09AF\u09BC)(?:নি|না|নাই)$|[eiy]n(?:a|i|ai)$/;
@@ -113,6 +115,7 @@ export function createMessageReader(pack: TopicPack): MessageReader {
   }
   const partCache = new Map<string, ReadonlySet<string>>();
   const partsOf = (word: string): ReadonlySet<string> => {
+    if (word.length > LONGEST) return new Set();
     const old = partCache.get(word);
     if (old) return old;
     const key = soundKey(word) || word;
@@ -123,6 +126,7 @@ export function createMessageReader(pack: TopicPack): MessageReader {
 
   const known = new Map<string, readonly string[]>();
   const ideasOf = (word: string): readonly string[] => {
+    if (word.length > LONGEST) return [];
     const old = known.get(word);
     if (old) return old;
     let found = [...(exact.get(word) ?? [])];

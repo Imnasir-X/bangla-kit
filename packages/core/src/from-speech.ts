@@ -231,7 +231,8 @@ class Reader {
     let j = i;
     const chunks: { digits: string; end: number; word: boolean; one: boolean }[] = [];
     if (PLUS.has(this.word(j) ?? "")) j++;
-    for (; j < this.words.length; j++) {
+    // Nobody says a code of more than 64 parts, and a long list must not take minutes.
+    for (; j < this.words.length && chunks.length < 64; j++) {
       if (j > i && !this.near(j - 1)) break;
       const w = this.word(j) as string;
       const times = TIMES.get(w);
@@ -258,7 +259,7 @@ class Reader {
         .slice(0, n)
         .map((c) => c.digits)
         .join("");
-      if (!isValidPhone(digits)) continue;
+      if (digits.length > 15 || !isValidPhone(digits)) continue; // 00880 and ten digits
       const end = (chunks[n - 1] as { end: number }).end;
       const { national } = parsePhone(digits);
       return {

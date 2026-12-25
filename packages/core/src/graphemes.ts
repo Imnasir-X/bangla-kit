@@ -28,7 +28,7 @@ export function splitGraphemes(input: string): string[] {
     const prev = out[out.length - 1];
     let join = false;
     if (prev !== undefined) {
-      const last = [...prev].pop() as string;
+      const last = prev.at(-1);
       if (MARK.test(ch) || ch === ZWJ || VARIATION.test(ch) || EMOJI_MOD.test(ch) || TAG.test(ch)) {
         join = true;
       } else if (last === ZWJ && PICTO.test(ch)) {
