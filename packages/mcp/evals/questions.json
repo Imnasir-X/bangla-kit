@@ -1,0 +1,214 @@
+[
+  {
+    "question": "A cheque says ৳১,২৫,০০০ and এক লক্ষ পনেরো হাজার টাকা মাত্র. What amount do the words say, in English digits without commas?",
+    "answer": "115000",
+    "found": "\"wordsValue\":\"115000.00\"",
+    "calls": [
+      {
+        "tool": "verify_amount",
+        "args": {
+          "figure": "১,২৫,০০০",
+          "words": "এক লক্ষ পনেরো হাজার টাকা মাত্র"
+        }
+      }
+    ]
+  },
+  {
+    "question": "An old Bijoy file has the text mvZ jÿ ewÎk nvRvi PvikZ. Which number is it, in English digits without commas?",
+    "answer": "732400",
+    "found": "732400",
+    "calls": [
+      {
+        "tool": "bijoy_to_unicode",
+        "args": {
+          "text": "mvZ jÿ ewÎk nvRvi PvikZ"
+        }
+      },
+      {
+        "tool": "from_words",
+        "args": {
+          "text": "সাত লক্ষ বত্রিশ হাজার চারশত"
+        }
+      }
+    ]
+  },
+  {
+    "question": "A voice message says: আমার নম্বর শূন্য এক নয় এক দুই তিন চার পাঁচ ছয় সাত আট. Which operator was this number's prefix issued to?",
+    "answer": "Banglalink",
+    "found": "Banglalink",
+    "calls": [
+      {
+        "tool": "read_spoken_bangla",
+        "args": {
+          "text": "আমার নম্বর শূন্য এক নয় এক দুই তিন চার পাঁচ ছয় সাত আট",
+          "today": "2026-12-25"
+        }
+      },
+      {
+        "tool": "bd_phone",
+        "args": {
+          "number": "01912345678"
+        }
+      }
+    ]
+  },
+  {
+    "question": "A bill says: বিল ৳১,২৫০, জরিমানা ৳৫০, শেষ তারিখ ১৫ জানুয়ারি ২০২৭. A draft reply says: আপনার বিল এক হাজার দুইশত পঞ্চাশ টাকা, জরিমানা ৭৫ টাকা, শেষ তারিখ ১৫ জানুয়ারি ২০২৭. Which figure in the reply is not in the bill? Answer in English digits.",
+    "answer": "75",
+    "found": "\"value\":\"75\",\"kind\":\"money\",\"status\":\"not-found\"",
+    "calls": [
+      {
+        "tool": "check_answer",
+        "args": {
+          "source": "বিল ৳১,২৫০, জরিমানা ৳৫০, শেষ তারিখ ১৫ জানুয়ারি ২০২৭",
+          "answer": "আপনার বিল এক হাজার দুইশত পঞ্চাশ টাকা, জরিমানা ৭৫ টাকা, শেষ তারিখ ১৫ জানুয়ারি ২০২৭"
+        }
+      }
+    ]
+  },
+  {
+    "question": "Someone was born on ১২ মার্চ ১৯৯৯. A job circular counts age on 01/01/2027. How many full months are left over after the full years?",
+    "answer": "9",
+    "found": "\"months\":9",
+    "calls": [
+      {
+        "tool": "exact_age",
+        "args": {
+          "birth": "১২ মার্চ ১৯৯৯",
+          "on": "01/01/2027"
+        }
+      }
+    ]
+  },
+  {
+    "question": "Which day of the week is ২১ ফাল্গুন ১৪৩৩ in the Bangladesh calendar? Answer in English.",
+    "answer": "Saturday",
+    "found": "শনিবার",
+    "calls": [
+      {
+        "tool": "from_bangla_date",
+        "args": {
+          "text": "২১ ফাল্গুন ১৪৩৩"
+        }
+      }
+    ]
+  },
+  {
+    "question": "In how many districts of Bangladesh is there an upazila called Kaliganj?",
+    "answer": "4",
+    "found": "Satkhira",
+    "calls": [
+      {
+        "tool": "bd_upazila",
+        "args": {
+          "name": "Kaliganj"
+        }
+      }
+    ]
+  },
+  {
+    "question": "Three SMS are to be sent at 0.35 taka for an English one and 0.40 for a Bangla one. To 01712345678: Your bill is “due” today. To 0171234567: the same text. To 01712345678: the same text again. What does the cleaned list cost in taka?",
+    "answer": "0.35",
+    "found": "\"after\":\"0.35\"",
+    "calls": [
+      {
+        "tool": "check_sms_campaign",
+        "args": {
+          "rows": [
+            {
+              "number": "01712345678",
+              "message": "Your bill is “due” today"
+            },
+            {
+              "number": "0171234567",
+              "message": "Your bill is “due” today"
+            },
+            {
+              "number": "01712345678",
+              "message": "Your bill is “due” today"
+            }
+          ],
+          "costPerSegment": "0.35",
+          "banglaCostPerSegment": "0.40"
+        }
+      }
+    ]
+  },
+  {
+    "question": "What is the total in taka for a gold chain of ১ ভরি ৪ আনা at 200,000 taka per ভরি, with a 6% making charge and 5% VAT? Answer in English digits without commas.",
+    "answer": "278250",
+    "found": "\"total\":\"278250.00\"",
+    "calls": [
+      {
+        "tool": "gold_price",
+        "args": {
+          "weight": "১ ভরি ৪ আনা",
+          "pricePerVori": "200000",
+          "makingChargePercent": 6,
+          "vatPercent": 5
+        }
+      }
+    ]
+  },
+  {
+    "question": "List A has মোঃ রফিকুল ইসলাম, Shahnaz Begum, আব্দুল করিম. List B has Abdul Karim, Rafikul Islam Md, শাহনাজ পারভীন. How many names in list A are likely also in list B?",
+    "answer": "2",
+    "found": "\"total\":2",
+    "calls": [
+      {
+        "tool": "find_same_names",
+        "args": {
+          "names": ["মোঃ রফিকুল ইসলাম", "Shahnaz Begum", "আব্দুল করিম"],
+          "other": ["Abdul Karim", "Rafikul Islam Md", "শাহনাজ পারভীন"]
+        }
+      }
+    ]
+  },
+  {
+    "question": "A plot is ২ বিঘা ৫ কাঠা in the standard measure. How many square feet is it? Answer in digits without commas.",
+    "answer": "32400",
+    "found": "\"value\":\"32400\"",
+    "calls": [
+      {
+        "tool": "convert_land",
+        "args": {
+          "value": "২ বিঘা ৫ কাঠা",
+          "to": "sqft"
+        }
+      }
+    ]
+  },
+  {
+    "question": "Five mobile customers wrote: balance theke taka kete nise keno; নেট খুব স্লো; taka kata holo kichu na korei; signal nai basay; ধন্যবাদ. What percentage of the messages is about money taken from the balance?",
+    "answer": "40",
+    "found": "\"count\":2,\"percent\":\"40.0\"",
+    "calls": [
+      {
+        "tool": "read_customer_messages",
+        "args": {
+          "messages": [
+            "balance theke taka kete nise keno",
+            "নেট খুব স্লো",
+            "taka kata holo kichu na korei",
+            "signal nai basay",
+            "ধন্যবাদ"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "question": "Someone's NID says 12/03/1999, the school certificate says ১২ মার্চ ১৯৯৯ and the passport says 1999-12-03. Which paper differs?",
+    "answer": "The passport. The day and the month changed places.",
+    "found": "\"swapped\":true",
+    "calls": [
+      {
+        "tool": "compare_papers",
+        "args": {
+          "kind": "date",
+          "values": ["12/03/1999", "১২ মার্চ ১৯৯৯", "1999-12-03"]
+        }
+      }
+    ]
+  }
+]
