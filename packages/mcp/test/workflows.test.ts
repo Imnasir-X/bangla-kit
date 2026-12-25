@@ -3,11 +3,13 @@ import {
   mkdtemp,
   readdir,
   readFile,
+  realpath,
   rm,
   symlink,
   truncate,
   writeFile,
 } from "node:fs/promises";
+import { constants } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -15,6 +17,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { zipFiles } from "bangla-kit/office";
 import { createServer, GROUPS, SETS, type ServerOptions } from "../src/index.js";
+import { openInside } from "../src/files.js";
 import evals from "../evals/questions.json";
 
 async function connect(opts?: ServerOptions): Promise<Client> {
@@ -237,6 +240,23 @@ describe("convert_bijoy_file", () => {
     ])
       expect((await convert(path)).text, path).toContain("outside the folder");
     expect(await readdir(outside)).toEqual(["secret.docx"]);
+    await rm(outside, { recursive: true });
+  });
+
+  it("checks the opened file, in case a link took its place after the first check", async () => {
+    const outside = await mkdtemp(join(tmpdir(), "bangla-kit-out-"));
+    await writeFile(join(outside, "secret.docx"), "x");
+    await writeFile(join(folder, "mine.docx"), "x");
+    const base = await realpath(folder);
+    await symlink(outside, join(base, "swapped"));
+    // The name is inside the folder, and the file is not.
+    const secret = join(base, "swapped", "secret.docx");
+    await expect(openInside(base, secret, constants.O_RDONLY)).rejects.toThrow(
+      "outside the folder",
+    );
+    const mine = await openInside(base, join(base, "mine.docx"), constants.O_RDONLY);
+    expect((await mine.readFile()).toString()).toBe("x");
+    await mine.close();
     await rm(outside, { recursive: true });
   });
 
