@@ -50,6 +50,7 @@ describe("bangla-kit MCP server", () => {
       "normalize_bangla",
       "optimize_sms",
       "parse_amount",
+      "read_spoken_bangla",
       "relative_time",
       "repair_bangla_text",
       "romanize_bangla",
@@ -61,6 +62,7 @@ describe("bangla-kit MCP server", () => {
       "unicode_to_bijoy",
       "validate_bd_id",
       "verify_amount",
+      "write_for_speech",
     ]);
     for (const t of tools) {
       expect(t.description?.length).toBeGreaterThan(30);
@@ -346,6 +348,18 @@ describe("bangla-kit MCP server", () => {
     expect(
       JSON.parse((await call("gold_price", { weight: "1 vori", pricePerVori: 100 })).text).vat,
     ).toBe("0.00");
+  });
+
+  it("reads spoken Bangla, and writes Bangla to be spoken", async () => {
+    const r = JSON.parse(
+      (await call("read_spoken_bangla", { text: "কাল দেড় হাজার টাকা দিবো", today: "2026-12-25" }))
+        .text,
+    );
+    expect(r.values).toMatchObject([
+      { kind: "date", value: "2026-12-26", sure: false, others: ["2026-12-24"] },
+      { kind: "money", value: "1500", sure: true },
+    ]);
+    expect((await call("write_for_speech", { text: "৳৫০০" })).text).toBe("পাঁচশো টাকা");
   });
 
   it("turns Banglish into Bangla and says what to check", async () => {

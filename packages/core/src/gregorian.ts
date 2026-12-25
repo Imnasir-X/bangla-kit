@@ -37,7 +37,8 @@ const MONTH_VARIANTS: Record<string, number> = {
   ফালগুন: 11,
   চৈত: 12,
 };
-const MONTH_INDEX = new Map<string, number>([
+/** Bangla month names and their common spellings, 1 to 12. */
+export const MONTH_INDEX = new Map<string, number>([
   ...BANGLA_MONTHS.map((m, i) => [m, i + 1] as [string, number]),
   ...Object.entries(MONTH_VARIANTS),
 ]);

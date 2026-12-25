@@ -45,3 +45,10 @@ describe("parseAmount", () => {
     expect(() => parseAmount(5 as unknown as string)).toThrow(TypeError);
   });
 });
+
+it("reads সাড়ে and দেড় next to digits", () => {
+  expect(parseAmount("সাড়ে ৩ হাজার টাকা").value).toBe("3500");
+  expect(parseAmount("দেড় লাখ tk").value).toBe("150000");
+  expect(parseAmount("৩ লাখ সাড়ে ৫ হাজার").value).toBe("305500");
+  expect(() => parseAmount("দেড় ৫ লাখ")).toThrow(SyntaxError);
+});

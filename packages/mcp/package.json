@@ -2,7 +2,7 @@
   "name": "bangla-kit-mcp",
   "version": "0.4.0",
   "mcpName": "io.github.Imnasir-X/bangla-kit",
-  "description": "MCP server with 35 read-only tools for Bangla numbers, dates, text health, name matching, SMS cost, land and gold units, romanisation, a beta Bijoy converter, and Bangladeshi phone, NID, TIN, BIN, postcode, wallet and district checks.",
+  "description": "MCP server with 37 read-only tools for Bangla numbers, dates, text health, name matching, SMS cost, land and gold units, romanisation, a beta Bijoy converter, and Bangladeshi phone, NID, TIN, BIN, postcode, wallet and district checks.",
   "license": "MIT",
   "author": "Nasir Khan (https://github.com/Imnasir-X)",
   "repository": {

@@ -3,6 +3,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
+      "bangla-kit/voice": new URL("./packages/core/src/voice.ts", import.meta.url).pathname,
       "bangla-kit/banglish": new URL("./packages/core/src/banglish.ts", import.meta.url).pathname,
       "bangla-kit": new URL("./packages/core/src/index.ts", import.meta.url).pathname,
     },

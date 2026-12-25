@@ -120,3 +120,27 @@ describe("fromWords money form", () => {
     expect(() => fromWords("টাকা মাত্র")).toThrow(SyntaxError);
   });
 });
+
+describe("fromWords with halves and quarters", () => {
+  it.each([
+    ["সাড়ে তিন লাখ", "350000"],
+    ["দেড় লাখ বিশ হাজার", "170000"],
+    ["আড়াইশো", "250"],
+    ["পৌনে দুই কোটি", "17500000"],
+    ["সোয়া লাখ টাকা", "125000.00"],
+    ["দেড় টাকা", "1.50"],
+    ["সাড়ে নয়", "9.5"],
+    ["পৌনে এক", "0.75"],
+    ["ঋণাত্মক সোয়া দুই", "-2.25"],
+  ])("%s", (words, value) => expect(fromWords(words).value).toBe(value));
+  it.each([
+    "সাড়ে",
+    "সাড়ে লাখ",
+    "সাড়ে শূন্য",
+    "সাড়ে দেড়",
+    "সাড়ে সাড়ে তিন",
+    "এক দেড়",
+    "দেড় দশমিক পাঁচ",
+    "দুই টাকা দেড় পয়সা",
+  ])("refuses %s", (words) => expect(() => fromWords(words)).toThrow(SyntaxError));
+});

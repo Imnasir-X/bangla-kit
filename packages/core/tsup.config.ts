@@ -14,6 +14,7 @@ export default defineConfig([
       "src/guard.ts",
       "src/papers.ts",
       "src/upazilas.ts",
+      "src/voice.ts",
     ],
     format: ["esm", "cjs"],
     dts: true,
