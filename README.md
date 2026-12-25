@@ -34,7 +34,7 @@ Nothing you type or open on the website is uploaded. All tools: **[imnasir-x.git
 | `bangla-kit/guard`               | Hide private details from an AI, and check its figures                                    |
 | `bangla-kit/papers`              | Compare names and birth dates across a person's papers, and exact age on a date           |
 | `bangla-kit/upazilas`            | The 503 upazilas, in Bangla and English, by district                                      |
-| [`bangla-kit-mcp`](packages/mcp) | MCP server with 37 tools                                                                  |
+| [`bangla-kit-mcp`](packages/mcp) | MCP server with 45 tools                                                                  |
 | [Python](packages/python)        | Names, SMS, Bijoy files, numbers, taka, phone, NID                                        |
 | [PHP](packages/php)              | The same                                                                                  |
 | [Java](packages/java)            | The same                                                                                  |
@@ -340,9 +340,9 @@ const Checkout = z.object({
 Then ask: "Write ৳12,50,000.75 on a cheque in Bangla." The assistant calls `to_taka` and gets
 `বারো লক্ষ পঞ্চাশ হাজার টাকা পঁচাত্তর পয়সা মাত্র`, exactly.
 
-The server exposes 37 tools. It can say whether two records carry the same name, make an SMS cheaper, check a customer's phone number ("is 01612-345678 valid, and which operator?"),
+The server exposes 45 tools. It can check the figures in a reply against the customer's bill, count what customers complain about, check an SMS list before you pay for it, say whether two records carry the same name, make an SMS cheaper, check a customer's phone number ("is 01612-345678 valid, and which operator?"),
 look up a district from an old spelling, count the SMS segments in a Bangla message, convert কাঠা to square feet,
-or turn Bijoy text from an old Word file into Unicode. Every tool is local, read-only and needs no API key.
+or turn Bijoy text from an old Word file into Unicode. Every tool is local and needs no API key, and a team can share one server over HTTP.
 The full list is in [packages/mcp/README.md](packages/mcp/README.md).
 
 It can also go the other way. Ask it to check an invoice line and it calls `verify_amount` with the

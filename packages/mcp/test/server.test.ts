@@ -32,24 +32,31 @@ describe("bangla-kit MCP server", () => {
       "banglish_to_bangla",
       "bd_district",
       "bd_phone",
+      "bd_upazila",
       "bijoy_to_unicode",
+      "check_answer",
       "check_bangla",
+      "check_sms_campaign",
       "clean_text",
       "compact_number",
+      "compare_papers",
       "convert_digits",
       "convert_gold",
       "convert_land",
       "convert_weight",
+      "exact_age",
       "find_same_names",
       "format_bangla_datetime",
       "format_lakh",
       "from_bangla_date",
       "from_words",
       "gold_price",
+      "hide_private_details",
       "match_names",
       "normalize_bangla",
       "optimize_sms",
       "parse_amount",
+      "read_customer_messages",
       "read_spoken_bangla",
       "relative_time",
       "repair_bangla_text",
@@ -172,13 +179,17 @@ describe("bangla-kit MCP server", () => {
   });
 
   it("bd_district looks up districts and divisions", async () => {
-    expect(JSON.parse((await call("bd_district", { district: "Comilla" })).text)).toMatchObject({
+    expect(
+      JSON.parse((await call("bd_district", { district: "Comilla" })).text).district,
+    ).toMatchObject({
       en: "Cumilla",
       bn: "কুমিল্লা",
       division: "Chattogram",
     });
-    expect(JSON.parse((await call("bd_district", { division: "Sylhet" })).text)).toHaveLength(4);
-    expect(JSON.parse((await call("bd_district", {})).text)).toHaveLength(8);
+    expect(
+      JSON.parse((await call("bd_district", { division: "Sylhet" })).text).districts,
+    ).toHaveLength(4);
+    expect(JSON.parse((await call("bd_district", {})).text).divisions).toHaveLength(8);
     const miss = await call("bd_district", { district: "Atlantis" });
     expect(miss.isError).toBe(true);
   });
@@ -255,7 +266,7 @@ describe("bangla-kit MCP server", () => {
     const r = JSON.parse(
       (await call("sort_bangla", { items: ["কৌ", "কা", "কখন", "কং", "অ"] })).text,
     );
-    expect(r).toEqual(["অ", "কং", "কখন", "কা", "কৌ"]);
+    expect(r.items).toEqual(["অ", "কং", "কখন", "কা", "কৌ"]);
   });
 
   it("sms_info counts segments and cost", async () => {
@@ -403,7 +414,11 @@ describe("bangla-kit MCP server", () => {
 
   it("puts every tool in exactly one group", async () => {
     const { tools } = await client.listTools();
-    expect(Object.values(GROUPS).flat().sort()).toEqual(tools.map((t) => t.name).sort());
+    const names = Object.values(GROUPS).flat().sort();
+    // The file tool needs a folder first.
+    expect(names.filter((n) => n !== "convert_bijoy_file")).toEqual(
+      tools.map((t) => t.name).sort(),
+    );
   });
 
   it("loads only the groups and tools asked for", async () => {
