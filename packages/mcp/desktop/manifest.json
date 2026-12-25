@@ -1,0 +1,46 @@
+{
+  "manifest_version": "0.3",
+  "name": "bangla-kit",
+  "display_name": "Bangla Kit",
+  "description": "Exact Bangla for Claude: taka in words, SMS cost, customer messages, Bijoy files, dates and names.",
+  "long_description": "Claude often guesses at Bangla number words, the Bangla calendar, SMS cost and old Bijoy text. With Bangla Kit it calls tested code instead.\n\nTry:\n\n- **৳১২,৫০,০০০ কথায় লেখো**\n- **Check this reply against the bill**, and paste both\n- **Convert the Bijoy files in my folder**, after you choose a folder in the settings\n- **What are these customers complaining about?**, and paste their messages\n\nIt works on your computer, needs no account and sends nothing to the internet. Claude itself still sees what you type to it. The Bijoy converter is in beta, so compare the result with the original.",
+  "author": { "name": "Nasir Khan", "url": "https://github.com/Imnasir-X" },
+  "repository": { "type": "git", "url": "https://github.com/Imnasir-X/bangla-kit.git" },
+  "homepage": "https://imnasir-x.github.io/bangla-kit/",
+  "documentation": "https://github.com/Imnasir-X/bangla-kit/blob/main/packages/mcp/README.md",
+  "support": "https://github.com/Imnasir-X/bangla-kit/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.cjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.cjs"],
+      "env": {
+        "BANGLA_KIT_FOLDER": "${user_config.folder}",
+        "BANGLA_KIT_WORK": "${user_config.work}"
+      }
+    }
+  },
+  "user_config": {
+    "folder": {
+      "type": "directory",
+      "title": "Folder with Bijoy files (optional)",
+      "description": "Claude can convert the Word, Excel and PowerPoint files in this one folder. It saves a new copy and never changes the original. Leave it empty if you have none.",
+      "required": false
+    },
+    "work": {
+      "type": "string",
+      "title": "Kind of work",
+      "description": "Write office, bank, telco or shop to load only the tools for it. This makes your Claude limit last longer. all loads everything.",
+      "default": "all",
+      "required": false
+    }
+  },
+  "keywords": ["bangla", "bengali", "bangladesh", "bijoy", "taka", "sms"],
+  "license": "MIT",
+  "compatibility": {
+    "platforms": ["darwin", "win32"],
+    "runtimes": { "node": ">=20.0.0" }
+  }
+}

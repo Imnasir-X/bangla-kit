@@ -260,6 +260,12 @@ describe("convert_bijoy_file", () => {
     await rm(outside, { recursive: true });
   });
 
+  it("says when the folder itself is gone", async () => {
+    const gone = await connect({ files: join(folder, "gone") });
+    const r = await ask(gone, "convert_bijoy_file", { path: "a.docx" });
+    expect(r.text).toContain("choose it again");
+  });
+
   it("explains what it cannot convert", async () => {
     await writeFile(join(folder, "plain.docx"), await word("Arial"));
     await writeFile(join(folder, "huge.docx"), "");

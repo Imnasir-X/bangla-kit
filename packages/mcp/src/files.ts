@@ -29,7 +29,9 @@ export async function openInside(base: string, file: string, flags: number): Pro
 
 /** Convert one file inside `root` and save the result beside it, under a name nothing has yet. */
 export async function convertBijoyFile(root: string, path: string): Promise<object> {
-  const base = await realpath(root);
+  const base = await realpath(root).catch(() => {
+    throw new Error(`The allowed folder "${root}" is not there. Ask the user to choose it again`);
+  });
   const file = await realpath(resolve(base, path)).catch(() => {
     throw new Error(`There is no file "${path}" in the allowed folder`);
   });

@@ -49,6 +49,7 @@
   },
   "scripts": {
     "build": "tsup",
+    "bundle": "node scripts/bundle.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "inspect": "npx @modelcontextprotocol/inspector node dist/cli.js"
   },
@@ -56,5 +57,8 @@
     "@modelcontextprotocol/sdk": "^1.32.2",
     "bangla-kit": "workspace:^",
     "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@anthropic-ai/mcpb": "2.1.2"
   }
 }

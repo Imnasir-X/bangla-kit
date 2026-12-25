@@ -100,3 +100,20 @@ jobs:
           cache: maven
       - run: mvn -B -ntp package
         working-directory: packages/java
+
+  # The Claude Desktop extension: build it, unpack it, and use it as the app does.
+  desktop:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter bangla-kit --filter bangla-kit-mcp build
+      - run: pnpm --filter bangla-kit-mcp bundle
