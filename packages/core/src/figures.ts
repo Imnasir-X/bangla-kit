@@ -1,11 +1,12 @@
 import { toEnglishDigits } from "./digits.js";
-import { monthOf } from "./internal/months.js";
+import { MONTH_WORD, writtenMonth } from "./internal/months.js";
 import {
   COUNTED,
-  MONTH_WORD,
+  list,
   nfc,
   numberAt,
   plainOf,
+  SMALL,
   unitOf,
   wordsOf,
   type Word,
@@ -31,7 +32,10 @@ export type FigureKind =
 export interface Figure {
   /** As written in the text. */
   text: string;
-  /** Exact: "1250", "12.5", "2026-12-25", "--12-25" for a date with no year, "10:30". */
+  /**
+   * Exact: "1250", "12.5", "2026-12-25", "--12-25" for a date with no year, "---25" for a day
+   * alone, "2026-12" for a month, "10:30".
+   */
   value: string;
   kind: FigureKind;
 }
@@ -51,6 +55,45 @@ export interface AnswerCheck {
   ok: boolean;
   figures: CheckedFigure[];
 }
+
+const END = "(?![\\p{L}\\p{M}])";
+/** A day in digits or in Bangla words. In English, "one may" is no date. */
+const DAY = `(?<![\\p{L}\\p{M}\\d])(\\d{1,2}|${[...SMALL]
+  .filter(([word, n]) => n > 0 && n < 32 && !/[a-z]/.test(word))
+  .map(([word]) => word)
+  .join("|")})`;
+const DAY_ENDING = "(?:st|nd|rd|th|ই|শে|লা|রা|ঠা|এ|ে)?";
+const DATE_WORD = "(?:তারিখ|tarikh?)[\\p{L}\\p{M}]*";
+/** ২০২৭ সালের, before a date. */
+const YEAR_OF = "(?:(?<!\\d)((?:19|20)\\d\\d)\\s+(?:সালের|সনের|saler)\\s+)?";
+/** In "January 15 thousand taka" and "15 January 2050 taka", the number is not a part of the date. */
+const NO_AMOUNT = `(?!\\d|[.,:]\\d|[\\s-]?(?:৳|%|${list(
+  "টাকা taka tk bdt শত হাজার লাখ লক্ষ কোটি hundred thousand hajar lakh lac crore koti million শতাংশ পার্সেন্ট percent জিবি এমবি gb mb",
+).join("|")}))`;
+const YEAR = `((?:19|20)\\d\\d)${NO_AMOUNT}`;
+
+/** The first day of ৫ থেকে ৯ জানুয়ারি, 5-9 January. */
+const FIRST_DAY = new RegExp(
+  `${DAY}\\s?${DAY_ENDING}\\s*(?:[-–]|${list("থেকে হতে ও theke to and").join("|")})\\s*(?=${DAY}\\s?${DAY_ENDING}\\s+${MONTH_WORD}${END})`,
+  "gu",
+);
+const DAY_MONTH = new RegExp(
+  `${YEAR_OF}${DAY}\\s?${DAY_ENDING}(?:\\s+(?:of\\s+)?|-)${MONTH_WORD}${END}(?:(?:,?\\s+|[-/])${YEAR}|[-/'’](\\d\\d)(?!\\d))?`,
+  "gu",
+);
+const MONTH_DAY = new RegExp(
+  `${YEAR_OF}(?<![\\p{L}\\p{M}])${MONTH_WORD}${END}(?:\\s+(?:মাসের|maser))?\\s+${DAY}(?:\\s?${DAY_ENDING}\\s*${DATE_WORD}|(?:st|nd|rd|th)?${NO_AMOUNT}${END}(?:,?\\s+${YEAR})?)`,
+  "gu",
+);
+const MONTH_YEAR = new RegExp(
+  `(?<![\\p{L}\\p{M}])${MONTH_WORD}${END}(?:\\s+(?:মাস|mas))?,?\\s+${YEAR}`,
+  "gu",
+);
+const YEAR_MONTH = new RegExp(`${YEAR_OF.slice(3, -2)}${MONTH_WORD}${END}`, "gu");
+const DAY_ALONE = new RegExp(
+  `${DAY}\\s?${DAY_ENDING}\\s*${DATE_WORD}|\\b(?:by|on|before|until|till|after|from)\\s+the\\s+(\\d{1,2})(?:st|nd|rd|th)${END}`,
+  "gu",
+);
 
 /**
  * Every figure in a text, in digits or words, Bangla or English: ৳১,২৫০, এক হাজার দুই শত পঞ্চাশ টাকা,
@@ -78,14 +121,15 @@ export function readFigures(input: string): Figure[] {
         text.slice(0, m.index) + "\u0000".repeat(m[0].length) + text.slice(m.index + m[0].length);
     }
   };
+  const two = (n: number): string => String(n).padStart(2, "0");
   const date = (y: string | undefined, month: number, d: string): [string, FigureKind] | null => {
-    if (month < 1 || month > 12 || Number(d) < 1 || Number(d) > 31) return null;
-    const two = (n: number): string => String(n).padStart(2, "0");
-    return [`${y ? (y.length === 2 ? `20${y}` : y) : "-"}-${two(month)}-${two(Number(d))}`, "date"];
+    const day = SMALL.get(d) ?? Number(d);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    return [`${y ? (y.length === 2 ? `20${y}` : y) : "-"}-${two(month)}-${two(day)}`, "date"];
   };
   // List numbers at the start of a line say nothing.
   text = text.replace(
-    /^(\s*)(\d{1,2})(?=[.)।]\s)/gm,
+    /^([^\S\n]*)(\d{1,2})(?=[.)।]\s)/gm,
     (m, space: string) => space + "\u0000".repeat(m.length - space.length),
   );
   take(/(?<!\d)(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)/g, (m) =>
@@ -96,21 +140,16 @@ export function readFigures(input: string): Figure[] {
       ? date(m[3], Number(m[1]), m[2] as string)
       : date(m[3], Number(m[2]), m[1] as string),
   );
-  const end = "(?![\\p{L}\\p{M}])";
-  take(
-    new RegExp(
-      `(?<!\\d)(\\d{1,2})\\s?(?:st|nd|rd|th|ই|শে|লা|রা|ঠা|এ)?\\s+(?:of\\s+)?${MONTH_WORD}${end}(?:,?\\s+(\\d{4})(?!\\d))?`,
-      "gu",
-    ),
-    (m) => date(m[3], monthOf(m[2] as string), m[1] as string),
-  );
-  take(
-    new RegExp(
-      `(?<![\\p{L}\\p{M}])${MONTH_WORD}${end}\\s+(\\d{1,2})(?![\\d:])(?:st|nd|rd|th)?(?:,?\\s+(\\d{4})(?!\\d))?`,
-      "gu",
-    ),
-    (m) => date(m[3], monthOf(m[1] as string), m[2] as string),
-  );
+  const named = (word: string | undefined): number => writtenMonth(word as string);
+  take(FIRST_DAY, (m) => date(undefined, named(m[3]), m[1] as string));
+  take(DAY_MONTH, (m) => date(m[1] ?? m[4] ?? m[5], named(m[3]), m[2] as string));
+  take(MONTH_DAY, (m) => date(m[1] ?? m[4], named(m[2]), m[3] as string));
+  take(MONTH_YEAR, (m) => [`${m[2]}-${two(named(m[1]))}`, "date"]);
+  take(YEAR_MONTH, (m) => [`${m[1]}-${two(named(m[2]))}`, "date"]);
+  take(DAY_ALONE, (m) => {
+    const day = SMALL.get(m[1] ?? "") ?? Number(m[1] ?? m[2]);
+    return day < 1 || day > 31 ? null : [`---${two(day)}`, "date"];
+  });
   take(/(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?!\d)/g, (m) => [`${Number(m[1])}:${m[2]}`, "time"]);
   take(/(?<![\d,.]|(?:৳|tk|bdt)\.?\s?)\+?\d(?:[\s-]?\d){9,}(?!\d|,\d)/g, (m) => {
     const digits = m[0].replace(/[\s-]/g, "");
@@ -161,8 +200,23 @@ export function readFigures(input: string): Figure[] {
     .map(({ text: t, value, kind }) => ({ text: t, value, kind }));
 }
 
-const sameDate = (a: string, b: string): boolean =>
-  a === b || ((a.startsWith("--") || b.startsWith("--")) && a.slice(-5) === b.slice(-5));
+/** Year, month and day of "2026-12-25", "--12-25", "---25" or "2026-12", each "" when it is not there. */
+const partsOf = (value: string): string[] => value.replace(/^-/, "").split("-").concat("");
+
+/** Whether the source has every part of a date in the answer. It may leave out the year. */
+function dateIn(known: Figure, answer: Figure): boolean {
+  if (answer.kind !== "date") {
+    // "২০২৭ সালের বিল" when the source has a day in 2027, and "15" when it has ১৫ তারিখ.
+    if (answer.kind !== "number") return false;
+    return known.value.startsWith(`${answer.value}-`) || isDay(known, answer);
+  }
+  if (known.kind !== "date") return known.kind === "number" && isDay(answer, known);
+  const has = partsOf(known.value);
+  return partsOf(answer.value).every((p, i) => p === "" || p === has[i] || (i === 0 && !has[0]));
+}
+
+const isDay = (date: Figure, number: Figure): boolean =>
+  date.value === `---${number.value.padStart(2, "0")}`;
 
 /**
  * Compare the figures in an AI's answer with the text it was given. It finds a wrong amount, date,
@@ -176,9 +230,7 @@ export function checkAnswer(source: string, answer: string): AnswerCheck {
   const known = readFigures(source);
   const figures = readFigures(answer).map((f): CheckedFigure => {
     const same = known.filter((k) =>
-      f.kind === "date"
-        ? k.kind === "date" && sameDate(k.value, f.value)
-        : k.kind !== "date" && k.value === f.value,
+      f.kind === "date" || k.kind === "date" ? dateIn(k, f) : k.value === f.value,
     );
     if (same.some((k) => k.kind === f.kind || k.kind === "number" || f.kind === "number"))
       return { ...f, status: "found" };

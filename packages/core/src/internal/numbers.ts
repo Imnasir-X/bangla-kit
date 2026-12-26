@@ -1,7 +1,6 @@
 import { WORDS_0_99 } from "../data.js";
 import type { FigureKind } from "../figures.js";
 import { WORD_VARIANTS } from "../variants.js";
-import { MONTHS } from "./months.js";
 import { add, make, mul, q, toDecimal } from "./rational.js";
 import type { Q } from "./rational.js";
 
@@ -58,8 +57,6 @@ export const unitOf = (word: string | undefined): FigureKind | undefined =>
   word === undefined
     ? undefined
     : UNITS.find(([w]) => (w.length < 3 ? word === w : word.startsWith(w)))?.[1];
-
-export const MONTH_WORD = `(${MONTHS.join("|")})[a-z]*`;
 
 export type Word = { text: string; from: number; to: number };
 
