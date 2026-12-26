@@ -8,6 +8,7 @@ import {
   slugify,
 } from "../src/index.js";
 import { banglishToBangla } from "../src/banglish.js";
+import { checkExamAnswer, checkReaction } from "../src/exam.js";
 import { hideDetails, readFigures } from "../src/guard.js";
 import { readMessages, TELCO_PACK } from "../src/messages.js";
 import { fromSpeech, toSpeech } from "../src/voice.js";
@@ -25,8 +26,36 @@ const RUNS: Record<string, (text: string) => unknown> = {
   banglishToBangla: (t) => banglishToBangla(t),
   fromSpeech: (t) => fromSpeech(t),
   toSpeech: (t) => toSpeech(t),
+  checkExamAnswer: (t) => checkExamAnswer(t, `${t}1`),
+  "checkExamAnswer, 1,900 letters": (t) =>
+    checkExamAnswer(t.slice(0, 1900), `${t.slice(0, 1900)}1`),
+  "checkExamAnswer, 280 letters": (t) => checkExamAnswer(t.slice(0, 280), `${t.slice(0, 280)}x`),
+  checkReaction: (t) => checkReaction(t.slice(0, 1900)),
 };
-const SHAPES = ["\u200B", "\u09BE", "\u09CD", "ক", "a", "1", "1,", "1 ", "a.", "-", "কোটি", "এক "];
+const SHAPES = [
+  "\u200B",
+  "\u09BE",
+  "\u09CD",
+  "ক",
+  "a",
+  "1",
+  "1,",
+  "1 ",
+  "a.",
+  "-",
+  "কোটি",
+  "এক ",
+  "(",
+  "x+",
+  "x,",
+  "|x",
+  "√",
+  "^(",
+  "H2+",
+  "sin ",
+  "=",
+  "_1 ",
+];
 
 describe("long and strange text", () => {
   it.each(Object.keys(RUNS))("%s answers in a moment", { timeout: 60_000 }, (name) => {

@@ -5,6 +5,10 @@ export function instructions(has: (tool: string) => boolean): string {
       "to_taka",
       "Amounts in Bangla words, or lakh and crore: to_taka, to_words, parse_amount, verify_amount.",
     ],
+    [
+      "check_exam_answers",
+      "Marking short answers against a key, or comparing two results: check_exam_answers. Whether a reaction is balanced: check_reaction.",
+    ],
     ["check_answer", "Before you send a Bangla answer with figures to a customer: check_answer."],
     [
       "bangla_date",

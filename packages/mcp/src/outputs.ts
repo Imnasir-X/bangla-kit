@@ -173,6 +173,16 @@ export const OUTPUTS: Record<string, z.ZodRawShape> = {
     ok: b.describe("True when every figure in the answer is in the source."),
     figures: z.array(o({ ...figure.shape, status: s, nearest: figure.optional() })),
   },
+  check_exam_answers: {
+    right: int,
+    wrong: int,
+    unsure: int.describe("A person must look at these."),
+    results: z.array(o({ row: int, result: s, why: s, note: s })),
+  },
+  check_reaction: {
+    balanced: b,
+    atoms: z.array(o({ element: s, left: n, right: n })),
+  },
   hide_private_details: {
     text: s,
     hidden: z.array(o({ label: s, kind: s })),

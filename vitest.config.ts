@@ -5,6 +5,7 @@ export default defineConfig({
     alias: {
       "bangla-kit/campaign": new URL("./packages/core/src/campaign.ts", import.meta.url).pathname,
       "bangla-kit/guard": new URL("./packages/core/src/guard.ts", import.meta.url).pathname,
+      "bangla-kit/exam": new URL("./packages/core/src/exam.ts", import.meta.url).pathname,
       "bangla-kit/messages": new URL("./packages/core/src/messages.ts", import.meta.url).pathname,
       "bangla-kit/papers": new URL("./packages/core/src/papers.ts", import.meta.url).pathname,
       "bangla-kit/upazilas": new URL("./packages/core/src/upazilas.ts", import.meta.url).pathname,

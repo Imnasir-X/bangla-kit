@@ -108,6 +108,31 @@ describe("what an assistant is told", () => {
 });
 
 describe("whole jobs", () => {
+  it("marks exam answers and leaves the doubtful ones to a person", async () => {
+    const r = await data("check_exam_answers", {
+      answers: [
+        { key: "১/৩", answer: "এক তৃতীয়াংশ" },
+        { key: "৫ সেমি", answer: "৫ মিটার" },
+        { key: "9.8", answer: "10" },
+        { key: "মাইটোকন্ড্রিয়া", answer: "কোষের শক্তিঘর" },
+      ],
+      tolerance: 0.03,
+    });
+    expect(r).toMatchObject({ right: 2, wrong: 1, unsure: 1 });
+    expect((r.results as unknown as { why: string }[]).map((x) => x.why)).toEqual([
+      "same-value",
+      "other-value",
+      "rounded",
+      "words",
+    ]);
+    expect(await data("check_reaction", { reaction: "H₂ + O₂ → H₂O" })).toMatchObject({
+      balanced: false,
+    });
+    expect((await ask(client, "check_reaction", { reaction: "hello" })).text).toContain(
+      "Not a reaction",
+    );
+  });
+
   it("finds a wrong figure in an answer", async () => {
     const r = await data("check_answer", {
       source: "বিল: ৳১,২৫০, জরিমানা ৳৫০",

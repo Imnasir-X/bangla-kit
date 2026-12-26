@@ -36,6 +36,8 @@ describe("bangla-kit MCP server", () => {
       "bijoy_to_unicode",
       "check_answer",
       "check_bangla",
+      "check_exam_answers",
+      "check_reaction",
       "check_sms_campaign",
       "clean_text",
       "compact_number",
