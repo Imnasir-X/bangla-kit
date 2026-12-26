@@ -85,10 +85,11 @@ for (const file of files) {
       const text = tidy(raw);
       if (!runs(wordsOf(text), 7).some((x) => seven.has(x))) add(text);
     }
-  } else if (file.endsWith(".jsonl"))
+  } else {
+    const spoken = file.endsWith(".jsonl");
     for (const line of readFileSync(file, "utf8").split("\n"))
-      if (line) add(tidy(JSON.parse(line).utt));
-      else for (const line of readFileSync(file, "utf8").split("\n")) add(tidy(line));
+      if (line !== "") add(tidy(spoken ? JSON.parse(line).utt : line));
+  }
   const parts = [];
   for (let i = 0; i < kept.length; i += 100_000)
     parts.push(gzipSync(kept.slice(i, i + 100_000).join("\n") + "\n", { level: 1 }));
