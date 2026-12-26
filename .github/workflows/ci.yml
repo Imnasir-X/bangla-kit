@@ -44,7 +44,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm --filter bangla-kit build
+      - run: pnpm --filter bangla-kit --filter bangla-kit-banglish build
       - run: pnpm e2e
 
   python:
@@ -115,5 +115,5 @@ jobs:
           node-version: 20
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter bangla-kit --filter bangla-kit-mcp build
+      - run: pnpm --filter bangla-kit-mcp... build
       - run: pnpm --filter bangla-kit-mcp bundle

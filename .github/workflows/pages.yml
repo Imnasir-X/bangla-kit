@@ -27,7 +27,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter bangla-kit build
+      - run: pnpm --filter bangla-kit --filter bangla-kit-banglish build
       - name: Assemble site
         run: node scripts/build-site.mjs _site
       - uses: actions/configure-pages@v5

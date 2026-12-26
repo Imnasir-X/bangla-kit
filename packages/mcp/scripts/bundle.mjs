@@ -32,6 +32,7 @@ await build({
   target: "node20",
   noExternal: [/.*/],
   splitting: false,
+  shims: true, // gives import.meta.url in this format, which is how the Banglish model finds its file
   minify: true,
   metafile: true,
   esbuildOptions: (o) => {
@@ -60,6 +61,8 @@ for (const folder of [...folders].sort()) {
 const line = `\n\n${"-".repeat(80)}\n\n`;
 await writeFile(join(stage, "THIRD_PARTY_LICENSES.txt"), licences.join(line));
 await cp(join(root, "../core/THIRD_PARTY.md"), join(stage, "THIRD_PARTY.md"));
+await cp(join(root, "../banglish/model.bin.gz"), join(stage, "model.bin.gz"));
+await cp(join(root, "../banglish/THIRD_PARTY.md"), join(stage, "THIRD_PARTY_BANGLISH.md"));
 await cp(join(root, "LICENSE"), join(stage, "LICENSE"));
 await cp(join(root, "desktop/icon.png"), join(stage, "icon.png"));
 
@@ -119,9 +122,10 @@ try {
     );
     const b = await client.callTool({
       name: "banglish_to_bangla",
-      arguments: { text: "taka koi" },
+      arguments: { text: "ami boi pore ghumabo" },
     });
-    assert.match(b.structuredContent.text, /টাকা/);
+    // Without the model this is পরে, "after".
+    assert.match(b.structuredContent.text, /পড়ে|প\u09DCে/);
   });
   // A folder and a kind of work, one of them with a typing mistake.
   await mkdir(join(place, "আমার ফাইল"));

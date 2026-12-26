@@ -58,6 +58,9 @@
     "bangla-kit": "workspace:^",
     "zod": "^4.6.6"
   },
+  "optionalDependencies": {
+    "bangla-kit-banglish": "workspace:^"
+  },
   "devDependencies": {
     "@anthropic-ai/mcpb": "2.1.2"
   }

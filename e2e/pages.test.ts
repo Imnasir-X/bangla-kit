@@ -35,14 +35,28 @@ test("Bijoy text pasted while the page still loads is converted", async ({ page,
   await expect(page.locator("#uni")).toHaveValue("স্থানীয় সরকার");
 });
 
-test("Banglish is converted, and an unsure word can be changed", async ({ page, site }) => {
+test("Banglish is read by the sentence, and an unsure word can be changed", async ({
+  page,
+  site,
+}) => {
   await page.goto(`${site.url}banglish/`);
-  await page.fill("#in", "ami pore jabo");
-  await expect(page.locator("#out")).toHaveText("আমি পরে যাবো");
+  await page.fill("#in", "ami boi pore ghumabo");
+  await expect(page.locator("#engine")).toContainText("Reading whole sentences");
+  await expect(page.locator("#out")).toHaveText("আমি বই পড়ে ঘুমাবো");
+  await page.fill("#in", "pore");
+  await expect(page.locator("#out")).toHaveText("পরে");
   await page.click("#out button");
   await page.click("#choices button:nth-child(2)");
-  await expect(page.locator("#out")).not.toHaveText("আমি পরে যাবো");
+  await expect(page.locator("#out")).not.toHaveText("পরে");
   await expect(page.locator("#out button")).toHaveCount(0);
+});
+
+test("Banglish still works when the sentence model does not load", async ({ page, site }) => {
+  await page.route("**/model.bin.gz", (r) => r.abort());
+  await page.goto(`${site.url}banglish/`);
+  await page.fill("#in", "taka kete nise keno");
+  await expect(page.locator("#engine")).toContainText("one word at a time");
+  await expect(page.locator("#out")).toHaveText("টাকা কেটে নিছে কেন");
 });
 
 test("a spoken sentence fills the form, and asks when a word means two things", async ({

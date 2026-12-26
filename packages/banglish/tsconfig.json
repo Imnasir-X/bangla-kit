@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": { "bangla-kit/*": ["../core/src/*.ts"] }
+  },
+  "include": ["src", "test"]
+}

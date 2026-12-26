@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-// Tests of the website in a real browser: pnpm --filter bangla-kit build && pnpm e2e
+// Tests of the website in a real browser: pnpm --filter bangla-kit --filter bangla-kit-banglish build && pnpm e2e
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,

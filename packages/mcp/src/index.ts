@@ -55,6 +55,7 @@ import { convertBijoyFile } from "./files.js";
 import { instructions } from "./guidance.js";
 import { OUTPUTS } from "./outputs.js";
 import { registerPrompts } from "./prompts.js";
+import { sentenceModel } from "./sentences.js";
 import pkg from "../package.json" with { type: "json" };
 
 export const VERSION: string = pkg.version;
@@ -861,7 +862,7 @@ export function createServer({ only, files }: ServerOptions = {}): McpServer {
     {
       title: "Banglish to Bangla",
       description:
-        'Turn Bangla typed in English letters (Banglish) into Bangla script: "taka kete nise keno" becomes টাকা কেটে নিছে কেন. Works from a word list, so the same text always gives the same answer. Returns { text, check }: check lists the words it was not sure of, with other words each could be. Pick by the meaning of the sentence. English sentences, links and codes are left as they are.',
+        'Turn Bangla typed in English letters (Banglish) into Bangla script: "taka kete nise keno" becomes টাকা কেটে নিছে কেন. Chooses each word by the words around it. No AI is asked, so the same text always gives the same answer. Returns { text, check }: check lists the words it was not sure of, with other words each could be. Pick by the meaning of the sentence. English sentences, links and codes are left as they are.',
       inputSchema: {
         text: z.string().max(20_000).describe("The Banglish text."),
         words: z
@@ -875,14 +876,16 @@ export function createServer({ only, files }: ServerOptions = {}): McpServer {
       },
       annotations: READ_ONLY,
     },
-    async ({ text, words, english }) =>
-      run(() => {
-        const r = banglishToBangla(text, { words, english });
+    async ({ text, words, english }) => {
+      const model = await sentenceModel();
+      return run(() => {
+        const r = banglishToBangla(text, { words, english, model });
         const check = r.words
           .filter((w) => !w.sure)
           .map(({ input, output, others }) => ({ input, output, others }));
         return { text: r.text, check };
-      }),
+      });
+    },
   );
 
   server.registerTool(

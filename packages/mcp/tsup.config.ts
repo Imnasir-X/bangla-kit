@@ -7,5 +7,5 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   target: "node20",
-  external: ["bangla-kit"],
+  external: ["bangla-kit", "bangla-kit-banglish"],
 });

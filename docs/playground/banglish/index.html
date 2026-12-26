@@ -77,6 +77,7 @@
           </div>
         </div>
         <div class="actions" id="choices" aria-live="polite"></div>
+        <p id="engine" role="status">Start typing. Your text stays on this device.</p>
         <div class="actions">
           <button class="primary" id="copy">Copy the Bangla</button>
           <button id="sample">Show an example</button>
@@ -86,12 +87,14 @@
       <section>
         <h2>Red words need a look</h2>
         <p>
-          One Banglish spelling can stand for two words: <b>pore</b> is পরে or পড়ে. Those words,
-          and words it does not know, are red. Click one to choose another.
+          One Banglish spelling can stand for two words: <b>pore</b> is পরে or পড়ে. Words that
+          could still be another one, and words it does not know, are red. Click one to choose
+          another.
         </p>
         <p>
-          On 3,000 words from sentences that other people wrote, it gave exactly the expected word
-          78% of the time, and 93% when it was sure.
+          It reads the whole sentence: in <b>boi pore ghumabo</b> it writes পড়ে, and in
+          <b>kajer pore bari jabo</b> it writes পরে. On 6,767 words that other people wrote, it gave
+          exactly the expected word 86% of the time, and 94% when it was sure.
           <a href="https://github.com/Imnasir-X/bangla-kit/blob/main/docs/banglish.md"
             >How it was measured, and where it fails</a
           >.
@@ -101,7 +104,9 @@
       <footer>
         Made with <a href="https://github.com/Imnasir-X/bangla-kit">bangla-kit</a>, an open-source
         Bangla library. Developers: <code>banglishToBangla()</code> in
-        <code>npm install bangla-kit</code>.
+        <code>npm install bangla-kit bangla-kit-banglish</code>. The sentence model is made from
+        Bangla Wikipedia and the Dakshina dataset,
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
       </footer>
     </main>
 
@@ -111,6 +116,35 @@
       const $ = (id) => document.getElementById(id);
       const EXAMPLE =
         "vai amar balance theke 50 taka kete nise. net o onek slow.\nami office er pore call dibo, tokhon ektu dekhben please.";
+      // Reads whole sentences. It is a download of 3 MB, so it waits until there is something to read. Until
+      // then, and when it can not be loaded, words are read one at a time.
+      let model;
+      let asked = false;
+      async function getModel() {
+        asked = true;
+        $("engine").textContent = "Getting the part that reads whole sentences (3 MB, once)...";
+        try {
+          const { loadBanglish } = await import("../lib/banglish-model.js");
+          model = await loadBanglish(new URL("../lib/model.bin.gz", location.href));
+          $("engine").textContent = "Reading whole sentences. Your text stays on this device.";
+          show();
+        } catch {
+          asked = false;
+          $("engine").textContent =
+            "Reading one word at a time, because the sentence part did not load. Type again to retry.";
+        }
+      }
+      function offerModel() {
+        if (asked) return;
+        if (!navigator.connection?.saveData) return void getModel();
+        asked = true;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = "Read whole sentences (3 MB)";
+        b.addEventListener("click", getModel);
+        $("engine").replaceChildren("Data saver is on. ", b);
+      }
+
       // What the person chose instead, by the word as they typed it.
       const chosen = new Map();
 
@@ -132,8 +166,10 @@
       }
 
       function show() {
+        if ($("in").value.trim()) offerModel();
         const { text, words } = banglishToBangla($("in").value, {
           words: Object.fromEntries(chosen),
+          model,
         });
         $("choices").replaceChildren();
         const parts = [];
