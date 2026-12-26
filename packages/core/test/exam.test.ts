@@ -290,6 +290,34 @@ describe("counting the atoms of a reaction", () => {
   });
 });
 
+describe("answers that are too long", () => {
+  const many = (n: number, part: (i: number) => string): string =>
+    Array.from({ length: n }, (_, i) => part(i + 1)).join(",");
+
+  it("never cuts an answer and compares only the start", () => {
+    const gap = " ".repeat(5000);
+    expect(checkExamAnswer(`5${gap}6`, `5${gap}9`)).toMatchObject({
+      result: "unsure",
+      why: "not-read",
+    });
+  });
+
+  it("leaves long lists to a person, quickly", () => {
+    const start = performance.now();
+    for (const part of [(i: number) => `x>${i}`, (i: number) => `x^2+y^2=${i}`]) {
+      const list = many(100, part);
+      expect(checkExamAnswer(list, `${list}1`).why).toBe("not-read");
+    }
+    expect(performance.now() - start).toBeLessThan(1000);
+    expect(
+      checkExamAnswer(
+        many(15, (i) => `x>${i}`),
+        "x>15",
+      ).result,
+    ).toBe("right");
+  });
+});
+
 describe("settings", () => {
   it("allows a share of error when the teacher says so", () => {
     expect(checkExamAnswer("9.8", "10").result).toBe("wrong");

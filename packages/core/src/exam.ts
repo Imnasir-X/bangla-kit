@@ -89,6 +89,8 @@ const NOT_READ: Verdict = ["unsure", "not-read"];
 const OTHER: Verdict = ["wrong", "other-value"];
 
 const LONGEST = 2000;
+/** More numbers or parts than a short answer has. Every pair is compared, so a long list would be slow. */
+const MANY = 40;
 const UP: Record<string, string> = Object.fromEntries(
   [..."⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿ"].map((c, i) => [c, "0123456789+-n"[i] as string]),
 );
@@ -491,7 +493,7 @@ function compareLimits(key: string, got: string): Verdict {
       return (sign === "<" || sign === "≤") === gap < 0;
     });
   // The numbers in both answers are where something can change.
-  const edges = [...`${key} ${got}`.matchAll(/\d+(?:\.\d+)?(?:\/\d+)?/g)].map((m) => {
+  const found = [...`${key} ${got}`.matchAll(/\d+(?:\.\d+)?(?:\/\d+)?/g)].map((m) => {
     const [t, u = "1"] = m[0].split("/") as [string, string?];
     return Number(t) / Number(u);
   });
@@ -499,8 +501,10 @@ function compareLimits(key: string, got: string): Verdict {
   for (const side of [...a, ...b].flatMap((l) => [l.a, l.b])) {
     if (letters(side).size > 0) continue;
     const [value] = work(side);
-    if (Number.isFinite(value)) edges.push(value, Math.sqrt(Math.abs(value)));
+    if (Number.isFinite(value)) found.push(value, Math.sqrt(Math.abs(value)));
   }
+  const edges = [...new Set(found)];
+  if (edges.length > MANY || a.length + b.length > MANY) return NOT_READ;
   const between = edges.flatMap((e) => edges.map((f) => (e + f) / 2));
   const points = [...edges, ...between].flatMap((e) =>
     [e, e * 1.0001, e * 0.9999].flatMap((x) => [x, -x]),
@@ -655,6 +659,7 @@ function compare(key: string, got: string, tolerance: number): Verdict {
   if (/[<>≤≥]/.test(key) || /[<>≤≥]/.test(got)) return compareLimits(key, got);
 
   const [l, m] = [readList(key), readList(got)];
+  if (Math.max(l.parts.length, m.parts.length) > MANY) return NOT_READ;
   const readable = (list: List): boolean =>
     list.parts.length > 0 &&
     list.parts.every((part) => {
@@ -692,11 +697,11 @@ export function checkExamAnswer(key: string, answer: string, opts: ExamOptions =
     throw new TypeError("checkExamAnswer expects two strings");
   const tolerance = opts.tolerance ?? 0;
   if (!(tolerance >= 0 && tolerance < 1)) throw new RangeError("tolerance must be from 0 to 1");
-  const [result, why] = compare(
-    tidy(key.slice(0, LONGEST * 2)),
-    tidy(answer.slice(0, LONGEST * 2)),
-    tolerance,
-  );
+  // Never cut them: two long answers can start in the same way.
+  const [result, why] =
+    Math.max(key.length, answer.length) > LONGEST * 2
+      ? NOT_READ
+      : compare(tidy(key), tidy(answer), tolerance);
   const [note, noteBn] = EXAM_REASONS[why];
   return { result, why, note, noteBn };
 }
