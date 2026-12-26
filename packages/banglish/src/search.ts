@@ -5,6 +5,8 @@ import { STEPS, habitKey, type Habit, type Model } from "./model.js";
 // tree, by how well the spelling fits so far and how common the best word further on is.
 
 const LONGEST_PIECE = 5;
+/** Words are typed again and again, so what was found for them is kept. */
+const MOST_KEPT = 20_000;
 const WIDE = LONGEST_PIECE + 1;
 const FLOOR = -Math.log(1e-4) * STEPS;
 const FLOOR_LETTER = -Math.log(0.12) * STEPS;
@@ -164,7 +166,18 @@ export class SpellingSearch {
     this.usedKeys.length = this.usedIds.length = 0;
   }
 
-  find(roman: string): Match[] {
+  private readonly known = new Map<string, readonly Match[]>();
+
+  /** The best matches first. */
+  find(roman: string): readonly Match[] {
+    const old = this.known.get(roman);
+    if (old !== undefined) return old;
+    const found = this.look(roman);
+    if (this.known.size < MOST_KEPT) this.known.set(roman, found);
+    return found;
+  }
+
+  private look(roman: string): Match[] {
     const { letter, child, word, parent, ahead, costs, touched } = this;
     const { single } = this.model;
     const { beam, behind, common, most } = this.tuning;

@@ -121,11 +121,17 @@ const calm = (word: string): string => word.replace(/(.)\1{2,}/g, "$1");
 const listed = (word: string): string | undefined =>
   (SHORT_FORMS.get(word) ?? englishWord(word))?.normalize("NFC");
 
+const asked = new Map<string, BanglishModelWord>();
+
 function forModel(word: string): BanglishModelWord {
+  const old = asked.get(word);
+  if (old !== undefined) return old;
   const roman = calm(word);
   search ??= loadSearch();
   const options = roman.length === 1 || roman.length > LONGEST ? [] : search.find(roman);
-  return { roman, known: listed(roman), options };
+  const out = { roman, known: listed(roman), options };
+  if (asked.size < 5000) asked.set(word, out);
+  return out;
 }
 
 function read(word: string): BanglishReading {

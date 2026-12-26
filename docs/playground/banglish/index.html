@@ -116,13 +116,13 @@
       const $ = (id) => document.getElementById(id);
       const EXAMPLE =
         "vai amar balance theke 50 taka kete nise. net o onek slow.\nami office er pore call dibo, tokhon ektu dekhben please.";
-      // Reads whole sentences. It is a download of 3 MB, so it waits until there is something to read. Until
+      // Reads whole sentences. It is a download of 5 MB, so it waits until there is something to read. Until
       // then, and when it can not be loaded, words are read one at a time.
       let model;
       let asked = false;
       async function getModel() {
         asked = true;
-        $("engine").textContent = "Getting the part that reads whole sentences (3 MB, once)...";
+        $("engine").textContent = "Getting the part that reads whole sentences (5 MB, once)...";
         try {
           const { loadBanglish } = await import("../lib/banglish-model.js");
           model = await loadBanglish(new URL("../lib/model.bin.gz", location.href));
@@ -140,7 +140,7 @@
         asked = true;
         const b = document.createElement("button");
         b.type = "button";
-        b.textContent = "Read whole sentences (3 MB)";
+        b.textContent = "Read whole sentences (5 MB)";
         b.addEventListener("click", getModel);
         $("engine").replaceChildren("Data saver is on. ", b);
       }

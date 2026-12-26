@@ -4,4 +4,4 @@
 "bangla-kit-mcp": minor
 ---
 
-Banglish is read by the whole sentence. The new package `bangla-kit-banglish` has a 3.2 MB model that runs offline: "boi pore ghumabo" becomes বই পড়ে ঘুমাবো, and "kajer pore bari jabo" becomes কাজের পরে বাড়ি যাবো. Pass it to `banglishToBangla(text, { model })`. The MCP server uses it by itself. On 6,767 words that other people wrote, 85.9% are right, up from 79.6%. Verb forms such as ঘুমাবো and পাঠাচ্ছি are now in the word list.
+Banglish is read by the whole sentence. The new package `bangla-kit-banglish` has a 4.5 MB model that runs offline: "boi pore ghumabo" becomes বই পড়ে ঘুমাবো, and "kajer pore bari jabo" becomes কাজের পরে বাড়ি যাবো. Pass it to `banglishToBangla(text, { model })`. The MCP server uses it by itself. It knows 12,400 English words by how they sound (tiger টাইগার, cute কিউট). On 6,767 words of Wikipedia sentences that people wrote in Banglish, 87.5% are right, up from 79.6%. On 1,993 words of chat that an AI model wrote for the test, 96.3% are right, against 90.7% without the model. Verb forms such as ঘুমাবো and পাঠাচ্ছি and about 110 everyday chat words are now in the word list.

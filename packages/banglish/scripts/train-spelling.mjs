@@ -1,4 +1,4 @@
-// Step 1 of 2: learns how people write each Bangla letter in English letters.
+// Learns how people write each Bangla letter in English letters.
 //   node packages/banglish/scripts/train-spelling.mjs dakshina_dataset_v1.0/bn /tmp/banglish
 // Takes about half a minute. Only the training part of the word lists is read.
 //
@@ -7,7 +7,7 @@
 // finds out: guess, count, and guess again.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { tidy } from "./tidy.mjs";
+import { tidy } from "./sources.mjs";
 
 const [, , data, out] = process.argv;
 if (!out) throw new Error("Usage: node train-spelling.mjs <dakshina bn folder> <work folder>");

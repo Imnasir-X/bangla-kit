@@ -1,8 +1,8 @@
 // Reads the file that scripts/pack-model.mjs makes.
 
 const MAGIC = 0x4b4e4c42;
-const VERSION = 1;
-const SECTIONS = 11;
+const VERSION = 2;
+const SECTIONS = 12;
 /** Costs in the file are whole numbers. One step is 1/12 of a natural logarithm. */
 export const STEPS = 12;
 
@@ -22,6 +22,8 @@ export const habitKey = (before: number, letter: number, after: number): number 
 
 export interface Model {
   words: readonly string[];
+  /** English words that people mix in: how rare each is, and the Bangla words for it with their costs. */
+  english: ReadonlyMap<string, { rare: number; ways: readonly (readonly [number, number])[] }>;
   /** How rare a word is, for every word and then the start and the end of a sentence. */
   single: Uint8Array;
   /** The followers of word `a` are at pairAt[a] up to pairAt[a + 1]. */
@@ -77,6 +79,21 @@ function readHabits(text: string): Pick<Model, "pieces" | "habits"> {
   return { pieces, habits: habits as unknown as Model["habits"] };
 }
 
+function readEnglish(text: string): Model["english"] {
+  return new Map(
+    text.split("\n").map((line) => {
+      const [word, rare, ...ways] = line.split(" ") as [string, string, ...string[]];
+      return [
+        word,
+        {
+          rare: Number(rare),
+          ways: ways.map((way) => way.split(":").map(Number) as [number, number]),
+        },
+      ];
+    }),
+  );
+}
+
 /** Numbers of seven bits a byte, the lowest first. */
 function readNumbers(bytes: Uint8Array): Uint32Array {
   let n = 0;
@@ -125,16 +142,18 @@ export function readModel(bytes: Uint8Array): Model {
     from += size;
   }
   if (from !== bytes.length) throw new Error("The Banglish model file is not complete.");
-  const [spelling, front, single, pairCount, pairStep, pairCost, pairLeft, ...triples] = parts as [
-    Uint8Array,
-    Uint8Array,
-    Uint8Array,
-    Uint8Array,
-    Uint8Array,
-    Uint8Array,
-    Uint8Array,
-    ...Uint8Array[],
-  ];
+  const [spelling, english, front, single, pairCount, pairStep, pairCost, pairLeft, ...triples] =
+    parts as [
+      Uint8Array,
+      Uint8Array,
+      Uint8Array,
+      Uint8Array,
+      Uint8Array,
+      Uint8Array,
+      Uint8Array,
+      Uint8Array,
+      ...Uint8Array[],
+    ];
   const [tripleCount, tripleStep, tripleCost, tripleLeft] = triples as [
     Uint8Array,
     Uint8Array,
@@ -160,6 +179,7 @@ export function readModel(bytes: Uint8Array): Model {
     if (perPair[i] !== 0) left[i] = tripleLeft[j++] as number;
   return {
     words,
+    english: readEnglish(text.decode(english)),
     single,
     pairAt,
     pairNext,
