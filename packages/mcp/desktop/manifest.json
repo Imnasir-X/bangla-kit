@@ -3,7 +3,7 @@
   "name": "bangla-kit",
   "display_name": "Bangla Kit",
   "description": "Exact Bangla for Claude: taka in words, SMS cost, customer messages, Bijoy files, dates and names.",
-  "long_description": "Claude often guesses at Bangla number words, the Bangla calendar, SMS cost and old Bijoy text. With Bangla Kit it calls tested code instead.\n\nTry:\n\n- **৳১২,৫০,০০০ কথায় লেখো**\n- **Check this reply against the bill**, and paste both\n- **Convert the Bijoy files in my folder**, after you choose a folder in the settings\n- **What are these customers complaining about?**, and paste their messages\n\nIt works on your computer, needs no account and sends nothing to the internet. Claude itself still sees what you type to it. The Bijoy converter is in beta, so compare the result with the original.",
+  "long_description": "For Bangla number words, the Bangla calendar, SMS cost and old Bijoy text, Claude can call tested code instead of guessing.\n\nTry:\n\n- **৳১২,৫০,০০০ কথায় লেখো**\n- **Check this reply against the bill**, and paste both\n- **Convert the Bijoy files in my folder**, after you choose a folder in the settings\n- **What are these customers complaining about?**, and paste their messages\n\nIt works on your computer, needs no account and sends nothing to the internet. Claude itself still sees what you type to it. The Bijoy converter is in beta, so compare the result with the original.",
   "author": { "name": "Nasir Khan", "url": "https://github.com/Imnasir-X" },
   "repository": { "type": "git", "url": "https://github.com/Imnasir-X/bangla-kit.git" },
   "homepage": "https://imnasir-x.github.io/bangla-kit/",

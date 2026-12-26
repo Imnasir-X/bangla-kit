@@ -125,6 +125,105 @@ describe("checkAnswer", () => {
   });
 });
 
+describe("dates in checkAnswer", () => {
+  const bill = "বিল ৳২,১৫০। শেষ তারিখ ১৫ জানুয়ারি ২০২৭।";
+  it.each([
+    ...[
+      "১৫ জানুয়ারির মধ্যে",
+      "১৫ই জানুয়ারিতে",
+      "১৫ জানুয়ারী-র আগে",
+      "১৫ জানু. শেষ",
+      "পনেরোই জানুয়ারির মধ্যে",
+    ],
+    ...[
+      "১৫ তারিখের মধ্যে",
+      "পনেরো তারিখে",
+      "জানুয়ারির ১৫ তারিখে",
+      "জানুয়ারি মাসের ১৫ তারিখের আগে",
+    ],
+    ...[
+      "২০২৭ সালের ১৫ জানুয়ারি",
+      "২০২৭ সালের জানুয়ারির ১৫ তারিখ",
+      "২০২৭ সালের জানুয়ারি",
+      "২০২৭ সালের বিল",
+    ],
+    ...[
+      "১৫ জানুয়ারি ২০২৭-এর মধ্যে",
+      "১৫ জানুয়ারি'২৭",
+      "15-Jan-2027",
+      "15-Jan-27",
+      "in January 2027",
+    ],
+    ...["15 januarir moddhe din", "15 tarikher moddhe din", "by the 15th", "by January 15th, 2027"],
+    ...["১৫ জানুয়ারি ২১৫০ টাকা দিন", "জানুয়ারির বিল ২১৫০ টাকা"],
+  ])("the bill says so: %s", (answer) => {
+    for (const source of [bill, "Bill 2150 taka, due 15 January 2027", "৳2,150, 15/01/2027"])
+      expect(checkAnswer(source, answer).figures.filter((f) => f.status !== "found")).toEqual([]);
+  });
+
+  it.each([
+    ...[
+      "১৬ জানুয়ারির মধ্যে",
+      "ষোলো জানুয়ারির মধ্যে",
+      "১৫ ফেব্রুয়ারির মধ্যে",
+      "১৬ তারিখের মধ্যে",
+    ],
+    ...[
+      "জানুয়ারির ১৬ তারিখে",
+      "২০২৮ সালের ১৫ জানুয়ারি",
+      "২০২৮ সালের জানুয়ারি",
+      "২০২৮ সালের বিল",
+    ],
+    ...[
+      "16 tarikher moddhe",
+      "by the 16th",
+      "January 2028",
+      "১৫ দিনের মধ্যে",
+      "১৫ টাকা",
+      "জানুয়ারিতে ১৫% ছাড়",
+    ],
+    ...["১৫ জানুয়ারি ২০৫০ টাকা দিন", "১৫ জানুয়ারি ২৫১০ টাকা দিন"],
+  ])("the bill does not say so: %s", (answer) => {
+    expect(checkAnswer(bill, answer).ok).toBe(false);
+  });
+
+  it.each([
+    ["Offer 5-9 January", "৫ থেকে ৯ জানুয়ারি", true],
+    ["Offer 5-9 January", "৪ থেকে ৯ জানুয়ারি", false],
+    ["Offer 5-9 January 2026", "Offer begins 5 January 2027", false],
+    ["Offer 5-9 January 2026", "৫ জানুয়ারি ২০২৬ থেকে", true],
+    ["5 January to 9 January 2026", "5 January 2027", false],
+    ["২০২৬ সালের ৫ থেকে ৯ জানুয়ারি", "৯ জানুয়ারি ২০২৭", false],
+    ["২০২৬ সালের ৫ থেকে ৯ জানুয়ারি", "৫ জানুয়ারি ২০২৬ ও ৯ জানুয়ারি ২০২৬", true],
+    ["28 December to 3 January 2027", "28 December 2026", true],
+    ["28 December 2026 to 3 January", "3 January 2027", true],
+    ["28 December 2026 to 3 January", "3 January 2026", false],
+    ["Paid 5 June 2026\n - 9 May", "9 May 2027", true],
+    ["১০ তারিখে বেতন", "salary on the 10th", true],
+    ["১০ তারিখে বেতন", "10th payment", true],
+    ["on the 5th floor", "on the 6th floor", false],
+    ["the 5th floor", "on the 5th floor", true],
+    ["১৫ তারিখের মধ্যে", "১৫ জানুয়ারির মধ্যে", false],
+    ["Bill for March 2026", "১৫ মার্চ ২০২৬", false],
+    ["৩০ মে ২০২৬", "৩০ মের মধ্যে", true],
+    ["২১ ফেব্রুয়ারি", "একুশে ফেব্রুয়ারিতে", true],
+    ["5 marks, 3 junior officers", "৫ নম্বর, ৩ জন", true],
+    ["15 thousand taka", "In January 15 thousand taka", true],
+  ])("%s -> %s: %s", (source, answer, ok) => {
+    expect(checkAnswer(source, answer).ok).toBe(ok);
+  });
+
+  it("gives the parts of a date that are written", () => {
+    expect(readFigures("on the 99th")).toEqual([{ text: "99", value: "99", kind: "number" }]);
+    expect(readFigures("৫ থেকে ৯ মে ২০২৬, ২০২৭ সালের জুন, ১৫ তারিখ").map((f) => f.value)).toEqual([
+      "2026-05-05",
+      "2026-05-09",
+      "2027-06",
+      "---15",
+    ]);
+  });
+});
+
 describe("readFigures", () => {
   const values = (t: string): string[] => readFigures(t).map((f) => f.value);
   it.each([
