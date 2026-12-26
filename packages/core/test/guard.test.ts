@@ -190,6 +190,15 @@ describe("dates in checkAnswer", () => {
   it.each([
     ["Offer 5-9 January", "৫ থেকে ৯ জানুয়ারি", true],
     ["Offer 5-9 January", "৪ থেকে ৯ জানুয়ারি", false],
+    ["Offer 5-9 January 2026", "Offer begins 5 January 2027", false],
+    ["Offer 5-9 January 2026", "৫ জানুয়ারি ২০২৬ থেকে", true],
+    ["5 January to 9 January 2026", "5 January 2027", false],
+    ["২০২৬ সালের ৫ থেকে ৯ জানুয়ারি", "৯ জানুয়ারি ২০২৭", false],
+    ["২০২৬ সালের ৫ থেকে ৯ জানুয়ারি", "৫ জানুয়ারি ২০২৬ ও ৯ জানুয়ারি ২০২৬", true],
+    ["28 December to 3 January 2027", "28 December 2026", true],
+    ["28 December 2026 to 3 January", "3 January 2027", true],
+    ["28 December 2026 to 3 January", "3 January 2026", false],
+    ["Paid 5 June 2026\n - 9 May", "9 May 2027", true],
     ["১০ তারিখে বেতন", "salary on the 10th", true],
     ["১০ তারিখে বেতন", "10th payment", true],
     ["on the 5th floor", "on the 6th floor", false],
@@ -207,7 +216,7 @@ describe("dates in checkAnswer", () => {
   it("gives the parts of a date that are written", () => {
     expect(readFigures("on the 99th")).toEqual([{ text: "99", value: "99", kind: "number" }]);
     expect(readFigures("৫ থেকে ৯ মে ২০২৬, ২০২৭ সালের জুন, ১৫ তারিখ").map((f) => f.value)).toEqual([
-      "--05-05",
+      "2026-05-05",
       "2026-05-09",
       "2027-06",
       "---15",

@@ -72,11 +72,15 @@ const NO_AMOUNT = `(?!\\d|[.,:]\\d|[\\s-]?(?:৳|%|${list(
 ).join("|")}))`;
 const YEAR = `((?:19|20)\\d\\d)${NO_AMOUNT}`;
 
+/** What stands between the two dates of a range, or of a pair. */
+const TO = `(?:[-–]|${list("থেকে হতে ও theke to and").join("|")})`;
 /** The first day of ৫ থেকে ৯ জানুয়ারি, 5-9 January. */
 const FIRST_DAY = new RegExp(
-  `${DAY}\\s?${DAY_ENDING}\\s*(?:[-–]|${list("থেকে হতে ও theke to and").join("|")})\\s*(?=${DAY}\\s?${DAY_ENDING}\\s+${MONTH_WORD}${END})`,
+  `${YEAR_OF}${DAY}\\s?${DAY_ENDING}\\s*${TO}\\s*(?=${DAY}\\s?${DAY_ENDING}\\s+${MONTH_WORD}${END})`,
   "gu",
 );
+/** On one line, so that a dash before a list item is not a range. */
+const ENDS_IN_TO = new RegExp(`\\S[^\\S\\n]*${TO}[^\\S\\n]*$`, "u");
 const DAY_MONTH = new RegExp(
   `${YEAR_OF}${DAY}\\s?${DAY_ENDING}(?:\\s+(?:of\\s+)?|-)${MONTH_WORD}${END}(?:(?:,?\\s+|[-/])${YEAR}|[-/'’](\\d\\d)(?!\\d))?`,
   "gu",
@@ -94,6 +98,15 @@ const DAY_ALONE = new RegExp(
   `${DAY}\\s?${DAY_ENDING}\\s*${DATE_WORD}|\\b(?:by|on|before|until|till|after|from)\\s+the\\s+(\\d{1,2})(?:st|nd|rd|th)${END}`,
   "gu",
 );
+
+/** In "28 December to 3 January 2027" one date has the year for both: the first is in 2026. */
+function shareYear(first: Figure, second: Figure): void {
+  const [a, b] = [first, second].map((f) => /^(\d{4}|-)-(\d\d-\d\d)$/.exec(f.value));
+  if (!a || !b) return;
+  const over = (a[2] as string) > (b[2] as string) ? 1 : 0;
+  if (a[1] === "-" && b[1] !== "-") first.value = `${Number(b[1]) - over}-${a[2]}`;
+  if (b[1] === "-" && a[1] !== "-") second.value = `${Number(a[1]) + over}-${b[2]}`;
+}
 
 /**
  * Every figure in a text, in digits or words, Bangla or English: ৳১,২৫০, এক হাজার দুই শত পঞ্চাশ টাকা,
@@ -141,7 +154,7 @@ export function readFigures(input: string): Figure[] {
       : date(m[3], Number(m[2]), m[1] as string),
   );
   const named = (word: string | undefined): number => writtenMonth(word as string);
-  take(FIRST_DAY, (m) => date(undefined, named(m[3]), m[1] as string));
+  take(FIRST_DAY, (m) => date(m[1], named(m[4]), m[2] as string));
   take(DAY_MONTH, (m) => date(m[1] ?? m[4] ?? m[5], named(m[3]), m[2] as string));
   take(MONTH_DAY, (m) => date(m[1] ?? m[4], named(m[2]), m[3] as string));
   take(MONTH_YEAR, (m) => [`${m[2]}-${two(named(m[1]))}`, "date"]);
@@ -195,9 +208,12 @@ export function readFigures(input: string): Figure[] {
       });
     i = n.end;
   }
-  return out
-    .sort((a, b) => a.from - b.from)
-    .map(({ text: t, value, kind }) => ({ text: t, value, kind }));
+  out.sort((a, b) => a.from - b.from);
+  out.forEach((b, i) => {
+    const a = out[i - 1];
+    if (a && ENDS_IN_TO.test(original.slice(a.from, b.from))) shareYear(a, b);
+  });
+  return out.map(({ text: t, value, kind }) => ({ text: t, value, kind }));
 }
 
 /** Year, month and day of "2026-12-25", "--12-25", "---25" or "2026-12", each "" when it is not there. */
