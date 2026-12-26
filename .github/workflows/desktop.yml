@@ -29,5 +29,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="bangla-kit-mcp@$(jq -r .version package.json)"
-          gh release upload "$tag" desktop/dist/bangla-kit.mcpb --clobber
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" desktop/dist/bangla-kit.mcpb --clobber
+          else
+            # npm refused this version of the server, so the newest one with a file stays behind the link.
+            tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[] | select((.tag_name | startswith("bangla-kit-mcp@")) and any(.assets[]; .name == "bangla-kit.mcpb"))][0].tag_name')
+          fi
           gh release edit "$tag" --latest
