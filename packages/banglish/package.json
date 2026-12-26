@@ -1,6 +1,6 @@
 {
   "name": "bangla-kit-banglish",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Reads whole Banglish sentences for bangla-kit, so that a word is chosen by the words around it. Works offline, in Node and in browsers.",
   "license": "MIT AND CC-BY-SA-4.0 AND CC-BY-4.0 AND BSD-2-Clause AND Unicode-3.0",
   "author": "Nasir Khan (https://github.com/Imnasir-X)",
