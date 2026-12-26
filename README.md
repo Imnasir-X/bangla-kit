@@ -34,7 +34,7 @@ Nothing you type or open on the website is uploaded. All tools: **[imnasir-x.git
 | `bangla-kit/guard`                         | Hide private details from an AI, and check its figures                                    |
 | `bangla-kit/papers`                        | Compare names and birth dates across a person's papers, and exact age on a date           |
 | `bangla-kit/upazilas`                      | The 503 upazilas, in Bangla and English, by district                                      |
-| [`bangla-kit-banglish`](packages/banglish) | Model that reads whole Banglish sentences, 3.2 MB, optional                               |
+| [`bangla-kit-banglish`](packages/banglish) | Model that reads whole Banglish sentences, 4.5 MB, optional                               |
 | [`bangla-kit-mcp`](packages/mcp)           | MCP server with 45 tools                                                                  |
 | [Python](packages/python)                  | Names, SMS, Bijoy files, numbers, taka, phone, NID                                        |
 | [PHP](packages/php)                        | The same                                                                                  |
@@ -228,7 +228,7 @@ words[1]; // { input: "pore", output: "পরে", sure: false, others: ["পড
 ```
 
 One spelling can stand for two words, so each word says whether it is `sure`. Add the model from
-`npm install bangla-kit-banglish` (3.2 MB) and it chooses by the whole sentence:
+`npm install bangla-kit-banglish` (4.5 MB) and it chooses by the whole sentence:
 
 ```ts
 import { loadBanglish } from "bangla-kit-banglish";

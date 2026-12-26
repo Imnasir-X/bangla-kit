@@ -23,6 +23,15 @@ describe("reading a sentence", () => {
     ["kajer pore bari jabo", "কাজের পরে বাড়ি যাবো"],
     ["ami pore jabo", "আমি পরে যাবো"],
     ["shrishtite ananda", "সৃষ্টিতে আনন্দ"],
+    // English words, by how they sound
+    ["driver onek rude", "ড্রাইভার অনেক রুড"],
+    ["rider er number ta den", "রাইডার এর নাম্বার টা দেন"],
+    ["amar atm card hack", "আমার এটিএম কার্ড হ্যাক"],
+    ["ei piece ta cute", "এই পিস টা কিউট"],
+    // An ending on an English word, and on a word that the list does not have with it
+    ["driverta kothay", "ড্রাইভারটা কোথায়"],
+    // Different words, although they sound alike
+    ["ekhono pai nai", "এখনো পাই নাই"],
   ])("%s", (input, want) => expect(nfc(text(input))).toBe(nfc(want)));
 
   it("says what else a word could be, and where it is not sure", () => {
@@ -58,6 +67,24 @@ describe("reading a sentence", () => {
     const long = "vai amar balance theke taka kete nise keno. net o onek slow";
     expect(text(long)).toBe(text(long));
   });
+
+  it("reads 450 chat messages", () => {
+    const clean = (s: string): string => nfc(s).replace(/[?!.,।"'’\u200C\u200D]/g, "");
+    let right = 0;
+    let words = 0;
+    for (const set of ["customers", "friends", "comments"])
+      for (const line of readFileSync(new URL(`chat/${set}.tsv`, import.meta.url), "utf8")
+        .trim()
+        .split("\n")) {
+        const [typed, wanted] = line.split("\t") as [string, string];
+        const got = text(typed, { dari: false }).trim().split(/\s+/);
+        wanted.split(/\s+/).forEach((w, i) => {
+          words++;
+          right += Number(w.split("/").some((x) => clean(x) === clean(got[i] ?? "")));
+        });
+      }
+    expect(right / words).toBeGreaterThan(0.96);
+  }, 60_000);
 
   // Chat is not what the model learned from, so this is what must not get worse.
   it.each([

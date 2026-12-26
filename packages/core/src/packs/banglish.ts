@@ -184,7 +184,24 @@ export const SHORT_FORMS = table(`
   chattogram চট্টগ্রাম | dhaka ঢাকা | sylhet সিলেট | comilla কুমিল্লা | jessore যশোর |
   bogra বগুড়া | barisal বরিশাল | bangladesh বাংলাদেশ | sms এসএমএস | kothay কোথায় | songe সঙ্গে | shonge সঙ্গে |
   koi কই | keno কেন | kmon কেমন | tnx থ্যাংকস | thx থ্যাংকস | frnd ফ্রেন্ড | frd ফ্রেন্ড |
-  bd বিডি | dhonnobad ধন্যবাদ
+  bd বিডি | dhonnobad ধন্যবাদ | thnx থ্যাংকস | thanx থ্যাংকস | amk আমাকে | tmk তোমাকে | apnk আপনাকে |
+  amdr আমাদের | tmdr তোমাদের | ajk আজকে | kalk কালকে | akhn এখন | ekhn এখন | akn এখন | kmne কেমনে |
+  ase আছে | ache আছে | asi আছি | achi আছি | aso আছো | asen আছেন | hoy হয় | hy হয় | hocce হচ্ছে |
+  hosse হচ্ছে | hocche হচ্ছে | korso করছো | korsi করছি | korse করছে | korsen করছেন | disi দিছি |
+  dise দিছে | nise নিছে | nisi নিছি | tik ঠিক | thik ঠিক | min মিনিট | pcs পিস | bolo বলো | khub খুব |
+  bhl ভালো | vl ভালো | jbo যাবো | krbe করবে | krben করবেন | hbena হবেনা | r8 রাইট | msg মেসেজ | i ই | a এ |
+  ekhono এখনো | akhono এখনো | kokhono কখনো | konodin কোনোদিন | kinsi কিনছি | kinchi কিনছি |
+  jamata জামাটা | mach মাছ | asba আসবা | ashba আসবা | jaba যাবা | khaba খাবা | korba করবা |
+  dekhba দেখবা | bolba বলবা | thakba থাকবা | diba দিবা | niba নিবা | paba পাবা | asbi আসবি |
+  ashbi আসবি | jabi যাবি | khabi খাবি | korbi করবি | dekhbi দেখবি | bolbi বলবি | dibi দিবি |
+  nibi নিবি | asche আসছে | aschi আসছি | jacche যাচ্ছে | jacchi যাচ্ছি | jasse যাচ্ছে |
+  jassi যাচ্ছি | dicche দিচ্ছে | nicche নিচ্ছে | pacchi পাচ্ছি | passi পাচ্ছি |
+  pacchina পাচ্ছিনা | kortese করতেছে | kortesi করতেছি | hoitese হইতেছে | hoitase হইতাছে |
+  jaitese যাইতেছে | paitesi পাইতেছি | hoile হইলে | gelam গেলাম | dilam দিলাম | nilam নিলাম |
+  shotti সত্যি | sotti সত্যি | sotto সত্য | baccha বাচ্চা | bachcha বাচ্চা | bachha বাচ্চা |
+  chabi চাবি | jeno যেন | jno যেন | bou বউ | jhamela ঝামেলা | emne এমনে | ektu একটু |
+  ektuo একটুও | kisui কিছুই | kichui কিছুই | subhanallah সুবহানাল্লাহ |
+  astagfirullah আস্তাগফিরুল্লাহ | amin আমিন | ameen আমিন
 `);
 
 /** English words that people mix in, as they are written in Bangla. */
@@ -229,7 +246,16 @@ export const ENGLISH_WORDS = table(`
   aunty আন্টি | love লাভ | miss মিস | busy বিজি | ready রেডি | sure শিওর | really রিয়েলি |
   nice নাইস | best বেস্ট | bad ব্যাড | super সুপার | fake ফেক | real রিয়েল | new নিউ |
   old ওল্ড | full ফুল | half হাফ | double ডাবল | single সিঙ্গেল | total টোটাল |
-  last লাস্ট | first ফার্স্ট | next নেক্সট | by বাই | eid ঈদ | mubarak মোবারক | union ইউনিয়ন | auto অটো | plus প্লাস | rail রেল | dial ডায়াল | mail মেইল | store স্টোর | user ইউজার | id আইডি
+  last লাস্ট | first ফার্স্ট | next নেক্সট | by বাই | eid ঈদ | mubarak মোবারক | union ইউনিয়ন | auto অটো | plus প্লাস | rail রেল | dial ডায়াল | mail মেইল | store স্টোর | user ইউজার | id আইডি |
+  budget বাজেট | cotton কটন | cream ক্রিম | knock নক | nominee নমিনি | tune টিউন | same সেম |
+  seen সিন | behave বিহেভ | promo প্রোমো | police পুলিশ | emergency ইমার্জেন্সি |
+  experience এক্সপেরিয়েন্স | congratulations কংগ্রাচুলেশনস | congrats কংগ্রাটস |
+  beautiful বিউটিফুল | dangerous ডেঞ্জারাস | question কোয়েশ্চেন | january জানুয়ারি |
+  february ফেব্রুয়ারি | march মার্চ | april এপ্রিল | june জুন | july জুলাই | august আগস্ট |
+  september সেপ্টেম্বর | october অক্টোবর | november নভেম্বর | december ডিসেম্বর |
+  official অফিসিয়াল | attitude অ্যাটিটিউড | branch ব্রাঞ্চ | sad স্যাড | hack হ্যাক |
+  oder অর্ডার | ofice অফিস |
+  rider রাইডার | driver ড্রাইভার | ride রাইড | bike বাইক | atm এটিএম
 `);
 
 /** Endings that people put on an English word: networker, phonetar, groupe. */

@@ -32,9 +32,9 @@ OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWA
 The accuracy of name matching was measured with labels from [Wikidata](https://www.wikidata.org),
 released under CC0. That data is not included in this repository or in any package.
 
-## Dakshina and Bangla Wikipedia
+## Dakshina, Bangla Wikipedia, wordfreq and others
 
 `packages/banglish/model.bin.gz` is made from the
-[Dakshina dataset](https://github.com/google-research-datasets/dakshina) by Google LLC, which includes text from Bangla
-Wikipedia, and is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The details are in
+[Dakshina dataset](https://github.com/google-research-datasets/dakshina) by Google LLC, and from Bangla Wikipedia, wordfreq, Common Voice, MASSIVE and the CMU Pronouncing Dictionary. It is under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The details are in
 `packages/banglish/THIRD_PARTY.md`.
