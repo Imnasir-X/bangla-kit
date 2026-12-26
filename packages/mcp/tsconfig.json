@@ -3,7 +3,8 @@
   "compilerOptions": {
     "paths": {
       "bangla-kit": ["../core/src/index.ts"],
-      "bangla-kit/*": ["../core/src/*.ts"]
+      "bangla-kit/*": ["../core/src/*.ts"],
+      "bangla-kit-banglish": ["../banglish/src/index.ts"]
     }
   },
   "include": ["src", "test"]

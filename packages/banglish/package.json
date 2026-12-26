@@ -1,0 +1,54 @@
+{
+  "name": "bangla-kit-banglish",
+  "version": "0.0.0",
+  "description": "Reads whole Banglish sentences for bangla-kit, so that a word is chosen by the words around it. Works offline, in Node and in browsers.",
+  "license": "MIT AND CC-BY-SA-4.0 AND Unicode-3.0",
+  "author": "Nasir Khan (https://github.com/Imnasir-X)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Imnasir-X/bangla-kit.git",
+    "directory": "packages/banglish"
+  },
+  "homepage": "https://github.com/Imnasir-X/bangla-kit/blob/main/docs/banglish.md",
+  "bugs": "https://github.com/Imnasir-X/bangla-kit/issues",
+  "keywords": [
+    "bangla",
+    "bengali",
+    "banglish",
+    "transliteration",
+    "romanized-bangla",
+    "language-model"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./model.bin.gz": "./model.bin.gz"
+  },
+  "files": [
+    "dist",
+    "model.bin.gz",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "bangla-kit": "workspace:^"
+  }
+}

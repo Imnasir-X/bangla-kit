@@ -16,6 +16,8 @@ const copyInto = (from, to, ending) => {
 };
 cpSync(join(root, "docs/playground"), site, { recursive: true });
 copyInto("packages/core/dist", "lib", ".js");
+cpSync(join(root, "packages/banglish/dist/index.js"), join(site, "lib/banglish-model.js"));
+cpSync(join(root, "packages/banglish/model.bin.gz"), join(site, "lib/model.bin.gz"));
 copyInto("packages/core/test/fixtures", "data", ".json");
 
 /** The page and everything it imports, however deep. */

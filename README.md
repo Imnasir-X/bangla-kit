@@ -22,22 +22,23 @@ Nothing you type or open on the website is uploaded. All tools: **[imnasir-x.git
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![M8ven Verified](https://m8ven.ai/badge/mcp/imnasir-x-bangla-kit-kjr43z?variant=verified&v=0747e66bfe01e648472bee0da5a5f9f5)](https://m8ven.ai/mcp/imnasir-x-bangla-kit-kjr43z?s=readme)
 
-| Package                          | What it is                                                                                |
-| -------------------------------- | ----------------------------------------------------------------------------------------- |
-| [`bangla-kit`](packages/core)    | Zero-dependency, fully typed core library (ESM and CJS)                                   |
-| `bangla-kit/zod`                 | Ready-made Zod schemas for Bangladeshi form fields                                        |
-| `bangla-kit/voice`               | Spoken Bangla to exact amounts, dates and phone numbers, and figures to words for a voice |
-| `bangla-kit/banglish`            | Turn Bangla typed in English letters into Bangla script                                   |
-| `bangla-kit/office`              | Convert Bijoy Word, Excel and PowerPoint files                                            |
-| `bangla-kit/campaign`            | Check the cost and the numbers of an SMS list                                             |
-| `bangla-kit/messages`            | Read customer messages in Bangla, Banglish and English                                    |
-| `bangla-kit/guard`               | Hide private details from an AI, and check its figures                                    |
-| `bangla-kit/papers`              | Compare names and birth dates across a person's papers, and exact age on a date           |
-| `bangla-kit/upazilas`            | The 503 upazilas, in Bangla and English, by district                                      |
-| [`bangla-kit-mcp`](packages/mcp) | MCP server with 45 tools                                                                  |
-| [Python](packages/python)        | Names, SMS, Bijoy files, numbers, taka, phone, NID                                        |
-| [PHP](packages/php)              | The same                                                                                  |
-| [Java](packages/java)            | The same                                                                                  |
+| Package                                    | What it is                                                                                |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| [`bangla-kit`](packages/core)              | Zero-dependency, fully typed core library (ESM and CJS)                                   |
+| `bangla-kit/zod`                           | Ready-made Zod schemas for Bangladeshi form fields                                        |
+| `bangla-kit/voice`                         | Spoken Bangla to exact amounts, dates and phone numbers, and figures to words for a voice |
+| `bangla-kit/banglish`                      | Turn Bangla typed in English letters into Bangla script                                   |
+| `bangla-kit/office`                        | Convert Bijoy Word, Excel and PowerPoint files                                            |
+| `bangla-kit/campaign`                      | Check the cost and the numbers of an SMS list                                             |
+| `bangla-kit/messages`                      | Read customer messages in Bangla, Banglish and English                                    |
+| `bangla-kit/guard`                         | Hide private details from an AI, and check its figures                                    |
+| `bangla-kit/papers`                        | Compare names and birth dates across a person's papers, and exact age on a date           |
+| `bangla-kit/upazilas`                      | The 503 upazilas, in Bangla and English, by district                                      |
+| [`bangla-kit-banglish`](packages/banglish) | Model that reads whole Banglish sentences, 3.2 MB, optional                               |
+| [`bangla-kit-mcp`](packages/mcp)           | MCP server with 45 tools                                                                  |
+| [Python](packages/python)                  | Names, SMS, Bijoy files, numbers, taka, phone, NID                                        |
+| [PHP](packages/php)                        | The same                                                                                  |
+| [Java](packages/java)                      | The same                                                                                  |
 
 All four languages pass the same test cases, so a Laravel site, a Java bank system and a Python script get the same answer.
 
@@ -226,10 +227,20 @@ text; // "আমি পরে যাবো"
 words[1]; // { input: "pore", output: "পরে", sure: false, others: ["পড়ে", ...], index: 4 }
 ```
 
-It works from 61,000 Bangla words and spelling rules, with no AI and no internet. One spelling can stand for two
-words, so each word says whether it is `sure`. On 3,000 words from sentences that other people wrote in Banglish, it
-gave exactly the expected word 78% of the time, and 93% when it was sure. [How it was measured, and where it
-fails](docs/banglish.md).
+One spelling can stand for two words, so each word says whether it is `sure`. Add the model from
+`npm install bangla-kit-banglish` (3.2 MB) and it chooses by the whole sentence:
+
+```ts
+import { loadBanglish } from "bangla-kit-banglish";
+
+const model = await loadBanglish();
+banglishToBangla("ami boi pore ghumabo", { model }).text; // "আমি বই পড়ে ঘুমাবো"
+banglishToBangla("kajer pore bari jabo", { model }).text; // "কাজের পরে বাড়ি যাবো"
+```
+
+Both run offline, with no key and no cost. On 6,767 words from sentences that other people wrote in Banglish, it gave
+exactly the expected word 80% of the time without the model and 86% with it. A large AI model still does better. [How
+it was measured, and where it fails](docs/banglish.md).
 
 English sentences, links and codes are left alone. Pass `words` for names and products, and `english: "keep"` to leave
 words such as balance in English. The word list is 200 KB when compressed, so it is only loaded if you import it.

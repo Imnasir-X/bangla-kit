@@ -2,7 +2,9 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import prettier from "eslint-config-prettier";
 
-const nodeGlobals = { console: "readonly", process: "readonly", URL: "readonly" };
+const nodeGlobals = Object.fromEntries(
+  "Buffer TextEncoder URL console performance process".split(" ").map((name) => [name, "readonly"]),
+);
 
 const browserGlobals = Object.fromEntries(
   (

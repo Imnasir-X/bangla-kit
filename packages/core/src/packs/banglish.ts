@@ -138,7 +138,10 @@ export function spokenWords(): Map<string, number> {
     put(`${s}ই`, [...DOING, ...DONE], 7);
     put(`${s}ই`, "তে লে লাম লো লেন লা বো বে বেন বা বি য়া তাম য়েন".split(" "), 8);
     put(s, ["মু", "য়েন"], 8.5);
-    if (s.length > 2) put(s, ["নো", "নোর"], 8);
+    if (s.length > 2) {
+      put(s, ["নো", "নোর"], 8);
+      put(s, "বো ব বে বেন বা বি লাম লো লেন চ্ছি চ্ছে চ্ছেন চ্ছো চ্ছ".split(" "), 7.7);
+    }
   }
   for (const s of ["নি", "দি"]) {
     put(s, [...DOING, ...DONE], 6);

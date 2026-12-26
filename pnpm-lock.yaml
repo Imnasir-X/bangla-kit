@@ -51,6 +51,12 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@22.20.5)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@22.20.5))
 
+  packages/banglish:
+    dependencies:
+      bangla-kit:
+        specifier: workspace:^
+        version: link:../core
+
   packages/core:
     devDependencies:
       zod:
@@ -68,6 +74,10 @@ importers:
       zod:
         specifier: ^4.6.6
         version: 4.6.7
+    optionalDependencies:
+      bangla-kit-banglish:
+        specifier: workspace:^
+        version: link:../banglish
     devDependencies:
       '@anthropic-ai/mcpb':
         specifier: 2.1.2
