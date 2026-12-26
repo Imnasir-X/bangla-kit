@@ -36,7 +36,8 @@ const WRITTEN = [
 const EACH = WRITTEN.map((m) => new RegExp(`^(?:${m})$`));
 
 /** A month in a sentence, for a pattern. Its group is the name without the Bangla ending. */
-export const MONTH_WORD = `(${WRITTEN.join("|")})(?:[-'’]?(?:এর|ের|র)ই?|তেই?|েই?|ই|ও)?`;
+export const MONTH_WORD =
+  `(${WRITTEN.join("|")})(?:[-'’]?(?:এর|য়ের|ের|র)ই?|তেই?|য়েই?|েই?|ই|ও)?`.normalize("NFC");
 
 /** 1 to 12, for what the group of MONTH_WORD found. */
 export const writtenMonth = (word: string): number => EACH.findIndex((m) => m.test(word)) + 1;
