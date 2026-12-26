@@ -213,6 +213,32 @@ describe("dates in checkAnswer", () => {
     expect(checkAnswer(source, answer).ok).toBe(ok);
   });
 
+  it("knows every month with the endings that people use", () => {
+    const ends = [
+      ["জানুয়ারি", "র", "তে"],
+      ["জানুয়ারী", "র", "তে"],
+      ["ফেব্রুয়ারি", "র", "তে"],
+      ["মার্চ", "ের", "ে"],
+      ["এপ্রিল", "ের", "ে"],
+      ["মে", "র", "-র", " মাসের", "-এর", "তে"],
+      ["জুন", "ের", "ে"],
+      ["জুলাই", "য়ের", "য়ে", "র", "তে", "-এর"],
+      ...["আগস্ট", "আগষ্ট", "অগাস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"].map((m) => [
+        m,
+        "ের",
+        "ে",
+        "-এর",
+        "েই",
+      ]),
+    ];
+    for (const [month, ...endings] of ends) {
+      const [{ value } = { value: "" }] = readFigures(`১৭ ${month}`);
+      expect(value).toMatch(/^--\d\d-17$/);
+      for (const e of endings)
+        expect(readFigures(`১৭ ${month}${e} মধ্যে`).map((f) => f.value)).toEqual([value]);
+    }
+  });
+
   it("gives the parts of a date that are written", () => {
     expect(readFigures("on the 99th")).toEqual([{ text: "99", value: "99", kind: "number" }]);
     expect(readFigures("৫ থেকে ৯ মে ২০২৬, ২০২৭ সালের জুন, ১৫ তারিখ").map((f) => f.value)).toEqual([
