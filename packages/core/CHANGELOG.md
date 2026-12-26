@@ -1,5 +1,11 @@
 # bangla-kit
 
+## 0.7.2
+
+### Patch Changes
+
+- 8994b5e: `checkAnswer` and `check_answer` know the ending in ১৭ জুলাইয়ের মধ্যে. Before, a right date in July was reported as wrong.
+
 ## 0.7.1
 
 ### Patch Changes
