@@ -32,10 +32,11 @@ Nothing you type or open on the website is uploaded. All tools: **[imnasir-x.git
 | `bangla-kit/campaign`                      | Check the cost and the numbers of an SMS list                                             |
 | `bangla-kit/messages`                      | Read customer messages in Bangla, Banglish and English                                    |
 | `bangla-kit/guard`                         | Hide private details from an AI, and check its figures                                    |
+| `bangla-kit/exam`                          | Mark short exam answers in any school subject, and balance reactions                      |
 | `bangla-kit/papers`                        | Compare names and birth dates across a person's papers, and exact age on a date           |
 | `bangla-kit/upazilas`                      | The 503 upazilas, in Bangla and English, by district                                      |
 | [`bangla-kit-banglish`](packages/banglish) | Model that reads whole Banglish sentences, 4.5 MB, optional                               |
-| [`bangla-kit-mcp`](packages/mcp)           | MCP server with 45 tools                                                                  |
+| [`bangla-kit-mcp`](packages/mcp)           | MCP server with 47 tools                                                                  |
 | [Python](packages/python)                  | Names, SMS, Bijoy files, numbers, taka, phone, NID                                        |
 | [PHP](packages/php)                        | The same                                                                                  |
 | [Java](packages/java)                      | The same                                                                                  |
@@ -355,7 +356,7 @@ Any other MCP client:
 Then ask: "Write ৳12,50,000.75 on a cheque in Bangla." The assistant calls `to_taka` and gets
 `বারো লক্ষ পঞ্চাশ হাজার টাকা পঁচাত্তর পয়সা মাত্র`, exactly.
 
-The server exposes 45 tools. It can check the figures in a reply against the customer's bill, count what customers complain about, check an SMS list before you pay for it, say whether two records carry the same name, make an SMS cheaper, check a customer's phone number ("is 01612-345678 valid, and which operator?"),
+The server exposes 47 tools. It can mark exam answers against a key, check the figures in a reply against the customer's bill, count what customers complain about, check an SMS list before you pay for it, say whether two records carry the same name, make an SMS cheaper, check a customer's phone number ("is 01612-345678 valid, and which operator?"),
 look up a district from an old spelling, count the SMS segments in a Bangla message, convert কাঠা to square feet,
 or turn Bijoy text from an old Word file into Unicode. Every tool is local and needs no API key, and a team can share one server over HTTP.
 The full list is in [packages/mcp/README.md](packages/mcp/README.md).
@@ -395,6 +396,7 @@ have had. There is a matching [skill](skills/bangla-amount-check/SKILL.md) you c
 | `checkCampaign(rows, opts)` from `bangla-kit/campaign`                                                           | Cost of an SMS list or log, wrong and repeated numbers, cheaper texts, and the templates that waste the most. It checks how a number is written, not whether it is in use                                                      |
 | `readMessages(messages, pack)` from `bangla-kit/messages`                                                        | What a list of customer messages is about, with counts, examples and what was not understood. Also `createMessageReader`, `extendPack`, `soundKey`. **Beta**                                                                   |
 | `hideDetails(text, opts?)`, `restoreDetails(text, found)`, `checkAnswer(source, answer)` from `bangla-kit/guard` | Take private details out before an AI sees a text, put them back after, and compare the figures in its answer with the source. **Beta**                                                                                        |
+| `checkExamAnswer(key, answer, opts?)`, `checkReaction(text)` from `bangla-kit/exam`                              | Say whether a short answer is right, wrong or for a teacher to judge, and whether a reaction is balanced. See [docs/exam.md](docs/exam.md). **Beta**                                                                           |
 | `comparePapers(kind, values)`, `readDate(text)` from `bangla-kit/papers`                                         | Compare one name or birth date across the NID, birth certificate and other papers, and mark the letters that differ. It cannot say which paper is right. **Beta**                                                              |
 | `ageOn(birth, on)` from `bangla-kit/papers`                                                                      | Exact age in years, months and days on any date, as job forms ask for it                                                                                                                                                       |
 | `UPAZILAS`, `upazilasOf(district)`, `findUpazila(name, district?)` from `bangla-kit/upazilas`                    | Every upazila in both languages, with old names such as ইন্দুরকানী for জিয়ানগর. The list is dated (`UPAZILAS_AS_OF`), includes the eight reported as gazetted in 2026, and has no city thanas                                 |

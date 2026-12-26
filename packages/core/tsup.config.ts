@@ -12,6 +12,7 @@ export default defineConfig([
       "src/campaign.ts",
       "src/messages.ts",
       "src/guard.ts",
+      "src/exam.ts",
       "src/papers.ts",
       "src/upazilas.ts",
       "src/voice.ts",

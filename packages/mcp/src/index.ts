@@ -47,6 +47,7 @@ import {
 import { banglishToBangla } from "bangla-kit/banglish";
 import { fromSpeech, toSpeech } from "bangla-kit/voice";
 import { checkCampaign, WRONG_NUMBER_REASONS } from "bangla-kit/campaign";
+import { checkExamAnswer, checkReaction } from "bangla-kit/exam";
 import { checkAnswer, hideDetails } from "bangla-kit/guard";
 import { readMessages, TELCO_PACK } from "bangla-kit/messages";
 import { ageOn, comparePapers, readDate } from "bangla-kit/papers";
@@ -134,6 +135,7 @@ export const SETS = {
   telco: ["sms", "guard", "speech", "bd_phone", "parse_amount", "banglish_to_bangla"],
   bank: ["money", "guard", "names", "ids", "papers", "speech"],
   office: ["bijoy", "text", "dates", "to_taka", "verify_amount", "papers"],
+  school: ["exam", "bijoy", "text", "speech"],
   shop: ["money", "units", "sms", "bd_phone", "bangla_date"],
 } as const satisfies Record<string, readonly string[]>;
 
@@ -151,6 +153,7 @@ export const GROUPS = {
   ids: ["bd_phone", "validate_bd_id", "bd_district", "bd_upazila"],
   papers: ["compare_papers", "exact_age"],
   guard: ["check_answer", "hide_private_details", "read_customer_messages"],
+  exam: ["check_exam_answers", "check_reaction"],
   units: ["convert_land", "convert_gold", "convert_weight", "gold_price"],
 } as const satisfies Record<string, readonly string[]>;
 
@@ -1049,6 +1052,65 @@ export function createServer({ only, files }: ServerOptions = {}): McpServer {
       annotations: READ_ONLY,
     },
     async ({ source, answer }) => run(() => checkAnswer(source, answer)),
+  );
+
+  server.registerTool(
+    "check_exam_answers",
+    {
+      title: "Mark short exam answers",
+      description:
+        "Compare short final answers with the answer key, for maths, physics, chemistry, biology and other school subjects, in Bangla, English or a mix. It knows that ১/৩ is এক তৃতীয়াংশ, ৫ সেমি is 0.05 m, (x+1)² is x²+2x+1, C2H5OH is CH3CH2OH and সালোকসংশ্লেষণ is photosynthesis. The result is right, wrong or unsure. It says wrong only when it understood both answers. Look at every unsure answer yourself, and tell the person that you did. It does not judge reasoning, steps or long answers, and a wrong key gives wrong marks.",
+      inputSchema: {
+        answers: z
+          .array(
+            z.object({
+              key: z.string().max(2000).describe("The right answer, from the answer key."),
+              answer: z.string().max(2000).describe("What the student or the model answered."),
+            }),
+          )
+          .min(1)
+          .max(500)
+          .describe("The answers, in order. Each result has the number of its row, from 0."),
+        tolerance: z
+          .number()
+          .min(0)
+          .max(0.5)
+          .optional()
+          .describe(
+            "How far a number may be off and still be right: 0.01 is 1%. Only when a person set it.",
+          ),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ answers, tolerance }) =>
+      run(() => {
+        const results = answers.map(({ key, answer }, row) => {
+          const { result, why, note } = checkExamAnswer(key, answer, { tolerance });
+          return { row, result, why, note };
+        });
+        const count = (r: string): number => results.filter((x) => x.result === r).length;
+        return { right: count("right"), wrong: count("wrong"), unsure: count("unsure"), results };
+      }),
+  );
+
+  server.registerTool(
+    "check_reaction",
+    {
+      title: "Check a chemical reaction",
+      description:
+        "Say whether a chemical reaction is balanced, and count the atoms of each element on both sides. It reads H2SO4, H₂SO₄, Ca(OH)2, CuSO4·5H2O, ions such as SO4^2- and electrons. It does not say whether the reaction really happens.",
+      inputSchema: {
+        reaction: z.string().max(2000).describe('Such as "2H2 + O2 → 2H2O".'),
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ reaction }) =>
+      run(() => {
+        const found = checkReaction(reaction);
+        if (!found)
+          throw new RangeError(`Not a reaction that can be read: "${reaction.slice(0, 80)}"`);
+        return found;
+      }),
   );
 
   server.registerTool(

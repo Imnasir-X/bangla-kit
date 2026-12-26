@@ -103,6 +103,16 @@
         "default": "./dist/guard.cjs"
       }
     },
+    "./exam": {
+      "import": {
+        "types": "./dist/exam.d.ts",
+        "default": "./dist/exam.js"
+      },
+      "require": {
+        "types": "./dist/exam.d.cts",
+        "default": "./dist/exam.cjs"
+      }
+    },
     "./papers": {
       "import": {
         "types": "./dist/papers.d.ts",

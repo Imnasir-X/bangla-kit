@@ -1,7 +1,7 @@
 # bangla-kit-mcp
 
 Exact Bangla for AI assistants. Ask Claude, Cursor or any MCP app about lakh and crore, the Bangla
-calendar, a Bijoy file or a list of SMS, and it calls tested code instead of guessing. 45 tools, no
+calendar, a Bijoy file or a list of SMS, and it calls tested code instead of guessing. 47 tools, no
 account, no API key, and nothing leaves your computer except what your assistant already sees.
 
 ## Claude Desktop: one file, no setup
@@ -65,7 +65,7 @@ work, a group, or single tools:
 }
 ```
 
-Sets: `telco`, `bank`, `office`, `shop`.
+Sets: `telco`, `bank`, `office`, `school`, `shop`.
 
 Groups: `money`, `numbers`, `names`, `sms`, `bijoy`, `text`, `speech`, `roman`, `dates`, `ids`, `papers`,
 `guard`, `units`.
@@ -144,6 +144,8 @@ so you can run several copies. Put it behind HTTPS, because it does not encrypt 
 | `unicode_to_bijoy`       | `text`, `strict?`, `latin?`                         | Avgvi †mvbvi evsjv (beta)                            |
 | `repair_bangla_text`     | `text`, `mode?`                                     | JSON: text, mode, changed                            |
 | `check_answer`           | `source`, `answer`                                  | JSON: each figure, found or not found                |
+| `check_exam_answers`     | `answers`, `tolerance?`                             | JSON: right, wrong or unsure, with the reason        |
+| `check_reaction`         | `reaction`                                          | JSON: balanced or not, atoms on both sides           |
 | `hide_private_details`   | `text`, `names?`                                    | আমি [NAME_1], [PHONE_1]                              |
 | `read_customer_messages` | `messages`                                          | JSON: complaints by topic, with examples             |
 | `check_sms_campaign`     | `rows`, `costPerSegment`, `banglaCostPerSegment?`   | JSON: cost before and after, rows not to send        |
