@@ -1,6 +1,6 @@
 {
   "name": "bangla-kit-mcp",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "mcpName": "io.github.Imnasir-X/bangla-kit",
   "description": "MCP server with 47 tools for Bangla: check the figures in an AI answer, mark exam answers, read customer messages, check SMS lists, convert Bijoy files, numbers, dates, text health, name matching, SMS cost, land and gold units, romanisation, a beta Bijoy converter, and Bangladeshi phone, NID, TIN, BIN, postcode, wallet and district checks.",
   "license": "MIT",
