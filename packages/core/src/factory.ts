@@ -1,0 +1,1052 @@
+import { toBanglaDigits, toEnglishDigits } from "./digits.js";
+import { formatLakh } from "./format.js";
+import { oneScript, soundGap, soundsOf } from "./internal/hearing.js";
+import { Roster, type HeardName, type Worker } from "./internal/heard-names.js";
+import {
+  heardNumber,
+  isNumberWord,
+  numberGap,
+  splitNumber,
+  SURE,
+  type Atom,
+  type HeardNumber,
+} from "./internal/heard-numbers.js";
+import * as pack from "./packs/factory.js";
+
+export type { Worker } from "./internal/heard-names.js";
+
+/** What a line can say. `paid` is money given to a worker with no reason said. */
+export type FactoryKind =
+  | "advance"
+  | "wage"
+  | "paid"
+  | "pieces"
+  | "overtime"
+  | "absent"
+  | "present"
+  | "expense"
+  | "received";
+
+export interface FactoryNumber {
+  value: number;
+  /** The other end of a range: তিন চারশো is 300 to 400. */
+  to?: number;
+  /** The words it came from. */
+  heard: string;
+  /** False: ask the owner before you save it. */
+  sure: boolean;
+  /** Other values the same words can stand for. */
+  others: number[];
+  /** The words were not spelled as number words and were repaired: দের হাজার. */
+  fixed: boolean;
+}
+
+export interface FactoryWorker {
+  /** The id from your list. Null when nobody on the list fits. */
+  id: string | null;
+  name: string;
+  heard: string;
+  sure: boolean;
+  /** Ids of the other workers it could be. */
+  others: string[];
+}
+
+export interface FactoryEntry {
+  kind: FactoryKind;
+  worker: FactoryWorker | null;
+  /** Taka. */
+  amount: FactoryNumber | null;
+  pieces: FactoryNumber | null;
+  /** Taka for one piece: ২০০ পিস, পাঁচ টাকা করে. */
+  rate: FactoryNumber | null;
+  hours: FactoryNumber | null;
+  /** What was bought, or what was made. */
+  item: string | null;
+  /** সবাই আসছে */
+  everyone: boolean;
+  /** Nothing in this entry has to be asked. Money still needs the owner's yes. */
+  sure: boolean;
+}
+
+export interface FactoryQuestion {
+  about: "worker" | "amount" | "pieces" | "hours" | "rate" | "kind" | "line";
+  /** Which entry, or null when it is about the whole line. */
+  entry: number | null;
+  /** In Bangla, ready to show. */
+  text: string;
+  /** Answers to offer as buttons. `value` is a number, a worker id or a kind. */
+  choices: { label: string; value: number | string }[];
+}
+
+export interface FactoryReading {
+  entries: FactoryEntry[];
+  questions: FactoryQuestion[];
+  /** True when nothing has to be asked. */
+  sure: boolean;
+}
+
+export interface FactoryOptions {
+  /** The workers of this factory. Names are only ever matched to these. */
+  workers: readonly Worker[];
+  /**
+   * What is normal here, lowest and highest. Anything outside is asked about, never changed.
+   * `{ advance: [200, 10000], pieces: [1, 400] }`
+   */
+  normal?: Partial<Record<FactoryKind | "rate", readonly [number, number]>>;
+}
+
+/** Wide on purpose. Pass your own, taken from the last few months of this factory. */
+const NORMAL: Record<FactoryKind | "rate", readonly [number, number]> = {
+  advance: [50, 100_000],
+  wage: [50, 200_000],
+  paid: [10, 100_000],
+  pieces: [1, 20_000],
+  overtime: [0.5, 8],
+  expense: [1, 5_000_000],
+  received: [50, 50_000_000],
+  rate: [0.25, 1000],
+  absent: [0, 0],
+  present: [0, 0],
+};
+
+const nfc = (s: string): string => s.normalize("NFC");
+const setOf = (...lists: string[]): Set<string> => new Set(lists.flatMap(pack.words));
+
+const TAKA = setOf(pack.TAKA);
+const PIECES = setOf(pack.PIECES);
+const PACKS = new Map(pack.PACKS.flatMap(([w, n]) => pack.words(w).map((x) => [x, n] as const)));
+const HOURS = setOf(pack.HOURS);
+const NOT_AMOUNTS = setOf(pack.NOT_AMOUNTS);
+const COUNTERS = setOf(pack.COUNTERS);
+const ADVANCE = setOf(pack.ADVANCE);
+const WAGE = setOf(pack.WAGE);
+const OVERTIME = setOf(pack.OVERTIME);
+const CUSTOMERS = setOf(pack.CUSTOMERS);
+const HIRED = setOf(pack.HIRED);
+const TITLES = setOf(pack.TITLES);
+const COSTS = setOf(pack.COSTS);
+const GOODS = setOf(pack.GOODS);
+const EVERYONE = setOf(pack.EVERYONE);
+const EXCEPT = setOf(pack.EXCEPT);
+const FLOOR = setOf(pack.FLOOR);
+const EACH = setOf(pack.EACH);
+const RATE = setOf(pack.RATE);
+const ABOUT = setOf(pack.ABOUT);
+const UNSURE = setOf(pack.UNSURE);
+const AND = setOf(pack.AND);
+const NOT_YET = setOf(pack.NOT_YET);
+const BACK = setOf(pack.BACK);
+const ABSENT = setOf(pack.ABSENT);
+const PRESENT = setOf(pack.PRESENT);
+const NOT = setOf(pack.NOT);
+const AT_WORK = setOf(pack.AT_WORK);
+const EVERYDAY = setOf(pack.EVERYDAY);
+const OR = setOf("না নাকি বা অথবা কিংবা");
+
+const re = (s: string): RegExp => new RegExp(nfc(s));
+/** দিছি, দিলাম, দেছি, দিনু, দিয়ি: the owner gave. */
+const I_GAVE = re("^(?:দি|দে)(?:ছি|সি|চি|লাম|নু|ছু|ছুং|য়েছি|য়ি|য়্যি|লাইছি|ছিলাম|লুম|ইছি|য়েছিলাম)$|^দিলাইছি$|^দিছুং$");
+/** দিছে, দিয়েছে, দিল: someone else gave. */
+const THEY_GAVE = re("^(?:দি|দে)(?:ছে|সে|চে|য়েছে|ল|লো|ছেন|ছইন|লাইছে|ছুইন|ইছে|য়েছেন)$");
+const GIVE = re("^(?:দি|দে|দ্যা)(?:ছ|স|চ|ল|য়|নু|তে|ও|ব|মু)|^দেওন$|^দাও$|^দি$");
+const TAKE = re("^(?:নি|নে|লই|লয়|লি|লাই)(?:ছ|স|চ|ল|য়|ত|য়্য)|^(?:পেল|পেয়েছে|পাইছে|পাইলো|পাইল|নিল|নিলো|লইছুইন)$");
+/** পাইছি, পেলাম, পাইনু, ফাইয়ি: money came to the owner. */
+const I_GOT = re("^(?:পাই|ফাই|হাই|পে)(?:ছি|লাম|নু|ছু|য়ি|সি|চি|য়েছি|য়্যি|লুম)$|^(?:পেয়েছি|পেলাম)$");
+const BUY = re("^(?:কিন|কেন|কিই|আন|আইন)(?!ে$)|^(?:খরচ|খরচা|খরছ|মেরামত|সারা|সারাই)");
+const CAME = re("^(?:এসেছে|এসেছেন|এসেছিল|এসেছিলো|আসছে|আসছেন|আসছিল|আসছিলো|আসলো|আইছে|আইছেন|আইছইন|আইসইন|আইসছে|আইস্যে|আইসসে|আইসছেন|আইছুইন|আইচ্চে|আইসে|আইলো|আইল|আসিছে|আইছিল|আইছৈন)$");
+/** Only with a না: আসে নাই, আয় নায়, আহে নাই. */
+const COME = re("^(?:আসে|আসেন|আহে|আহেন|আয়|আয়ে|আইয়ে|আইয়্যে|আই|আসি|আইসো|আইস্যে|আসতে|আইতে|আইবো|আসবে|আসলো|আইলো)$");
+const NOT_CAME = re("^(?:আসে|আসেন|আহে|আসি|আসেন|আইছে|আইসে|আইছইন|আয়|আইয়ে|আইয়্যে|আই|এসে|আয়ে)(?:নি|নাই|না|নো|নায়|নাইক্কা)$|^ন(?:আইয়ে|আইস্যে|আয়|আইয়্যে)$");
+const UNCLEAR_CAME = re("^(?:আইয়েন|আয়েন)$");
+
+type Tag =
+  | "taka" | "pieces" | "hours" | "advance" | "wage" | "overtime" | "customer" | "hired" | "title" | "cost"
+  | "goods" | "everyone" | "except" | "floor" | "each" | "rate" | "about" | "and" | "notyet" | "back" | "plain"; // prettier-ignore
+
+const TAGS: readonly (readonly [Tag, Set<string>])[] = [
+  ["taka", TAKA],
+  ["pieces", PIECES],
+  ["hours", HOURS],
+  ["overtime", OVERTIME],
+  ["advance", ADVANCE],
+  ["wage", WAGE],
+  ["customer", CUSTOMERS],
+  ["hired", HIRED],
+  ["cost", COSTS],
+  ["goods", GOODS],
+  ["floor", FLOOR],
+  ["everyone", EVERYONE],
+  ["except", EXCEPT],
+  ["each", EACH],
+  ["rate", RATE],
+  ["about", ABOUT],
+  ["and", AND],
+  ["notyet", NOT_YET],
+  ["back", BACK],
+  ["title", TITLES],
+];
+const PLAIN = [NOT_AMOUNTS, COUNTERS, ABSENT, PRESENT, NOT, AT_WORK, EVERYDAY, UNSURE, OR];
+const VERBS = [GIVE, TAKE, I_GOT, CAME, NOT_CAME, COME];
+const CASE = pack.words("ের র ে য় তে রে কে টা টাও টার ও ই গুলা গুলো দের");
+
+/** What a word is, from the word lists. Undefined for a word that nobody has listed. */
+const known = new Map<string, readonly Tag[]>();
+function tagsOf(text: string): readonly Tag[] {
+  const had = known.get(text);
+  if (had) return had;
+  const look = (w: string): Tag[] => TAGS.filter(([, s]) => s.has(w)).map(([t]) => t);
+  let tags = look(text);
+  if (!tags.length && (PLAIN.some((s) => s.has(text)) || VERBS.some((v) => v.test(text)))) tags = ["plain"];
+  if (!tags.length)
+    for (const e of CASE) {
+      const stem = text.slice(0, -e.length);
+      if (!text.endsWith(e) || stem.length < 3) continue;
+      tags = look(stem).filter((t) => t === "cost" || t === "goods" || t === "wage" || t === "advance");
+      if (tags.length) break;
+    }
+  if (!tags.length && soundsOf(text).length > 3) {
+    // এডভান, মজুরী, ওবার টাইম: a pay word that lost a letter.
+    const sounds = soundsOf(text);
+    for (const [tag, set] of TAGS.slice(3, 6))
+      for (const w of set)
+        if (!tags.length && w.length > 3 && soundGap(sounds, soundsOf(w), 0.4) <= 0.4) tags = [tag];
+  }
+  if (known.size > 5000) known.clear();
+  known.set(text, tags);
+  return tags;
+}
+const isPlain = (a: { text: string }): boolean => tagsOf(a.text).length > 0;
+
+const unitTails = [...TAKA, ...PIECES, ...pack.words("জন টা টি ডা ডি ডে খান খানা জনরে জনকে")].sort(
+  (a, b) => b.length - a.length,
+);
+
+/** The line in pieces: words, digits, and a unit or শো that is glued to a number. */
+function atomsOf(line: string): Atom[] {
+  const out: Atom[] = [];
+  let end = 0;
+  for (const m of line.matchAll(/\d+(?:,\d+)*(?:\.\d+)?|৳|[a-z]+|[\u0980-\u09E3\u09F0-\u09F1\u09FC-\u09FE]+/g)) {
+    const between = line.slice(end, m.index);
+    const push = (text: string, from: number, glued: boolean): void => {
+      out.push({
+        text,
+        sounds: soundsOf(text),
+        from,
+        to: from + text.length,
+        glued,
+        stop: !glued && /[,;।|.!?\n]/.test(between),
+      });
+    };
+    const cut = (text: string, from: number, glued: boolean): void => {
+      if (!tagsOf(text).length && !isNumberWord(text)) {
+        for (const t of unitTails) {
+          const head = text.slice(0, -t.length);
+          if (!text.endsWith(t) || head.length < 2) continue;
+          if (isNumberWord(head) || splitNumber(head)) {
+            cut(head, from, glued);
+            push(t, from + head.length, true);
+            return;
+          }
+        }
+        const two = splitNumber(text);
+        if (two) {
+          cut(two[0], from, glued);
+          push(two[1], from + two[0].length, true);
+          return;
+        }
+      }
+      push(text, from, glued);
+    };
+    cut(m[0], m.index, m.index === end && end > 0);
+    end = m.index + m[0].length;
+  }
+  return out;
+}
+
+interface Person {
+  at: number;
+  end: number;
+  ids: string[];
+  heard: string;
+  sure: boolean;
+  receiver: boolean;
+  owner: boolean;
+}
+interface Num extends HeardNumber {
+  at: number;
+  /** Where its unit ends. */
+  till: number;
+  role: "money" | "pieces" | "hours" | "none" | "skip";
+  each: boolean;
+  rate: boolean;
+  doubt: boolean;
+  to?: number;
+  said: string;
+}
+type Attendance = { at: number; came: boolean; sure: boolean };
+
+const two = (n: number): string => toBanglaDigits(formatLakh(String(n)));
+
+/**
+ * Read what a factory owner said, from the text of any speech recogniser: who, how much, how many.
+ *
+ * Pass the workers of the factory. Give one text, or several: the best guesses of one recogniser, or
+ * the texts of two. Where they differ, the owner is asked.
+ *
+ * @example
+ * const r = readFactory("শেফালিরে দের হাজার টাকা এডভান্স দিছি", { workers });
+ * r.entries[0]; // { kind: "advance", worker: { id: "w5" }, amount: { value: 1500, fixed: true }, ... }
+ * r.questions; // [] or what to ask the owner before saving
+ */
+export function readFactory(
+  heard: string | readonly string[],
+  options: FactoryOptions,
+): FactoryReading {
+  const texts = typeof heard === "string" ? [heard] : heard;
+  if (!texts.length || texts.some((t) => typeof t !== "string"))
+    throw new TypeError("readFactory expects a string or a list of strings");
+  const roster = rosterOf(options.workers);
+  const all = texts.map((t) => new Line(t, roster, options).read());
+  return ask(all.length > 1 ? agree(all) : (all[0] as Draft), roster, options);
+}
+
+const rosters = new WeakMap<readonly Worker[], Roster>();
+function rosterOf(workers: readonly Worker[]): Roster {
+  let r = rosters.get(workers);
+  if (!r) rosters.set(workers, (r = new Roster(workers)));
+  return r;
+}
+
+type DraftEntry = Omit<FactoryEntry, "sure"> & { kindSure: boolean; noWorker?: boolean };
+interface Draft {
+  entries: DraftEntry[];
+  /** Something in the line has no place, so the line as a whole must be checked. */
+  lost: string[];
+}
+
+class Line {
+  private readonly text: string;
+  private readonly atoms: Atom[];
+  /** Atoms that belong to a person or a number. */
+  private readonly used: boolean[];
+  private persons: Person[] = [];
+  private nums: Num[] = [];
+  private readonly lost: string[] = [];
+
+  constructor(
+    text: string,
+    private readonly roster: Roster,
+    private readonly options: FactoryOptions,
+  ) {
+    this.text = toEnglishDigits(oneScript(text)).toLowerCase();
+    this.atoms = atomsOf(this.text);
+    this.used = this.atoms.map(() => false);
+  }
+
+  private has(i: number, tag: Tag): boolean {
+    const a = this.atoms[i];
+    return a !== undefined && tagsOf(a.text).includes(tag);
+  }
+  private word(i: number): string {
+    return this.atoms[i]?.text ?? "";
+  }
+  private said(from: number, end: number): string {
+    const a = this.atoms[from];
+    const b = this.atoms[end - 1];
+    return a && b ? toBanglaDigits(this.text.slice(a.from, b.to)) : "";
+  }
+  private take(from: number, end: number): void {
+    for (let i = from; i < end; i++) this.used[i] = true;
+  }
+
+  read(): Draft {
+    this.names(0.12);
+    this.numbers();
+    this.names(Infinity);
+    this.strangers();
+    this.neighbours();
+    const attendance = this.attendance();
+    return { entries: this.entries(attendance), lost: this.lost };
+  }
+
+  private names(most: number): void {
+    for (let i = 0; i < this.atoms.length; i++) {
+      if (this.used[i]) continue;
+      const free = this.atoms.map((a, j) => (this.used[j] ? { text: "0", stop: true } : a));
+      const n: HeardName | null = this.roster.at(
+        free,
+        i,
+        (w) => tagsOf(w).length > 0 || isNumberWord(w),
+      );
+      if (!n || n.cost > most) continue;
+      let end = i + n.length;
+      this.take(i, end);
+      const p: Person = {
+        at: i,
+        end,
+        ids: n.ids,
+        heard: this.said(i, end),
+        sure: n.ids.length === 1 && n.cost <= SURE,
+        receiver: n.receiver,
+        owner: n.owner,
+      };
+      // ফারুক ভাইরে, নাসিমা আপায়
+      if (this.has(end, "title") && !(this.atoms[end] as Atom).stop) {
+        if (/(?:রে|কে)$/.test(this.word(end))) p.receiver = true;
+        this.take(end, ++end);
+        p.end = end;
+      }
+      this.persons.push(p);
+      i = end - 1;
+    }
+    this.persons.sort((a, b) => a.at - b.at);
+  }
+
+  private numbers(): void {
+    const { atoms } = this;
+    const plain = (a: Atom): boolean =>
+      this.used[atoms.indexOf(a)] === true || (isPlain(a) && !isNumberWord(a.text));
+    for (let i = 0; i < atoms.length; i++) {
+      if (this.used[i]) continue;
+      const free = atoms.map((a, j) => (this.used[j] ? { ...a, text: "\u0000", stop: true } : a));
+      const n = heardNumber(free, i, (a) => isPlain(a) && !isNumberWord(a.text));
+      void plain;
+      if (!n) continue;
+      const unit = this.unit(n.end);
+      const big = n.value >= 100 || n.about;
+      const context = unit.role !== null || big;
+      const word = this.word(i);
+      if (n.risky && !context) continue;
+      if (n.worst > 0.55 && unit.role === null) continue;
+      if (n.fixed && !context && (n.worst > 0.25 || (atoms[i] as Atom).sounds.length < 4)) continue;
+      // নয় is also "is not".
+      if (!context && n.end === i + 1 && ["নয়", "এক", "ন", "নই"].map(nfc).includes(word)) continue;
+      const num: Num = {
+        ...n,
+        at: i,
+        till: unit.end,
+        value: n.value * unit.times,
+        others: n.others.map((v) => v * unit.times),
+        role: unit.role ?? "none",
+        each: false,
+        rate: false,
+        doubt: n.about || (n.risky && n.others.length > 0),
+        said: this.said(i, unit.end),
+      };
+      // টাকা পাঁচশো
+      if (num.role === "none" && this.has(i - 1, "taka") && !this.used[i - 1]) {
+        num.role = "money";
+        this.used[i - 1] = true;
+      }
+      this.take(i, unit.end);
+      this.nums.push(num);
+      i = unit.end - 1;
+    }
+    this.after();
+    this.pairs();
+  }
+
+  /** What stands after a number: taka, pieces, a dozen, hours. */
+  private unit(end: number): { end: number; role: Num["role"] | null; times: number } {
+    const a = this.atoms[end];
+    const no = { end, role: null, times: 1 };
+    if (!a || a.stop || this.used[end]) return no;
+    const w = a.text;
+    const like = (set: Set<string>): boolean =>
+      set.has(w) ||
+      (!isPlain(a) &&
+        a.sounds.length > 2 &&
+        [...set].some((u) => soundGap(a.sounds, soundsOf(u), 0.3) <= 0.3));
+    if (like(TAKA)) return { end: end + 1, role: "money", times: 1 };
+    const packs = PACKS.get(w);
+    if (packs) {
+      const more = this.has(end + 1, "pieces") ? 1 : 0;
+      return { end: end + 1 + more, role: "pieces", times: packs };
+    }
+    if (like(PIECES)) return { end: end + 1, role: "pieces", times: 1 };
+    if (like(HOURS)) return { end: end + 1, role: "hours", times: 1 };
+    if (COUNTERS.has(w)) {
+      const goods = this.has(end + 1, "goods") || (w === "টি" && this.has(end + 1, "goods"));
+      return { end: end + 1, role: goods ? "pieces" : "skip", times: 1 };
+    }
+    if (NOT_AMOUNTS.has(w)) return { end: end + 1, role: "skip", times: 1 };
+    if (this.has(end, "goods") && !this.has(end, "cost")) return { end, role: "pieces", times: 1 };
+    return no;
+  }
+
+  /** করে, রেট, মতো and মনে হয় around a number. */
+  private after(): void {
+    const forget = /^(?:হয়|অর|নাই|হইতেছে|হচ্ছে|হইল|নেই)$/.source;
+    const doubt = this.atoms.some(
+      (a, i) =>
+        UNSURE.has(a.text) || (/^মনে/.test(a.text) && new RegExp(nfc(forget)).test(this.word(i + 1))),
+    );
+    for (const n of this.nums) {
+      const e = n.till;
+      const near = (i: number): boolean => i < this.atoms.length && !(this.atoms[i] as Atom).stop;
+      if (near(e) && this.has(e, "rate")) n.rate = true;
+      else if (near(e) && this.has(e, "each")) n.each = true;
+      if (this.has(n.at - 1, "rate") && !(this.atoms[n.at] as Atom).stop) n.rate = true;
+      const close = [n.at - 1, e, e + 1].some(
+        (i) => this.has(i, "about") && !(i >= e && !near(e)),
+      );
+      if (close || (doubt && n.role !== "skip")) n.doubt = true;
+    }
+  }
+
+  /** Two numbers in a row are a range, or two guesses at one number. */
+  private pairs(): void {
+    const out: Num[] = [];
+    for (const n of this.nums) {
+      const last = out.at(-1);
+      const between = last ? n.at - last.till : 9;
+      const or = between === 1 && OR.has(this.word(last?.till ?? 0));
+      const touch = between === 0 && last?.role === "none" && !(this.atoms[n.at] as Atom).stop;
+      if (!last || last.role === "skip" || n.role === "skip" || !(or || touch)) {
+        out.push(n);
+        continue;
+      }
+      const unit = n.value >= 1000 ? 1000 : n.value >= 100 ? 100 : 1;
+      const low =
+        last.value < 100 && unit > 1 && last.value * unit < n.value ? last.value * unit : last.value;
+      const range = low < n.value;
+      const others = new Set([...(or || !range ? [last.value] : []), ...n.others]);
+      // উনিশ ত্রিশ may be one number, উনত্রিশ.
+      const joined = heardJoined(this.word(last.at) + this.word(n.at));
+      if (joined !== null) others.add(joined);
+      out[out.length - 1] = {
+        ...n,
+        at: last.at,
+        value: range ? low : n.value,
+        ...(range && { to: n.value }),
+        others: [...others],
+        doubt: true,
+        said: this.said(last.at, n.till),
+      };
+    }
+    this.nums = out;
+  }
+
+  /** A person who is not on the list: ড্রাইভার কামালকে, বাইরের হেলপার রতন. */
+  private strangers(): void {
+    this.atoms.forEach((a, i) => {
+      if (this.used[i] || isPlain(a) || isNumberWord(a.text) || a.sounds.length < 3) return;
+      const next = this.word(i + 1);
+      const to = /(?:রে|কে)$/.test(a.text) || ["রে", "কে", "ক"].includes(next);
+      const title = this.has(i - 1, "title") || this.has(i + 1, "title") || this.has(i - 1, "hired");
+      const named = this.word(i - 1) === "নাম" || next === "নামে";
+      if (!(to || title || named)) return;
+      this.used[i] = true;
+      this.persons.push({
+        at: i,
+        end: i + 1,
+        ids: [],
+        heard: this.said(i, i + 1),
+        sure: false,
+        receiver: to,
+        owner: false,
+      });
+    });
+    this.persons.sort((a, b) => a.at - b.at);
+  }
+
+  /** A word beside a number that sounds like a number, and was not read: do not trust the number. */
+  private neighbours(): void {
+    const open = (i: number): boolean => {
+      const a = this.atoms[i];
+      return a !== undefined && !this.used[i] && !isPlain(a);
+    };
+    for (const n of this.nums) {
+      if (n.role === "skip") continue;
+      const first = this.atoms[n.at] as Atom;
+      const before = !first.stop && open(n.at - 1);
+      const next = this.atoms[n.till];
+      const after = next !== undefined && !next.stop && open(n.till) && n.till === n.end;
+      if (before && (n.bare || numberGap(this.word(n.at - 1)) <= 0.8)) n.doubt = true;
+      if (after && (n.role === "none" || n.value < 100) && numberGap(this.word(n.till)) <= 0.8)
+        n.doubt = true;
+      // Nobody says "শ টাকা" for 100.
+      if (n.bare && n.value === 100) n.doubt = true;
+      // শ্রমিকদের হাজার টাকা is a thousand to the workers.
+      if (this.word(n.at) === "দের" && /^(?:শ্রমিক|লোক|লেবার|ওয়ার্কার|হেলপার|অপারেটর|ছেলে|মেয়ে|ও|তা|আমা)$/.test(this.word(n.at - 1)))
+        n.doubt = true;
+    }
+  }
+
+  private attendance(): Attendance[] {
+    const out: Attendance[] = [];
+    const negated = (i: number): boolean =>
+      (NOT.has(this.word(i + 1)) || this.word(i + 1) === "ন") && !(this.atoms[i + 1] as Atom).stop;
+    this.atoms.forEach((a, i) => {
+      if (this.used[i]) return;
+      const w = a.text;
+      const add = (came: boolean, sure = true): void => void out.push({ at: i, came, sure });
+      if (NOT_CAME.test(w)) add(false);
+      else if (UNCLEAR_CAME.test(w)) add(false, false);
+      else if (CAME.test(w)) add(!(negated(i) || this.word(i - 1) === "ন"));
+      else if (COME.test(w)) {
+        if (negated(i) || this.word(i - 1) === "ন") add(false);
+      } else if (PRESENT.has(w)) add(!negated(i));
+      else if (ABSENT.has(w)) {
+        const atWork = AT_WORK.has(this.word(i - 1));
+        if (w !== "নেই" || atWork) add(false);
+      } else if (AT_WORK.has(w)) {
+        const next = this.word(i + 1);
+        if (next === "আছে" || next === "আছেন") add(true);
+        else if (next === "নাই" || next === "নেই") add(false);
+      }
+    });
+    return out;
+  }
+
+  private worker(p: Person | null): FactoryWorker | null {
+    if (!p) return null;
+    const [id = null, ...others] = p.ids;
+    return {
+      id,
+      name: id === null ? p.heard : this.roster.name(id),
+      heard: p.heard,
+      sure: p.sure,
+      others,
+    };
+  }
+
+  private number(n: Num, kind: FactoryKind | "rate"): FactoryNumber {
+    const [low, high] = this.options.normal?.[kind] ?? NORMAL[kind];
+    const odd = n.value < low || n.value > high;
+    return {
+      value: n.value,
+      ...(n.to !== undefined && { to: n.to }),
+      heard: n.said,
+      sure: !n.doubt && !odd && n.worst <= SURE && n.others.length === 0,
+      others: n.others,
+      fixed: n.fixed,
+    };
+  }
+
+  private entry(kind: FactoryKind, p: Person | null, more: Partial<DraftEntry> = {}): DraftEntry {
+    return {
+      kind,
+      worker: this.worker(p),
+      amount: null,
+      pieces: null,
+      rate: null,
+      hours: null,
+      item: null,
+      everyone: false,
+      kindSure: true,
+      ...more,
+    };
+  }
+
+  private find(from: number, end: number, ...tags: Tag[]): number {
+    for (let i = Math.max(0, from); i < Math.min(end, this.atoms.length); i++)
+      if (!this.used[i] && tags.some((t) => this.has(i, t))) return i;
+    return -1;
+  }
+
+  /** The words for a thing in this stretch: ভ্যান ভাড়া, চা নাস্তা. */
+  private item(from: number, end: number, tag: "cost" | "goods"): string | null {
+    const i = this.find(from, end, tag);
+    if (i < 0) return null;
+    let j = i + 1;
+    while (j < end && !(this.atoms[j] as Atom).stop && !this.used[j] && (this.has(j, tag) || this.word(j) === "বিল")) j++;
+    return this.said(i, j);
+  }
+
+  private entries(attendance: Attendance[]): DraftEntry[] {
+    const out: { at: number; entry: DraftEntry }[] = [];
+    const add = (at: number, entry: DraftEntry): void => void out.push({ at, entry });
+    let people = this.persons.filter((p, i, all) => {
+      const next = this.word(p.end);
+      // কারিগর দিয়া, রহিমকে দিয়ে আনালাম: the person did it and got nothing.
+      const tool = p.receiver && /^(?:দিয়ে|দিয়া)$/.test(nfc(next)) && !GIVE.test(this.word(p.end + 1));
+      // The same person named twice.
+      const twice = p.ids.length === 1 && all.slice(0, i).some((q) => q.ids[0] === p.ids[0] && q.ids.length === 1);
+      return !tool && !twice;
+    });
+
+    // Who came and who did not.
+    let from = 0;
+    let lastPresent: Person | null = null;
+    const values = this.nums.filter((n) => n.role !== "skip");
+    for (const [k, a] of attendance.entries()) {
+      const until = attendance[k + 1]?.at ?? Infinity;
+      let who = people.filter((p) => p.at >= from && p.at < a.at);
+      // রহিম ২০ পিস নিয়ে আসছে
+      const lastValue = values.filter((n) => n.at < a.at && n.at >= from).at(-1);
+      if (lastValue) who = who.filter((p) => p.at > lastValue.at);
+      const all = this.find(from, a.at, "everyone") >= 0;
+      if (!who.length && !all) {
+        const later = people.filter((p) => p.at > a.at && p.at < until);
+        const nextValue = values.find((n) => n.at > a.at);
+        if (later.length && k === attendance.length - 1 && !nextValue) who = later;
+      }
+      if (all) {
+        const except = this.find(from, Math.min(until, this.atoms.length), "except") >= 0;
+        const rest = except ? people.filter((p) => p.at >= from && p.at < until) : [];
+        add(a.at, this.entry(a.came ? "present" : "absent", null, { everyone: true, kindSure: a.sure }));
+        for (const p of rest) add(p.at, this.entry(a.came ? "absent" : "present", p));
+        people = people.filter((p) => !rest.includes(p));
+      } else if (who.length) {
+        for (const p of who) add(p.at, this.entry(a.came ? "present" : "absent", p, { kindSure: a.sure }));
+        people = people.filter((p) => !who.includes(p));
+        lastPresent = who.length === 1 ? (who[0] as Person) : null;
+      } else if (k === 0 && !values.length)
+        add(a.at, this.entry(a.came ? "present" : "absent", null, { noWorker: true }));
+      from = a.at + 1;
+    }
+
+    this.values(values, people, lastPresent, add);
+    out.sort((a, b) => a.at - b.at);
+    // One person, said twice: absent and "no news of him".
+    const seen = new Set<string>();
+    return out
+      .map((o) => o.entry)
+      .filter((e) => {
+        if (e.kind !== "absent" && e.kind !== "present") return true;
+        const key = `${e.kind} ${e.worker?.id ?? e.worker?.heard ?? e.everyone}`;
+        return !seen.has(key) && Boolean(seen.add(key));
+      });
+  }
+
+  private values(
+    all: Num[],
+    people: Person[],
+    lastPresent: Person | null,
+    add: (at: number, entry: DraftEntry) => void,
+  ): void {
+    const { atoms } = this;
+    const end = atoms.length;
+    if (!all.length) {
+      const pay = this.find(0, end, "advance", "wage");
+      if (pay >= 0 || (people.length && atoms.some((a) => I_GAVE.test(a.text)))) this.lost.push("amount");
+      return;
+    }
+    const line = (...tags: Tag[]): boolean => this.find(0, end, ...tags) >= 0;
+    const verb = (r: RegExp, from = 0, to = end): boolean =>
+      atoms.slice(from, to).some((a, i) => !this.used[from + i] && r.test(a.text));
+
+    // Numbers with no unit take the meaning of the numbers around them.
+    const pieceLike = all.some((n) => n.role === "pieces") || (line("goods") && !line("cost", "taka", "advance", "wage"));
+    const money = verb(GIVE) || verb(TAKE) || verb(I_GOT) || verb(BUY) || line("advance", "wage", "cost", "customer", "taka", "hired");
+    all.forEach((n, i) => {
+      if (n.role !== "none") return;
+      const before = all.slice(0, i).filter((m) => m.role !== "none" && !m.rate).at(-1);
+      const later = all.slice(i + 1).find((m) => m.role !== "none" && !m.rate);
+      if (n.rate) n.role = "money";
+      else if (n.value >= 100_000) n.role = "money";
+      else if (before) n.role = before.role;
+      else if (later) n.role = later.role;
+      else if (line("overtime") && n.value <= 16) n.role = "hours";
+      else if (pieceLike && !verb(GIVE)) n.role = "pieces";
+      else if (money || n.value >= 100) n.role = "money";
+      else n.doubt = true;
+    });
+
+    // Asked for or promised: "এক হাজার চাইছিল, দিছি সাতশো".
+    let nums = all.filter((n) => n.role !== "none" || !this.lost.push("number"));
+    if (nums.length > 1)
+      nums = nums.filter((n, i) => {
+        if (n.role !== "money") return true;
+        const stop = nums[i + 1]?.at ?? end;
+        const next = people.find((p) => p.at > n.at)?.at ?? end;
+        const at = this.find(n.till, Math.min(stop, next, n.till + 4), "notyet");
+        if (at < 0) return true;
+        return verb(GIVE, n.till, at) || nums.every((m) => m === n || m.role !== "money");
+      });
+
+    // ২০০ পিস, পাঁচ টাকা করে
+    const counts = nums.filter((n) => n.role === "pieces");
+    const rates = nums.filter(
+      (n) => n.role === "money" && counts.length > 0 && (n.rate || n.each) && n.value <= 1000,
+    );
+    const main = nums.filter((n) => !rates.includes(n));
+    const isExpense = this.expenses(main, people);
+    const own = main.filter((n) => !isExpense.has(n));
+    const pairs = this.pair(own, people, lastPresent);
+    const carry: { kind: FactoryKind | null } = { kind: null };
+    const starts = [...main.map((n) => n.at), ...people.map((p) => p.at)].sort((a, b) => a - b);
+
+    main.forEach((n, i) => {
+      const from = main[i - 1]?.till ?? 0;
+      const to = main[i + 1]?.at ?? end;
+      const got = pairs.get(n) ?? [];
+      const who = got.length ? got : [null];
+      const nextStart = starts.find((s) => s > n.at && !got.some((p) => p?.at === s)) ?? end;
+      if (n.role === "pieces") {
+        const used = isExpense.size > 0 && !got.length && main.some((m) => isExpense.has(m)) && !line("floor");
+        if (used) return; // দুই ডজন সুই, ৯০ টাকা
+        const rate = rates.find((r) => r.at > n.at && !counts.some((c) => c.at > n.at && c.at < r.at)) ??
+          (rates.length === 1 ? rates[0] : undefined);
+        const item = this.item(from, nextStart, "goods");
+        for (const p of who)
+          add(n.at, this.entry("pieces", p, { pieces: this.number(n, "pieces"), rate: rate ? this.number(rate, "rate") : null, item }));
+        carry.kind = "pieces";
+      } else if (n.role === "hours") {
+        for (const p of who)
+          add(n.at, this.entry("overtime", p, { hours: this.number(n, "overtime"), noWorker: p === null }));
+      } else {
+        const kind = this.moneyKind(n, isExpense.has(n), got, from, Math.min(to, nextStart), carry.kind);
+        carry.kind = kind.kind;
+        // সবাইকে, দুজনকেই ৫০০ করে
+        for (const p of who)
+          add(n.at, this.entry(kind.kind, p, {
+            amount: this.number(n, kind.kind),
+            item: kind.item,
+            kindSure: kind.sure,
+            noWorker: p === null && (kind.kind === "advance" || kind.kind === "paid" || (kind.kind === "wage" && !line("everyone"))),
+          }));
+      }
+    });
+    const placed = new Set([...pairs.values()].flat());
+    if (people.some((p) => !placed.has(p))) this.lost.push("person");
+  }
+
+  /** Which amounts are the cost of a thing and not money for a worker. */
+  private expenses(main: Num[], people: Person[]): Set<Num> {
+    const out = new Set<Num>();
+    main.forEach((n, i) => {
+      if (n.role !== "money") return;
+      const from = main[i - 1]?.till ?? 0;
+      const to = main[i + 1]?.at ?? this.atoms.length;
+      const before = people.filter((p) => p.at >= from && p.at < n.at);
+      const after = people.filter((p) => p.at > n.at && p.at < to);
+      if (!people.length) {
+        out.add(n);
+        return;
+      }
+      const pays = this.find(from, to, "advance") >= 0;
+      if (pays) return;
+      const thing = this.find(from, n.at, "cost", "hired");
+      const later = before.length || i === main.length - 1 || !people.length ? -1 : this.find(n.till, after[0]?.at ?? to, "cost");
+      const buys = this.atoms.slice(from, to).some((a, k) => !this.used[from + k] && BUY.test(a.text));
+      if (!before.length && (thing >= 0 || (later >= 0 && !after.length))) out.add(n);
+      else if (before.length && (thing >= 0 || later >= 0) && buys && !before.some((p) => p.receiver)) out.add(n);
+    });
+    return out;
+  }
+
+  /** Who each number belongs to. */
+  private pair(nums: Num[], people: Person[], lastPresent: Person | null): Map<Num, Person[]> {
+    const out = new Map<Num, Person[]>();
+    if (!nums.length) return out;
+    if (!people.length) {
+      if (lastPresent && this.find(0, this.atoms.length, "floor") < 0)
+        for (const n of nums) out.set(n, [lastPresent]);
+      return out;
+    }
+    if (people.length === nums.length) {
+      nums.forEach((n, i) => out.set(n, [people[i] as Person]));
+      return out;
+    }
+    if (people.length === 1) {
+      const floor = this.find(0, this.atoms.length, "floor");
+      for (const n of nums) out.set(n, [people[0] as Person]);
+      if (floor >= 0 && nums.length > 1) this.lost.push("person");
+      return out;
+    }
+    // Runs of people and numbers, in the order they were said.
+    const seq = [...people.map((p) => ({ at: p.at, p })), ...nums.map((n) => ({ at: n.at, n }))].sort(
+      (a, b) => a.at - b.at,
+    );
+    const first = "p" in (seq[0] as object);
+    const groups: { p: Person[]; n: Num[] }[] = [];
+    for (const s of seq) {
+      const g = groups.at(-1);
+      const isPerson = "p" in s;
+      const opens = isPerson === first;
+      if (!g || (opens && (first ? g.n.length : g.p.length))) groups.push({ p: [], n: [] });
+      const now = groups.at(-1) as { p: Person[]; n: Num[] };
+      if ("p" in s) now.p.push(s.p);
+      else now.n.push(s.n);
+    }
+    for (const g of groups) {
+      for (const n of g.n) {
+        out.set(n, g.p);
+        // রহিম আর করিমকে ৫০০: each, or both together?
+        const both = this.atoms.some((a) => /^(?:দু|দুই|তিন|চার)(?:জন|জোন|ও)/.test(a.text));
+        if (g.p.length > 1 && !n.each && !both) n.doubt = true;
+      }
+      if (!g.n.length) this.lost.push("person");
+    }
+    return out;
+  }
+
+  private moneyKind(
+    n: Num,
+    expense: boolean,
+    who: Person[],
+    from: number,
+    to: number,
+    carry: FactoryKind | null,
+  ): { kind: FactoryKind; item: string | null; sure: boolean } {
+    const has = (...t: Tag[]): number => this.find(from, to, ...t);
+    const verb = (r: RegExp): boolean => this.atoms.some((a, i) => !this.used[i] && r.test(a.text));
+    if (expense) {
+      const customer = this.find(0, this.atoms.length, "customer");
+      const toThem = customer >= 0 && /(?:কে|[রনটি]রে)$/.test(this.word(customer));
+      const item = this.item(from, to, "cost") ?? this.item(from, to, "goods") ?? this.item(0, from, "cost") ?? (has("hired") >= 0 ? this.word(has("hired")) : null);
+      if (!toThem && (verb(I_GOT) || (customer >= 0 && !verb(I_GAVE)))) return { kind: "received", item: null, sure: true };
+      const adv = has("advance") >= 0;
+      if (adv && item === null) return { kind: "advance", item: null, sure: true };
+      const wage = has("wage") >= 0 && item === null;
+      if (wage) return { kind: "wage", item: null, sure: true };
+      return { kind: "expense", item, sure: item !== null || this.mystery(from, to) !== null || has("hired") >= 0 };
+    }
+    const near = (tag: Tag): number => {
+      let best = Infinity;
+      for (let i = from; i < to; i++) if (!this.used[i] && this.has(i, tag)) best = Math.min(best, Math.abs(i - n.at));
+      return best;
+    };
+    const advance = near("advance");
+    const wage = near("wage");
+    if (advance < Infinity || wage < Infinity) return { kind: advance <= wage ? "advance" : "wage", item: null, sure: true };
+    if (carry === "advance" || carry === "wage") return { kind: carry, item: null, sure: true };
+    // রহিম পাঁচশো দিছে: he gave it. রহিমরে পাঁচশো দিছি: he got it.
+    const gave = who.some((p) => !p.receiver && !p.owner) && verb(THEY_GAVE) && !verb(I_GAVE) && !verb(TAKE);
+    const back = this.find(0, this.atoms.length, "back") >= 0;
+    return { kind: "paid", item: null, sure: !gave && !back };
+  }
+
+  /** A thing that is on no list. It is still what the money went to. */
+  private mystery(from: number, to: number): string | null {
+    for (let i = from; i < to; i++)
+      if (!this.used[i] && !isPlain(this.atoms[i] as Atom)) return this.said(i, i + 1);
+    return null;
+  }
+}
+
+function heardJoined(text: string): number | null {
+  const a: Atom = { text, sounds: soundsOf(text), from: 0, to: text.length, glued: false, stop: false };
+  const n = numberGap(text) < 1.2 ? heardNumber([a], 0, () => false) : null;
+  return n && n.end === 1 ? n.value : null;
+}
+
+const VALUES = ["amount", "pieces", "hours"] as const;
+const numberOf = (e: DraftEntry): FactoryNumber | null => e.amount ?? e.pieces ?? e.hours;
+
+/** Two texts of one line. What they agree on stays, and where they differ, both answers are offered. */
+function agree(all: Draft[]): Draft {
+  const doubts = (d: Draft): number =>
+    d.lost.length * 2 +
+    d.entries.reduce((t, e) => {
+      const n = numberOf(e);
+      return t + (n && !n.sure ? 1 : 0) + (e.worker && !e.worker.sure ? 1 : 0) + (e.noWorker ? 1 : 0) + (e.kindSure ? 0 : 1);
+    }, 0);
+  const order = [...all].sort((a, b) => b.entries.length - a.entries.length || doubts(a) - doubts(b));
+  const best = structuredClone(order[0] as Draft);
+  const group = (k: FactoryKind): string => (k === "advance" || k === "wage" ? "paid" : k);
+  for (const other of order.slice(1)) {
+    best.entries.forEach((e, i) => {
+      const same = other.entries.find(
+        (o) => group(o.kind) === group(e.kind) && o.worker?.id != null && o.worker.id === e.worker?.id,
+      );
+      const o = same ?? (other.entries.length === best.entries.length ? other.entries[i] : undefined);
+      const mine = numberOf(e);
+      if (!o) {
+        if (mine) mine.sure = false;
+        else if (e.worker) e.worker.sure = false;
+        return;
+      }
+      for (const f of VALUES) {
+        const a = e[f];
+        const b = o[f];
+        if (!a) continue;
+        if (!b || a.value !== b.value || a.to !== b.to) {
+          a.sure = false;
+          if (b && !a.others.includes(b.value) && b.value !== a.value) a.others.unshift(b.value);
+        } else if (b.sure && !a.sure && a.to === undefined) Object.assign(a, { sure: true, others: [] });
+      }
+      if (e.worker && o.worker) {
+        if (e.worker.id === o.worker.id && e.worker.id !== null) {
+          if (o.worker.sure) Object.assign(e.worker, { sure: true, others: [] });
+        } else {
+          const own = e.worker.id;
+          if (own === null && o.worker.id !== null) e.worker = { ...o.worker, sure: false };
+          else {
+            e.worker.sure = false;
+            if (o.worker.id !== null && !e.worker.others.includes(o.worker.id)) e.worker.others.push(o.worker.id);
+          }
+        }
+      } else if (!e.worker && o.worker && e.kind !== "expense" && e.kind !== "received") {
+        e.worker = { ...o.worker, sure: false };
+        e.noWorker = false;
+      } else if (e.worker && !o.worker) e.worker.sure = e.worker.sure && e.worker.heard.length > 0;
+      if (group(e.kind) !== group(o.kind)) e.kindSure = false;
+      else if (e.kind === "paid" && o.kind !== "paid") e.kind = o.kind;
+    });
+    if (other.entries.length !== best.entries.length) best.lost.push("line");
+  }
+  best.lost = [...new Set([...best.lost, ...order.slice(1).flatMap((d) => (d.lost.length ? ["line"] : []))])];
+  return best;
+}
+
+const KIND_NAMES: Record<FactoryKind, string> = {
+  advance: "অগ্রিম",
+  wage: "বেতন বা মজুরি",
+  paid: "অন্য কারণে দেওয়া",
+  pieces: "কাজের পিস",
+  overtime: "ওভারটাইম",
+  absent: "আসেনি",
+  present: "এসেছে",
+  expense: "খরচ",
+  received: "টাকা এসেছে",
+};
+const UNIT = { amount: "টাকা", pieces: "পিস", hours: "ঘণ্টা", rate: "টাকা" } as const;
+
+function ask(d: Draft, roster: Roster, options: FactoryOptions): FactoryReading {
+  const questions: FactoryQuestion[] = [];
+  const entries = d.entries.map((e, entry): FactoryEntry => {
+    const { kindSure, noWorker, ...rest } = e;
+    const before = questions.length;
+    const w = e.worker;
+    if (w && !w.sure) {
+      const ids = [...(w.id === null ? [] : [w.id]), ...w.others];
+      const choices = ids.map((id) => ({ label: roster.name(id), value: id }));
+      const text = !ids.length
+        ? `"${w.heard}" নামে তালিকায় কেউ নেই। কার কথা বলছেন?`
+        : ids.length === 1
+          ? `${roster.name(ids[0] as string)}, ঠিক তো?`
+          : `কার কথা বলছেন? ${ids.map((id) => roster.name(id)).join(" না ")}?`;
+      questions.push({ about: "worker", entry, text, choices });
+    } else if (noWorker) questions.push({ about: "worker", entry, text: "কার কথা বলছেন?", choices: [] });
+    for (const f of ["amount", "pieces", "hours", "rate"] as const) {
+      const n = e[f];
+      if (!n || n.sure) continue;
+      const all = [n.value, ...(n.to === undefined ? [] : [n.to]), ...n.others];
+      const values = [...new Set(all)].slice(0, 4);
+      const say = values.map((v) => `${two(v)} ${UNIT[f]}`);
+      questions.push({
+        about: f,
+        entry,
+        text: values.length > 1 ? `ঠিক কত? ${say.join(" না ")}?` : `${say[0]}, ঠিক তো?`,
+        choices: values.map((v, i) => ({ label: say[i] as string, value: v })),
+      });
+    }
+    if (!kindSure) {
+      const kinds: FactoryKind[] =
+        e.kind === "absent" || e.kind === "present"
+          ? ["absent", "present"]
+          : e.kind === "expense"
+            ? ["expense", "paid", "received"]
+            : ["paid", "received"];
+      questions.push({
+        about: "kind",
+        entry,
+        text: e.kind === "absent" || e.kind === "present" ? "এসেছে, না আসেনি?" : "এই টাকা কীসের?",
+        choices: kinds.map((k) => ({ label: KIND_NAMES[k], value: k })),
+      });
+    }
+    return { ...rest, sure: questions.length === before };
+  });
+  void options;
+  if (d.lost.length || !entries.length)
+    questions.push({
+      about: "line",
+      entry: null,
+      text: entries.length ? "কিছু কথা বোঝা যায়নি। লাইনটা একবার দেখে নিন।" : "বোঝা যায়নি। আবার বলুন।",
+      choices: [],
+    });
+  return { entries, questions, sure: questions.length === 0 };
+}
