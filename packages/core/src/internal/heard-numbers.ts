@@ -92,6 +92,7 @@ const RISKY: readonly (readonly [string, number])[] = [
   ["ন লয় ল", 9],
   ["হাইট", 60],
   ["আসি", 80],
+  ["সাট শাট", 60],
 ];
 for (const [w, n] of RISKY) for (const x of words(w)) learn(x, "small", n, true);
 for (const [n, w] of UNSURE_NUMBERS) for (const x of words(w)) learn(x, "small", n, true);
@@ -133,7 +134,7 @@ for (const [w, n] of [
 /** Above this, a repaired name is offered but not trusted. */
 export const SURE = 0.35;
 /** The same for a number word. Every usual spelling is on the list, so a word that is not is a risk. */
-export const SURE_NUMBER = 0.2;
+export const SURE_NUMBER = 0.19;
 /** Another value this close in sound is a real second choice. */
 export const RIVAL = 0.45;
 const MOST = 1;
@@ -267,6 +268,8 @@ interface State {
   small: number;
   /** A শো was said since the last হাজার. */
   hundreds: boolean;
+  /** It began with হাজার, so a number before it may be lost: কিন হাজার একশো. */
+  open: boolean;
 }
 
 /** Read the number that starts at atom i, in every way that makes sense. */
@@ -335,6 +338,8 @@ export function heardNumber(
         n.bare = s.now === null && !s.half;
         n.small = 0;
       } else if (a.role === "scale") {
+        // লেইখা is not লাখ: a scale with no number before it has to be spelled as one.
+        if (s.now === null && !s.half && a.cost > 0.1) continue;
         if (s.half && s.part === 0.5) continue;
         if (s.last && a.value >= s.last) continue;
         if (s.now === null && s.last) continue;
@@ -345,6 +350,7 @@ export function heardNumber(
         n.room = 1;
         n.last = a.value;
         n.hundreds = false;
+        n.open = s.open || (s.now === null && !s.half);
         n.bare = s.now === null && !s.half;
         n.small = 0;
       } else {
@@ -361,7 +367,7 @@ export function heardNumber(
   };
   walk(i, {
     total: 0, now: null, part: 0, half: false, room: 1, last: 0, cost: 0, worst: 0, arcs: 0,
-    risky: false, about: false, bare: false, fixed: false, small: 0, hundreds: false,
+    risky: false, about: false, bare: false, fixed: false, small: 0, hundreds: false, open: false,
   }); // prettier-ignore
   if (!done.length) return null;
   // The reading that uses the most words, unless it had to bend them much more.
@@ -382,7 +388,7 @@ export function heardNumber(
     cost: Math.round(best.cost * 1000) / 1000,
     worst: Math.round(best.worst * 1000) / 1000,
     others: [...others].sort((a, b) => a[1] - b[1]).map(([v]) => v),
-    bare: best.bare,
+    bare: best.bare || best.open,
     risky: best.risky,
     about: best.about,
     fixed: best.fixed,
