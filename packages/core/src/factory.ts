@@ -1317,6 +1317,9 @@ class Line {
         // শাহিনুর মর্জিনা গায়েল আইসে: the word before the verb was not understood.
         const odd =
           this.open(a.at - 1) && this.word(a.at - 1) !== "ন" && !(this.atoms[a.at] as Atom).stop;
+        // শাহিনের বদলা সুমনে কাম করছে, শাহিন আইয়ে ন: সুমন worked.
+        const did = (p: Person): boolean =>
+          this.atoms.slice(p.end, a.at).some((x, j) => !this.used[p.end + j] && WORK.test(x.text));
         const same =
           last?.came === a.came &&
           this.atoms.slice(last.at, a.at).some((x) => /^কিন্তু/.test(x.text));
@@ -1324,7 +1327,8 @@ class Line {
           add(
             p.at,
             this.entry(a.came ? "present" : "absent", p, {
-              kindSure: a.sure && !same && !odd && !early.includes(p),
+              kindSure:
+                a.sure && !same && !odd && !early.includes(p) && !(who.length > 1 && did(p)),
             }),
           );
         people = people.filter((p) => !who.includes(p));
