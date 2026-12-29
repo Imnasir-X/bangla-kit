@@ -8,6 +8,7 @@ Messages that customers might send to a shop, each with the right answer.
 | `held-out.json`   |       99 | Written and committed before the reader existed                        |
 | `held-out-2.json` |       45 | Harder ones, committed before the mistakes of the first set were fixed |
 | `held-out-3.json` |       50 | Committed before the mistakes of the second set were fixed             |
+| `held-out-4.json` |      101 | The largest, committed before any change after its first run           |
 
 A held-out set is fair only once, on its first run. Those scores are in [docs/orders.md](../../../../docs/orders.md). To
 measure a change fairly, write new messages first, with `score.ts` to judge them.

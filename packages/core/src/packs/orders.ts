@@ -16,8 +16,8 @@ export const ADDRESS_WORDS = list(
 /** Found in addresses, and also in names of goods: school bag, office shirt. */
 export const PLACE_WORDS = list(
   "college school madrasa university hospital market office stand station mor more masjid mosjid mosque near pashe samne " +
-    "opposite beside pase kache kachhe garments factory traders store shop enterprise ghat hat gate bank " +
-    "কলেজ স্কুল মাদ্রাসা বিশ্ববিদ্যালয় হাসপাতাল মার্কেট অফিস স্ট্যান্ড স্টেশন মোড় মসজিদ পাশে সামনে কাছে গার্মেন্টস ট্রেডার্স স্টোর দোকান এন্টারপ্রাইজ বিপরীতে ঘাট হাট গেট ব্যাংক",
+    "opposite beside pase kache kachhe garments factory traders store shop enterprise ghat hat gate bank kotwali kotowali " +
+    "কলেজ স্কুল মাদ্রাসা বিশ্ববিদ্যালয় হাসপাতাল মার্কেট অফিস স্ট্যান্ড স্টেশন মোড় মসজিদ পাশে সামনে কাছে গার্মেন্টস ট্রেডার্স স্টোর দোকান এন্টারপ্রাইজ বিপরীতে ঘাট হাট গেট ব্যাংক কোতোয়ালি কোতোয়ালী কোতয়ালী",
 );
 
 export const PRODUCT_WORDS = list(
@@ -45,16 +45,16 @@ export const COLOR_WORDS = list(
 
 /** Said around an order, and not part of the goods, the name or the address. */
 export const CHATTER = list(
-  "vai bhai vaiya bhaiya vaia bhaia apu apa sir madam bro sis dear hi hello hey salam assalamu assalamualaikum alaikum walaikum " +
-    "ami amar amr amake amader ei oi eta ota eita oita sei je ta ti tar to na ji jee yes ok okay hae ha hea ar r and also then so tahole thakle hole " +
+  "vai bhai dada didi vaiya bhaiya vaia bhaia apu apa sir madam bro sis dear hi hello hey salam assalamu assalamualaikum alaikum walaikum " +
+    "ami amar amr amake here want likhchi likhsi hoy pathaile receive alada amader ei oi eta ota eita oita sei je ta ti tar to na ji jee yes ok okay hae ha hea ar r and also then so tahole thakle hole " +
     "nibo nib nebo nite nilam nitam niben nichi nicchi lagbe lagto chai chacchi chacci diben den dien diyen dio din dite dilei diye pathan pathaben pathaiya " +
     "pathaiyen pathaien patan send need want take give get buy order orders ordered confirm korben koren korte korbo korlam korun kinbo kinte please plz pls kindly " +
     "akhon ekhon aj ajke kal kalke joldi taratari druto urgent asap ache ase available stock original product item i ill i'll will would like the this that one my me for of " +
     "deliver delivery to in at is a an from with cash on cod theke thaki bolchi bolsi number mobile phone call name address thikana deben rakhen rakhben jonno moddhe " +
     "ki kothay kobe koto dam price thanks thank you dhonnobad e te er here it its soho including whatsapp imo kisu dilam disi likhen bolen ashbe asbe pabo parcel jabe asi but abar same page apnar apnader taka tk bkash bikash nagad rocket advance paid due baki out nai nei cholbe holo ship walaikumassalam korle ager same please confirmed bolun check pai pay by dibo dib debo dile rekhe tai tei rong jodi jay pathano kinlam bon dorkar bolechilam note how much total can u it's its rest sent via trx id hoise hoyeche sathe aro add koren bolen rate valo bhalo " +
-    "ভাই ভাইয়া আপু আপা স্যার ম্যাডাম সালাম আসসালামু আলাইকুম আসসালামুআলাইকুম হ্যালো হাই আমি আমার আমাকে আমাদের এই ঐ ওই এটা ওটা এইটা ওইটা সেই যে টা টি তো না জি জ্বি হ্যাঁ আর এবং " +
+    "ভাই দাদা দিদি ভাইয়া আপু আপা স্যার ম্যাডাম সালাম আসসালামু আলাইকুম আসসালামুআলাইকুম হ্যালো হাই আমি আমার আমাকে আমাদের এই ঐ ওই এটা ওটা এইটা ওইটা সেই যে টা টি তো না জি জ্বি হ্যাঁ আর এবং " +
     "ও তাহলে থাকলে হলে নিব নিবো নেব নেবো নিতে নিলাম নিচ্ছি লাগবে চাই চাচ্ছি দিবেন দেবেন দেন দিন দিয়েন দিয়ে দিতে পাঠান পাঠাবেন পাঠায় পাঠিয়ে অর্ডার কনফার্ম করবেন করেন করুন করতে করব " +
-    "করবো করলাম কিনতে কিনব প্লিজ দয়া করে এখন আজ আজকে কাল কালকে কালকের মধ্যে তাড়াতাড়ি দ্রুত আছে স্টক প্রোডাক্ট পণ্য জন্য থেকে থাকি বলছি নাম্বার নম্বর মোবাইল ফোন কল নাম ঠিকানা " +
+    "করবো করলাম কিনতে কিনব প্লিজ দয়া করে এখন আজ আজকে কাল কালকে কালকের মধ্যে তাড়াতাড়ি দ্রুত আছে স্টক প্রোডাক্ট পণ্য জন্য থেকে থাকি বলছি লিখছি বলতেছি আলাদা মিলে হয় নাম্বার নম্বর মোবাইল ফোন কল নাম ঠিকানা " +
     "ডেলিভারি ক্যাশ অন কি কী কোথায় কবে কত দাম ধন্যবাদ একটু রাখবেন রাখেন সহ নাম্বারে নম্বরে নাম্বারটা দিলাম দিছি আপনার পাবো টাকা বিকাশ বিকাশে নগদ নগদে রকেট অগ্রিম বাকি নাই নেই চলবে হলো আসসালাম ওয়ালাইকুম ওয়ালাইকুমুস আচ্ছা নেন আগের চেক পাই এখনো দিব দিবো দেব দেবো দিলে যদি যায় পাঠানো রং রঙের বোন দরকার বলছিলেন সাথে আরো ভাল ভালো",
 );
 

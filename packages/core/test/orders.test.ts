@@ -5,7 +5,7 @@ import { judge, PARTS, tally, type Case } from "./orders/score.js";
 
 const load = (name: string): Case[] =>
   JSON.parse(readFileSync(new URL(`./orders/${name}.json`, import.meta.url), "utf8")) as Case[];
-const SETS = ["tuning", "held-out", "held-out-2", "held-out-3"];
+const SETS = ["tuning", "held-out", "held-out-2", "held-out-3", "held-out-4"];
 const values = (r: OrderReading): (string | null | undefined)[] => PARTS.map((p) => r[p]?.value);
 
 describe("readOrder", () => {

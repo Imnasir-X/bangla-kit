@@ -197,9 +197,9 @@ readOrder("Mim, Kaliganj, 0170000001").area.sure; // false, four districts have 
 readOrder("Mim, Kaliganj, 0170000001").phone.why; // "It has 10 digits, not 11"
 ```
 
-For shops that sell on Facebook and type every order into a courier's form. On 50 new messages that we wrote ourselves,
-no phone number was wrong and 6 of 300 fields were wrong without a warning. It has not been measured on a real shop's
-messages yet. [What it reads, how it was tested, and where it fails](docs/orders.md).
+For shops that sell on Facebook and type every order into a courier's form. On 101 new messages that we wrote ourselves,
+no phone number was wrong and 21 of 606 fields were wrong without a warning, most of them addresses. It has not been
+measured on a real shop's messages yet. [What it reads, how it was tested, and where it fails](docs/orders.md).
 
 ### Use an AI without giving away private details
 

@@ -78,7 +78,7 @@ const LABELS = new RegExp(
   `(?<![\\p{L}\\p{M}])(?:` +
     `(${OWN}(?:product|prdct|prodact|item|প্রোডাক্ট|প্রডাক্ট|পণ্যের|পণ্য|পন্য)(?:\\s*(?:er|এর))?(?:\\s*(?:name|nam|নাম|code|কোড))?|order|অর্ডার)|` +
     `(size|সাইজ|colou?r|কালার|রং|qty|quantity|পরিমাণ|code|কোড)|` +
-    `(${OWN}(?:address|adress|addres|addr|add|thikana|tikana|ঠিকানা|location|লোকেশন))|` +
+    `(${OWN}(?:address|adress|addres|addr|add|thikana|tikana|ঠিকানা|location|লোকেশন)|(?:area|এলাকা)(?=\\s*:))|` +
     `(${OWN}(?:name|nam|naam|নাম)(?:\\s+(?:ta|টা)\\s+(?:likhen|likhun|holo|hocche|লিখেন|লিখুন|হলো|হচ্ছে))?|প্রাপক|গ্রাহক|receiver|recipient|(?:to|customer|কাস্টমার)(?=\\s*:))` +
     `)(?![\\p{L}\\p{M}\\d])ঃ?[ \\t]*([:=\\-–]*)[ \\t]*`,
   "gu",
@@ -119,7 +119,7 @@ const OUTSIDE_DHAKA =
 const JOINS =
   /^(?:note|er|r|এর|e|to|and|ar|আর|ও|এবং|with|in|for|of|on|to|a|mobile|phone|মোবাইল|ফোন)$/;
 const NO_DETAIL =
-  /^(?:sadar|shodor|সদর|thana|থানা|upa?[zj]ill?a|উপজেলা|jela|[zj]ill?a|জেলা|dist|district|basa|basha|bari|house|বাসা|বাড়ি|dohs)$/;
+  /^(?:sadar|shodor|সদর|thana|থানা|upa?[zj]ill?a|উপজেলা|jela|[zj]ill?a|জেলা|dist|district|basa|basha|bari|house|বাসা|বাড়ি|dohs|kotwali|kotowali|কোতোয়ালি|কোতোয়ালী|কোতয়ালী)$/;
 const FROM = /^(?:theke|থেকে|thaki|থাকি|thake)$/;
 const WHERE = /^(?:theke|থেকে|thaki|থাকি|thake|e|te|এ|তে|deliver|to|pathan|pathaien|পাঠান)$/;
 
@@ -140,7 +140,7 @@ export function readOrder(message: string): OrderReading {
     throw new RangeError(`Give one order at a time, up to ${LONGEST_ORDER} characters`);
   const text = normalizeBangla(message)
     .replace(/\r\n?/g, "\n")
-    .replace(/[\u200B\u200E\u200F\uFE0F*_]|\p{Extended_Pictographic}/gu, " ");
+    .replace(/[\uFE0F\u200B\u200E\u200F*_]|\p{Extended_Pictographic}/gu, " ");
   // The same length as the text, so that a place in one is the same place in the other.
   let t = toEnglishDigits(text)
     .replace(/[A-Z]/g, (c) => c.toLowerCase())
@@ -190,7 +190,7 @@ export function readOrder(message: string): OrderReading {
   const name = chooseName(draft, cut);
   const product = makeProduct(draft, cut);
   neighbours(draft);
-  const address = makeAddress(draft, cut, places);
+  const address = makeAddress(draft, cut, places, area?.sure ?? false);
   const reading = {
     name,
     phone: phone.field,
@@ -218,7 +218,8 @@ function end(text: string, words: readonly Token[]): number {
 
 interface Draft {
   names: { words: Token[]; score: number; sure: boolean; line: number }[];
-  address: { words: Token[]; line: number }[];
+  /** `loose`: words that only stood next to a place. */
+  address: { words: Token[]; line: number; loose?: boolean }[];
   product: { words: Token[]; sure: boolean; labelled: boolean; line: number }[];
   rest: { words: Token[]; line: number }[];
   /** "saree ta ki available?" may be the only place where the goods are named. */
@@ -269,13 +270,13 @@ function split(t: string): Piece[] {
       let at = from + part.index;
       let carry: Label | undefined;
       for (const bit of keepColons(part[0]).split(
-        /([,;।|?]+|:(?=\s)|(?<!(?<![\p{L}\p{M}\d])(?:মো|মোছা|মোসা|মি|ডা|ড|নং|md|mr|mrs|mst|dr|no|st|eng|adv|vill|dist|sec|rd|apt|tk|mob|phn|p\.o|[a-df-z\d]))\.(?=\s|$)| \/ )/u,
+        /([,;।|?!]+|(?<!(?:^|\n)\s*\d{1,2})(?<=\d)\.(?=\s)|:(?=\s)|(?<!(?<![\p{L}\p{M}\d])(?:মো|মোছা|মোসা|মি|ডা|ড|নং|md|mr|mrs|mst|dr|no|st|eng|adv|vill|dist|sec|rd|apt|tk|mob|phn|p\.o|[a-df-z\d]))\.(?=\s|$)| \/ )/u,
       )) {
         const words = tokenize(bit).map((w) => ({ ...w, start: w.start + at, end: w.end + at }));
         at += bit.length;
         if (/^\?/.test(bit) && pieces.length) pieces[pieces.length - 1]!.question = true;
         // A new sentence is a new subject.
-        if (/^[.।]/.test(bit)) carry = undefined;
+        if (/^[.।!]/.test(bit)) carry = undefined;
         if (words.length === 0) continue;
         words[0]!.first = true;
         pieces.push({ words, line, label, follows: carry, question: false });
@@ -333,7 +334,11 @@ function takeName(p: Piece, draft: Draft, named: Set<Token>, pieces: Piece[]): v
   for (const w of words) {
     const stop =
       /^\d/.test(w.t) ||
-      (n > 0 && ((CHATTER.has(w.t) && !known(w)) || ADDRESS_WORDS.has(w.t) || isGoods(w)));
+      (n > 0 &&
+        ((CHATTER.has(w.t) && !known(w)) ||
+          ADDRESS_WORDS.has(w.t) ||
+          // সবুজ is a colour, and in "মোঃ সবুজ মিয়া" a name.
+          (isGoods(w) && !TITLES.has(words[n - 1]!.t))));
     if (stop || n === 6) break;
     n++;
   }
@@ -399,7 +404,12 @@ function sort(p: Piece, draft: Draft, places: ReadonlyMap<Token, PlaceHit>): voi
     if (mine.some((w) => isThing(w))) draft.questions.push(mine);
     return;
   }
-  if (strong) return sortAddress(p, draft, places, goods);
+  if (strong) {
+    // "Natore baby walker red": the colour says that goods follow the place.
+    const coloured = words.some((w) => COLOR_WORDS.has(w.t) && !places.has(w));
+    const plain = !words.some((w) => ADDRESS_WORDS.has(w.t));
+    return sortAddress(p, draft, places, goods || (coloured && plain));
+  }
   if (goods || words.some((w) => COLOR_WORDS.has(w.t))) {
     if (words.some((w) => /^(?:koto|কত)$/.test(w.t))) {
       const mine = trim(
@@ -479,7 +489,7 @@ function sortAddress(
     b = a;
     for (let i = a + 1; i < words.length; i++) {
       if (isGoodsStart(words, i) && !address(words[i]!)) break;
-      if (address(words[i]!) || /^\d/.test(words[i]!.t)) b = i;
+      if (address(words[i]!) || (/^\d/.test(words[i]!.t) && i === b + 1)) b = i;
     }
   } else {
     const from = words.findIndex((w, i) => i > b && FROM.test(w.t));
@@ -560,8 +570,15 @@ function makeProduct(draft: Draft, cut: (w: readonly Token[]) => string): OrderF
   goods = [...goods].sort((a, b) => a.words[0]!.start - b.words[0]!.start);
   const value = goods.map((g) => tidy(g.words).map(cut).join(" ")).join(", ");
   const said = goods.map((g) => cut(g.words)).join(", ");
-  const sure = !asked && (labelled || goods.some((g) => g.sure));
-  const why = asked ? "The customer only asked about it" : "Nothing says that this is the product";
+  // "ager bar er moto 2 ta" points to an order that is not in this message.
+  const before =
+    !labelled && /(?<![\p{L}\p{M}])(?:moto|motoi|মতো|মতোই|মত)(?![\p{L}\p{M}])/u.test(said);
+  const sure = !asked && !before && (labelled || goods.some((g) => g.sure));
+  const why = asked
+    ? "The customer only asked about it"
+    : before
+      ? "It points to something said before"
+      : "Nothing says that this is the product";
   return { value, said, sure, others: [], ...(sure ? {} : { why }) };
 }
 
@@ -603,8 +620,8 @@ function neighbours(draft: Draft): void {
       (x) => x && x.line === r.line && draft.address.includes(x),
     );
     const place = r.words.some((w) => PLACE_WORDS.has(w.t));
-    if (!near || (!place && r.words.some((w) => CHATTER.has(w.t)))) return true;
-    draft.address.push(r);
+    if (!near || (!place && r.words.some((w) => CHATTER.has(w.t) || known(w)))) return true;
+    draft.address.push({ ...r, loose: !place });
     return false;
   });
 }
@@ -613,6 +630,7 @@ function makeAddress(
   draft: Draft,
   cut: (w: readonly Token[]) => string,
   places: ReadonlyMap<Token, PlaceHit>,
+  settled: boolean,
 ): OrderField | null {
   const parts = [...draft.address].sort((a, b) => a.words[0]!.start - b.words[0]!.start);
   if (parts.length === 0) return null;
@@ -621,18 +639,26 @@ function makeAddress(
   // "Mirpur 10" and "basa Savar" do not lead to a door.
   const exact = words.some(
     (w, i) =>
+      !parts.some((p) => p.loose && p.words.includes(w)) &&
       !places.has(w) &&
       !CHATTER.has(w.t) &&
       !NO_DETAIL.test(w.t) &&
       !(/^\d+$/.test(w.t) && i > 0 && places.has(words[i - 1]!)),
   );
-  return {
-    value,
-    said: value,
-    sure: exact,
-    others: [],
-    ...(exact ? {} : { why: "No house, road or village is given" }),
-  };
+  // A house, a road, a number or a known place, and not only words that stood next to one.
+  const firm = parts.some(
+    (p) =>
+      !p.loose &&
+      p.words.some((w) => isAddress(w, places) || PLACE_WORDS.has(w.t) || /^\d/.test(w.t)),
+  );
+  const why = !exact
+    ? "No house, road or village is given"
+    : !firm
+      ? "It names no place that is known"
+      : !settled
+        ? "The area is not clear"
+        : undefined;
+  return { value, said: value, sure: !why, others: [], ...(why ? { why } : {}) };
 }
 
 function makeArea(

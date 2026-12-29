@@ -23,6 +23,8 @@ export function tokenize(t: string): Token[] {
     // A block print is cloth, not an address.
     const last = tokens[tokens.length - 1];
     if (/^(?:print|প্রিন্ট)$/.test(m[0]) && last && /^(?:block|ব্লক)$/.test(last.t)) last.t = m[0];
+    // And a ring road is not a ring.
+    if (/^(?:road|rd|রোড)$/.test(m[0]) && last && /^(?:ring|রিং)$/.test(last.t)) last.t = m[0];
     tokens.push({
       t: weight ? "gm" : m[0].replace(/ঃ+$/, ""),
       start: m.index,

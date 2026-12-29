@@ -44,7 +44,7 @@ Every field also has `said`, the words of the message it came from.
 
 ## How it was tested
 
-There are three sets of messages that we wrote with their answers and committed before the rules were changed for them.
+There are four sets of messages that we wrote with their answers and committed before the rules were changed for them.
 Each score is from the first run on that set. After a run its mistakes were fixed, so the sets pass better today, and
 only the first runs are fair.
 
@@ -53,22 +53,27 @@ only the first runs are fair.
 | 99 messages, for the first version  |    594 |              20 (3.4%) |
 | 45 harder messages, after the fixes |    270 |              18 (6.7%) |
 | 50 messages, after those fixes      |    300 |               6 (2.0%) |
+| 101 messages, the largest set       |    606 |              21 (3.5%) |
 
 The last set, field by field:
 
 | Field   | Right and sure | Right to ask | Wrong, but it asks | Not found | Wrong and sure | Not in the message |
 | ------- | -------------: | -----------: | -----------------: | --------: | -------------: | -----------------: |
-| Name    |             46 |            0 |                  1 |         0 |              1 |                  2 |
-| Phone   |             46 |            2 |                  0 |         0 |              0 |                  2 |
-| Area    |             42 |            4 |                  0 |         0 |              1 |                  3 |
-| Address |             23 |           21 |                  2 |         0 |              1 |                  3 |
-| Product |             41 |            5 |                  2 |         0 |              2 |                  0 |
-| Amount  |             24 |            6 |                  0 |         4 |              1 |                 15 |
+| Name    |             84 |            5 |                  5 |         3 |              1 |                  3 |
+| Phone   |             97 |            3 |                  0 |         0 |              0 |                  1 |
+| Area    |             86 |            9 |                  0 |         0 |              1 |                  5 |
+| Address |             36 |           49 |                  0 |         0 |             12 |                  4 |
+| Product |             86 |            3 |                  4 |         1 |              5 |                  2 |
+| Amount  |             56 |           11 |                  0 |         2 |              2 |                 30 |
 
 "Right to ask" is a field that the message leaves unclear, or a right answer that it asks you to confirm. Many of the
 addresses are there because the message only names a thana.
 
-In all three sets, every phone number it gave is in the message. In one message it was sure about the right one of two
+The address was the weak field: most of the 12 had the right place with a word too many, such as the customer's name.
+Since that run it also asks when a word only stood next to a place, when no known place, house or road is in it, and
+when the area is not clear. So it asks about addresses more often now.
+
+In all four sets, every phone number it gave is in the message. In one message it was sure about the right one of two
 numbers where we had marked the message as unclear, and that counts as a mistake above.
 
 We also ran it on 900 chat lines that are not orders. That is how we learned that চাকরি sounds like Chakaria and তালা is
@@ -112,4 +117,26 @@ list.
 - [ai-bangladesh-address-parser](https://www.npmjs.com/package/ai-bangladesh-address-parser) (not open source) also
   reads only the address, and needs Python.
 
-We compared what their guides say and did not run them side by side.
+### Next to bangla-order-parser
+
+We ran version 0.1.0 of it on the same 101 messages, on the fields that both read. These are our messages and our
+answers, so expect them to suit our reader. Ours is the first run, before anything was fixed. A right value counts here
+whether or not the reader asks you to check it.
+
+| Field                               | In the message | bangla-kit right | wrong | bangla-order-parser right | wrong |
+| ----------------------------------- | -------------: | ---------------: | ----: | ------------------------: | ----: |
+| Phone                               |             99 |               98 |     0 |                        99 |     0 |
+| Name                                |             98 |               89 |     6 |                        23 |     5 |
+| Amount                              |             68 |               66 |     0 |                        49 |     1 |
+| District, all                       |             93 |               93 |     0 |                        38 |     2 |
+| District, only the 12 that it lists |             41 |               41 |     0 |                        38 |     0 |
+| House, road or village              |             40 |               39 |     1 |                         8 |    10 |
+
+The rest were not found. It lists every amount it sees and does not say which one to collect, so the right one anywhere
+in its list counts.
+
+**Where it does better.** It gave the first number of the one message with two, and ours asked. It gives the count,
+colours, sizes and payment method as fields of their own, where this reader leaves them inside the product or drops
+them. It writes the questions to send back to the customer. It is Python, and this reader is not in our Python package.
+
+We did not run the other two.

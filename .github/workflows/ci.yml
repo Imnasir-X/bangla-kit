@@ -46,6 +46,10 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm --filter bangla-kit --filter bangla-kit-banglish build
       - run: pnpm e2e
+      - uses: actions/upload-artifact@v4
+        with:
+          name: order-reader-pictures
+          path: test-results/pictures
 
   python:
     runs-on: ubuntu-24.04 # the newest image that still has Python 3.9

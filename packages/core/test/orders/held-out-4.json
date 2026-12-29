@@ -1,961 +1,915 @@
 [
-{
-"text": "Name: Tanha Islam\nNumber: 01700007301\nAddress: 22/C Tallabag, Sobhanbag, Dhanmondi, Dhaka\nProduct: Bedside lamp\nPrice: 1350 tk",
-"n": "Tanha Islam",
-"p": "01700007301",
-"d": "Dhaka",
-"a": "Dhanmondi",
-"r": "22/C Tallabag Sobhanbag",
-"g": "bedside lamp",
-"t": "1350"
-},
-{
-"text": "ভাই কালো বেল্ট টা দিয়েন ৩৪ সাইজ। শহিদুল, কুমিল্লা বুড়িচং। ০১৮০০০০৭৩০২",
-"n": "শহিদুল",
-"p": "01800007302",
-"d": "Cumilla",
-"a": "Burichong",
-"g": "কালো বেল্ট ৩৪"
-},
-{
-"text": "apu nam Ritu Saha thikana Faridpur sadar, Jhiltuli. mobile 01900007303. 1 ta silk saree 2650 taka",
-"n": "Ritu Saha",
-"p": "01900007303",
-"d": "Faridpur",
-"a": "Faridpur Sadar",
-"r": "Jhiltuli",
-"g": "silk saree",
-"t": "2650"
-},
-{
-"text": "নাম: মোঃ সবুজ মিয়া\nমোবাইল: ০১৬০০-০০৭৩০৪\nগ্রাম: পশ্চিম পাড়া\nথানা: হালুয়াঘাট\nজেলা: ময়মনসিংহ\nপণ্য: কৃষি স্প্রে মেশিন\nমোট: ৩২০০ টাকা",
-"n": "মোঃ সবুজ মিয়া",
-"p": "01600007304",
-"d": "Mymensingh",
-"a": "Haluaghat",
-"r": "পশ্চিম পাড়া",
-"g": "কৃষি স্প্রে মেশিন",
-"t": "3200"
-},
-{
-"text": "Zarin Tasnim, 01500007305, Block F Road 4 House 9 Banani Dhaka, Pearl necklace set, 1950 tk cod",
-"n": "Zarin Tasnim",
-"p": "01500007305",
-"d": "Dhaka",
-"a": "Banani",
-"r": "Block F Road 4 House 9",
-"g": "pearl necklace set",
-"t": "1950"
-},
-{
-"text": "vaiya order ta nen. Alauddin, 01300007306, Chandpur Kachua, 5 ta mosquito bat",
-"n": "Alauddin",
-"p": "01300007306",
-"d": "Chandpur",
-"a": "Kachua",
-"g": "5 mosquito bat"
-},
-{
-"text": "কচুয়া। নাম বাবুল। মোবাইল ০১৪০০০০৭৩০৭। হাতুড়ি ১ টা",
-"n": "বাবুল",
-"p": "01400007307",
-"g": "হাতুড়ি ১",
-"ask": [
-"area"
-]
-},
-{
-"text": "Hello, I'd like 2 cushion covers (grey). Farah Naz, Apartment 7B, House 55, Road 27, Gulshan 1, Dhaka. 01700007308",
-"n": "Farah Naz",
-"p": "01700007308",
-"d": "Dhaka",
-"a": "Gulshan",
-"r": "Apartment 7B House 55 Road 27",
-"g": "2 cushion covers grey"
-},
-{
-"text": "amar nam Polash. ami Khulna Dumuria theke. 01800007309. chair cover 6 pis mot 1500 tk",
-"n": "Polash",
-"p": "01800007309",
-"d": "Khulna",
-"a": "Dumuria",
-"g": "chair cover 6",
-"t": "1500"
-},
-{
-"text": "আপু ব্যাগ টার দাম কত রাখবেন?"
-},
-{
-"text": "Shaila\n01900007310\nCumilla, Daudkandi, Gouripur bazar\nBaby diaper 2 pack\nTotal 1640",
-"n": "Shaila",
-"p": "01900007310",
-"d": "Cumilla",
-"a": "Daudkandi",
-"r": "Gouripur bazar",
-"g": "baby diaper 2",
-"t": "1640"
-},
-{
-"text": "নাম সজীব দাশ, ঠিকানা হবিগঞ্জ বাহুবল, মোবাইল ০১৬০০০০৭৩১১, একটা মাফলার, ৩৫০ টাকা",
-"n": "সজীব দাশ",
-"p": "01600007311",
-"d": "Habiganj",
-"a": "Bahubal",
-"g": "মাফলার",
-"t": "350"
-},
-{
-"text": "Order: Gaming chair\nCustomer: Nafis Iqbal\nPhone: 01500007312\nAddress: Sector 12, Road 2/B, House 18, Uttara, Dhaka-1230\nCOD: 9,800",
-"n": "Nafis Iqbal",
-"p": "01500007312",
-"d": "Dhaka",
-"a": "Uttara",
-"r": "Sector 12 Road 2/B House 18",
-"g": "gaming chair",
-"t": "9800"
-},
-{
-"text": "bhai 01300007313 e phone diben. Jhalokathi Rajapur. Kawsar mridha. electric kettle",
-"n": "Kawsar mridha",
-"p": "01300007313",
-"d": "Jhalokati",
-"a": "Rajapur",
-"g": "electric kettle"
-},
-{
-"text": "সালাম, শীতের টুপি বাচ্চার, ২ টা। খাদিজা বেগম, নীলফামারী জলঢাকা, ০১৪০০০০৭৩১৪, মোট ৪০০ টাকা দিব",
-"n": "খাদিজা বেগম",
-"p": "01400007314",
-"d": "Nilphamari",
-"a": "Jaldhaka",
-"g": "শীতের টুপি ২",
-"t": "400"
-},
-{
-"text": "name rafiq mobile 01700007315 address tongi station road gazipur product mobile holder price 220",
-"n": "rafiq",
-"p": "01700007315",
-"d": "Gazipur",
-"a": "Tongi",
-"r": "station road",
-"g": "mobile holder",
-"t": "220"
-},
-{
-"text": "Tahmina Akter Mou\nVillage: Betka\nPost: Tongibari\nUpazila: Tongibari\nDistrict: Munshiganj\n01800007316\nGown (wine color) 44",
-"n": "Tahmina Akter Mou",
-"p": "01800007316",
-"d": "Munshiganj",
-"a": "Tongibari",
-"r": "Betka",
-"g": "gown wine color 44"
-},
-{
-"text": "Vai ager bar er moto 2 ta diben. 01900007317",
-"p": "01900007317"
-},
-{
-"text": "আমি বগুড়া শিবগঞ্জ থেকে লিখছি। আমার নাম আবু তাহের। একটা রাইস কুকার লাগবে ২.৮ লিটার। ফোন ০১৬০০০০৭৩১৮",
-"n": "আবু তাহের",
-"p": "01600007318",
-"d": "Bogura",
-"a": "Shibganj",
-"g": "রাইস কুকার ২.৮ লিটার"
-},
-{
-"text": "Sumit Barua, Chittagong, Agrabad, CDA road 9, 01500007319 or 01300007319. office bag black 1 pc 1750 taka",
-"n": "Sumit Barua",
-"p": "01500007319",
-"d": "Chattogram",
-"a": "Agrabad/Double Mooring",
-"r": "CDA road 9",
-"g": "office bag black 1",
-"t": "1750",
-"ask": [
-"phone"
-]
-},
-{
-"text": "Product: Hijab set\nSize: free\nName: Moriom Khatun\nPhone: 01400007320\nAddress: Tarash, Sirajganj\nPrice: 480+100",
-"n": "Moriom Khatun",
-"p": "01400007320",
-"d": "Sirajganj",
-"a": "Tarash",
-"g": "hijab set",
-"ask": [
-"amount"
-]
-},
-{
-"text": "মাহফুজা, ০১৭০০০০৭৩২১, ঢাকা মিরপুর ১০ সেনপাড়া পর্বতা, বাসা ৩৪৫, নখের কাটার সেট, ২৮০ টাকা",
-"n": "মাহফুজা",
-"p": "01700007321",
-"d": "Dhaka",
-"a": "Mirpur",
-"r": "সেনপাড়া পর্বতা বাসা ৩৪৫",
-"g": "নখের কাটার সেট",
-"t": "280"
-},
-{
-"text": "Bhaiya size 41 er loafer ta ekta. Jobayer Ahmed. Sunamganj, Chhatak. 01800007322. tk 1590",
-"n": "Jobayer Ahmed",
-"p": "01800007322",
-"d": "Sunamganj",
-"a": "Chhatak",
-"g": "loafer 41",
-"t": "1590"
-},
-{
-"text": "Send to: Mrs. Hasna Hena, Vill Kalikapur, PS Tala, Satkhira. Mob 01900007323. Item saree tant 2, total bill 2400",
-"n": "Hasna Hena",
-"p": "01900007323",
-"d": "Satkhira",
-"a": "Tala",
-"r": "Kalikapur",
-"g": "saree tant 2",
-"t": "2400"
-},
-{
-"text": "ওয়াটার পাম্প ১টা, ৪৮০০ টাকা। মতিউর রহমান, নওগাঁ নিয়ামতপুর, ০১৬০০০০৭৩২৪",
-"n": "মতিউর রহমান",
-"p": "01600007324",
-"d": "Naogaon",
-"a": "Niamatpur",
-"g": "ওয়াটার পাম্প ১",
-"t": "4800"
-},
-{
-"text": "ami order korte chai. product hocche coffee maker. nam Shuvra. basha Basabo, Dhaka. 01500007325",
-"n": "Shuvra",
-"p": "01500007325",
-"d": "Dhaka",
-"a": "Basabo/Sabujbagh",
-"g": "coffee maker"
-},
-{
-"text": "Jashim Uddin 01300007326 Barguna Betagi solar charger light 2 ta 1100 tk total",
-"n": "Jashim Uddin",
-"p": "01300007326",
-"d": "Barguna",
-"a": "Betagi",
-"g": "solar charger light 2",
-"t": "1100"
-},
-{
-"text": "নাম: নুসরাত ফারিয়া\nফোন: ০১৪০০০০৭৩২\nঠিকানা: মাদারীপুর শিবচর\nপ্রোডাক্ট: নোজপিন",
-"n": "নুসরাত ফারিয়া",
-"d": "Madaripur",
-"a": "Shibchar",
-"g": "নোজপিন",
-"ask": [
-"phone"
-]
-},
-{
-"text": "two kg mixed nuts please. Asif Mahmud, Level 3, Navana Tower, Gulshan, Dhaka, 01700007327, Tk. 2,880",
-"n": "Asif Mahmud",
-"p": "01700007327",
-"d": "Dhaka",
-"a": "Gulshan",
-"r": "Level 3 Navana Tower",
-"g": "kg mixed nuts",
-"t": "2880"
-},
-{
-"text": "Mamun vai, Pabna Bera theke Delwara bolchi. 01800007328. shari 3 ta diben, mot 3600",
-"n": "Delwara",
-"p": "01800007328",
-"d": "Pabna",
-"a": "Bera",
-"g": "shari 3",
-"t": "3600"
-},
-{
-"text": "আমার ঠিকানা: জামতলা মোড়, চুয়াডাঙ্গা সদর, চুয়াডাঙ্গা। নাম: ইমন। নাম্বার: ০১৯০০০০৭৩২৯। হুডি ব্ল্যাক এক্সএল",
-"n": "ইমন",
-"p": "01900007329",
-"d": "Chuadanga",
-"a": "Chuadanga Sadar",
-"r": "জামতলা মোড়",
-"g": "হুডি ব্ল্যাক এক্সএল"
-},
-{
-"text": "Riaz, Kotwali, Mymensingh. 01600007330. phone repair tool kit 750tk",
-"n": "Riaz",
-"p": "01600007330",
-"d": "Mymensingh",
-"a": "Mymensingh Sadar/Kotwali",
-"g": "phone repair tool kit",
-"t": "750"
-},
-{
-"text": "Joyita Paul\nSylhet Uposhohor, Block D, Road 22\n01500007331\nCandle jar - vanilla - 3 pcs\n৳ 1,020",
-"n": "Joyita Paul",
-"p": "01500007331",
-"d": "Sylhet",
-"a": "Uposhohor/Shah Paran",
-"r": "Block D Road 22",
-"g": "candle jar vanilla 3",
-"t": "1020",
-"ask": [
-"amount"
-]
-},
-{
-"text": "vai charger ta original to? hole 1 ta den. Sohel, Lakshmipur Ramganj, 01300007332",
-"n": "Sohel",
-"p": "01300007332",
-"d": "Lakshmipur",
-"a": "Ramganj",
-"g": "charger",
-"ask": [
-"product"
-]
-},
-{
-"text": "ঠিকানা কক্সবাজার উখিয়া কোর্ট বাজার, নাম জসিম, ফোন ০১৪০০০০৭৩৩৩, সোলার ফ্যান ১ টা ২৫৫০ টাকা",
-"n": "জসিম",
-"p": "01400007333",
-"d": "Cox's Bazar",
-"a": "Ukhia",
-"r": "কোর্ট বাজার",
-"g": "সোলার ফ্যান ১",
-"t": "2550"
-},
-{
-"text": "Nam: Lija Moni. Number: 01700007334. Address: Bhanga, Faridpur. Order: ladies sandal 37. Dam 890",
-"n": "Lija Moni",
-"p": "01700007334",
-"d": "Faridpur",
-"a": "Bhanga",
-"g": "ladies sandal 37",
-"t": "890"
-},
-{
-"text": "Kids tent house 1 pc, delivery Rampura, Dhaka, mohanagar project road 3. Name Samia. Contact 01800007335. Total 1,790 taka with delivery charge.",
-"n": "Samia",
-"p": "01800007335",
-"d": "Dhaka",
-"a": "Rampura/Hatirjheel",
-"r": "mohanagar project road 3",
-"g": "kids tent house 1",
-"t": "1790"
-},
-{
-"text": "আমার ভাইয়ের জন্য পাঞ্জাবি ৪২ সাইজ, সাদা। ভাইয়ের নাম ফয়সাল, ব্রাহ্মণবাড়িয়া সরাইল, ০১৯০০০০৭৩৩৬",
-"n": "ফয়সাল",
-"p": "01900007336",
-"d": "Brahmanbaria",
-"a": "Sarail",
-"g": "পাঞ্জাবি ৪২ সাদা"
-},
-{
-"text": "Sadia. 01600007337. Rajshahi, Kazla, near RU gate. gel pen box 10 pcs 250",
-"n": "Sadia",
-"p": "01600007337",
-"d": "Rajshahi",
-"a": "Kazla/Motihar",
-"r": "near RU gate",
-"g": "gel pen box 10",
-"t": "250",
-"ask": [
-"amount"
-]
-},
-{
-"text": "Panchagarh Debiganj er Shamsul Haque. 01500007338. alu bij 40 kg. taka 2000",
-"n": "Shamsul Haque",
-"p": "01500007338",
-"d": "Panchagarh",
-"a": "Debiganj",
-"g": "alu bij 40 kg",
-"t": "2000"
-},
-{
-"text": "Apu 3 ta khimar nibo, brown black ar olive. ektu discount diyen. Umme Habiba, Noakhali Sonaimuri, 01300007339",
-"n": "Umme Habiba",
-"p": "01300007339",
-"d": "Noakhali",
-"a": "Sonaimuri",
-"g": "3 khimar brown black olive"
-},
-{
-"text": "নামঃ রতন কুমার মন্ডল\nমোবাইলঃ ০১৪০০০০৭৩৪০\nঠিকানাঃ চালনা, দাকোপ, খুলনা\nকোডঃ ৫৫২\nপরিমাণঃ ১\nমূল্যঃ ৭৯০ টাকা",
-"n": "রতন কুমার মন্ডল",
-"p": "01400007340",
-"d": "Khulna",
-"a": "Dacope",
-"r": "চালনা",
-"g": "৫৫২",
-"t": "790"
-},
-{
-"text": "Mim here! want the lavender scrunchie pack x2, address: 5 Indira Road, Farmgate, Dhaka. 01700007341. bKash korbo",
-"n": "Mim",
-"p": "01700007341",
-"d": "Dhaka",
-"a": "Farmgate/Tejgaon/Sher-e-Bangla Nagar",
-"r": "5 Indira Road",
-"g": "lavender scrunchie pack x2"
-},
-{
-"text": "Habib, Bhairab, Kishoreganj, 01800007342, leather shoe 42, 3250 tk, advance 500 dilam",
-"n": "Habib",
-"p": "01800007342",
-"d": "Kishoreganj",
-"a": "Bhairab",
-"g": "leather shoe 42",
-"ask": [
-"amount"
-]
-},
-{
-"text": "স্যার আমার পার্সেল টা ক্যান্সেল করেন ০১৯০০০০৭৩৪৩",
-"p": "01900007343"
-},
-{
-"text": "Address: Hajee Danesh University, Dinajpur Sadar\nName: Rezaul\nPhone: 01600007344\nProduct: Scientific calculator\n1550 taka",
-"n": "Rezaul",
-"p": "01600007344",
-"d": "Dinajpur",
-"a": "Dinajpur Sadar",
-"r": "Hajee Danesh University",
-"g": "scientific calculator",
-"t": "1550"
-},
-{
-"text": "bhai Savar DOHS e thaki, house 77 road 5. Major Anwar. 01500007345. golf umbrella ta pathaiyen. 1400 taka to?",
-"n": "Major Anwar",
-"p": "01500007345",
-"d": "Dhaka",
-"a": "Savar",
-"r": "DOHS house 77 road 5",
-"g": "golf umbrella",
-"t": "1400",
-"ask": [
-"amount"
-]
-},
-{
-"text": "Barisal, Mehendiganj. Fatema Tuz. 01300007346. nakshi katha 1 pis 2200/-",
-"n": "Fatema Tuz",
-"p": "01300007346",
-"d": "Barishal",
-"a": "Mehendiganj",
-"g": "nakshi katha 1",
-"t": "2200"
-},
-{
-"text": "নাম রাবেয়া জেলা জামালপুর থানা বকশীগঞ্জ মোবাইল ০১৪০০০০৭৩৪৭ পণ্য শাল লাল রং ১ পিস দাম ৬৫০",
-"n": "রাবেয়া",
-"p": "01400007347",
-"d": "Jamalpur",
-"a": "Baksiganj",
-"g": "শাল লাল ১",
-"t": "650"
-},
-{
-"text": "Imran, 01700007348, Satkania, Ctg. jeans 32, 1250, polo M, 650. total 1900",
-"n": "Imran",
-"p": "01700007348",
-"d": "Chattogram",
-"a": "Satkania",
-"g": "jeans 32 polo M",
-"t": "1900"
-},
-{
-"text": "ei number ta note korun 01800007349, nam Arafat Hossain, Gazipur board bazar, 2 no gate. Bluetooth keyboard 1ta",
-"n": "Arafat Hossain",
-"p": "01800007349",
-"d": "Gazipur",
-"a": "Board Bazar",
-"r": "2 no gate",
-"g": "bluetooth keyboard"
-},
-{
-"text": "আপু ঝুমকা জোড়া টা নিব ২২০ টাকা। তন্বী সরকার, টাঙ্গাইল মধুপুর। ০১৯০০০০৭৩৫০",
-"n": "তন্বী সরকার",
-"p": "01900007350",
-"d": "Tangail",
-"a": "Madhupur",
-"g": "ঝুমকা",
-"t": "220"
-},
-{
-"text": "Name - Obaidur\nMobile - 01600007351\nAddress - Nawabganj, Dhaka\nProduct - Water filter\nTotal - 3700 taka",
-"n": "Obaidur",
-"p": "01600007351",
-"d": "Dhaka",
-"a": "Nawabganj",
-"g": "water filter",
-"t": "3700"
-},
-{
-"text": "Nawabganj e parcel jabe? Selim, 01500007352, helmet full face 1 ta",
-"n": "Selim",
-"p": "01500007352",
-"g": "helmet full face 1",
-"ask": [
-"area"
-]
-},
-{
-"text": "Chuadanga Alamdanga. Rubaiya. Three piece code GH-77. 01300007353. cash 1580 tk",
-"n": "Rubaiya",
-"p": "01300007353",
-"d": "Chuadanga",
-"a": "Alamdanga",
-"g": "three piece GH-77",
-"t": "1580"
-},
-{
-"text": "মিষ্টি কুমড়ার বীজ ৫ প্যাকেট আর লাউ বীজ ৩ প্যাকেট। হারুন, যশোর মণিরামপুর, ০১৪০০০০৭৩৫৪, সব মিলে ৩২০ টাকা",
-"n": "হারুন",
-"p": "01400007354",
-"d": "Jashore",
-"a": "Manirampur",
-"g": "মিষ্টি কুমড়ার বীজ ৫ প্যাকেট লাউ বীজ ৩ প্যাকেট",
-"t": "320"
-},
-{
-"text": "Tawhid Khan\nPhone: 01700007355\nPirojpur Bhandaria\nItem: Football jersey Brazil L\nPayment: COD\nAmount: 650",
-"n": "Tawhid Khan",
-"p": "01700007355",
-"d": "Pirojpur",
-"a": "Bhandaria",
-"g": "football jersey brazil L",
-"t": "650"
-},
-{
-"text": "Assalamu alaikum, 1 ta prayer mat maroon. Nur Mohammad, 01800007356, Feni, Parshuram. kalke pathaile bhalo hoy",
-"n": "Nur Mohammad",
-"p": "01800007356",
-"d": "Feni",
-"a": "Parshuram",
-"g": "prayer mat maroon"
-},
-{
-"text": "Vai Kotwali thana, Chattogram, Station road. Name: Bijoy Dhar. 01900007357. Guitar strings 1 set, 550 tk",
-"n": "Bijoy Dhar",
-"p": "01900007357",
-"d": "Chattogram",
-"a": "Kotwali",
-"r": "Station road",
-"g": "guitar strings 1 set",
-"t": "550"
-},
-{
-"text": "নাম: লাবণ্য\nফোন: ০১৬০০০০৭৩৫৮\nঠিকানা: ৪৭ আজিমপুর রোড, লালবাগ, ঢাকা\nপণ্য: জামদানি থ্রি পিস (নীল)\nটাকা: ৩৪৫০",
-"n": "লাবণ্য",
-"p": "01600007358",
-"d": "Dhaka",
-"a": "Lalbagh/Azimpur",
-"r": "৪৭ আজিমপুর রোড",
-"g": "জামদানি থ্রি পিস নীল",
-"t": "3450"
-},
-{
-"text": "Rongpur Pirganj. Kamal. 01500007359. sprayer 1 ta 1350 tk",
-"n": "Kamal",
-"p": "01500007359",
-"d": "Rangpur",
-"a": "Pirganj",
-"g": "sprayer 1",
-"t": "1350"
-},
-{
-"text": "pirganj theke bolchi, Moslem. 01300007360. torch 2 ta",
-"n": "Moslem",
-"p": "01300007360",
-"g": "torch 2",
-"ask": [
-"area"
-]
-},
-{
-"text": "Please deliver by Friday: Chocolate box (large) to Anika Rahman, 12 Minto Road, Ramna, Dhaka, 01400007361. I am paying, my no 01700007361",
-"n": "Anika Rahman",
-"p": "01400007361",
-"d": "Dhaka",
-"a": "Ramna",
-"r": "12 Minto Road",
-"g": "chocolate box large",
-"ask": [
-"phone"
-]
-},
-{
-"text": "আইডি: Rifat Hasan, ফোন: ০১৮০০০০৭৩৬২, এলাকা: শেরপুর নালিতাবাড়ী, প্রোডাক্ট: ওয়ালেট বাদামি, ৬৯০ টাকা",
-"n": "Rifat Hasan",
-"p": "01800007362",
-"d": "Sherpur",
-"a": "Nalitabari",
-"g": "ওয়ালেট বাদামি",
-"t": "690"
-},
-{
-"text": "Sultan Mahmud, Baniachong, Hobiganj - 01900007363 - cricket ball 6 ta - 900 taka mot",
-"n": "Sultan Mahmud",
-"p": "01900007363",
-"d": "Habiganj",
-"a": "Baniachang",
-"g": "cricket ball 6",
-"t": "900"
-},
-{
-"text": "ami Lalbag thaki. bashar no 14 Rahmatganj lane. Tanjila. 01600007364. mehedi cone 12 ta mot 480",
-"n": "Tanjila",
-"p": "01600007364",
-"d": "Dhaka",
-"a": "Lalbagh",
-"r": "14 Rahmatganj lane",
-"g": "mehedi cone 12",
-"t": "480"
-},
-{
-"text": "Ei duita book chai: Himu somogro ar Misir Ali. Sayeed, Kushtia Kumarkhali, 01500007365, 720 taka",
-"n": "Sayeed",
-"p": "01500007365",
-"d": "Kushtia",
-"a": "Kumarkhali",
-"g": "himu somogro misir ali",
-"t": "720"
-},
-{
-"text": "মোছাঃ আমেনা খাতুন, সাতক্ষীরা কালিগঞ্জ, ০১৩০০০০৭৩৬৬, সেলাই মেশিনের তেল ৪ বোতল, ৩৬০ টাকা",
-"n": "মোছাঃ আমেনা খাতুন",
-"p": "01300007366",
-"d": "Satkhira",
-"a": "Kaliganj",
-"g": "সেলাই মেশিনের তেল ৪ বোতল",
-"t": "360",
-"ask": [
-"amount"
-]
-},
-{
-"text": "Bandarban Thanchi te delivery hoy? hole ekta trekking bag nibo. Ching Mong Marma 01400007367",
-"n": "Ching Mong Marma",
-"p": "01400007367",
-"d": "Bandarban",
-"a": "Thanchi",
-"g": "trekking bag",
-"ask": [
-"area"
-]
-},
-{
-"text": "Name: Sharif\nAddress: Same as facebook profile\nPhone: 01700007368\nItem: Desk organizer",
-"n": "Sharif",
-"p": "01700007368",
-"g": "desk organizer"
-},
-{
-"text": "Rangamati, Kaptai, Barkal? na na Kaptai e. Name Sujit Chakma. 01800007369. fishing reel 1400 taka",
-"n": "Sujit Chakma",
-"p": "01800007369",
-"d": "Rangamati",
-"a": "Kaptai",
-"g": "fishing reel",
-"t": "1400",
-"ask": [
-"area"
-]
-},
-{
-"text": "হ্যালো ভাই, স্পিকার JBL টা কনফার্ম। মেহেরপুর মুজিবনগর। তুষার। ০১৯০০০০৭৩৭০। ১৮৫০",
-"n": "তুষার",
-"p": "01900007370",
-"d": "Meherpur",
-"a": "Mujibnagar",
-"g": "স্পিকার JBL",
-"t": "1850",
-"ask": [
-"amount"
-]
-},
-{
-"text": "Mohammadpur Dhaka, Nurjahan road, house 11/4. Sinthia Islam. 01600007371. face serum 30ml 1 pc 990tk",
-"n": "Sinthia Islam",
-"p": "01600007371",
-"d": "Dhaka",
-"a": "Mohammadpur",
-"r": "Nurjahan road house 11/4",
-"g": "face serum 30ml 1",
-"t": "990"
-},
-{
-"text": "Magura, Mohammadpur upazila. Ripa. 01500007372. hand bag 1 ta 1150 tk",
-"n": "Ripa",
-"p": "01500007372",
-"d": "Magura",
-"a": "Mohammadpur",
-"g": "hand bag 1",
-"t": "1150"
-},
-{
-"text": "Masum Billah; 01300007373; Bagerhat, Morrelganj; honey 2 kg; 1800 taka",
-"n": "Masum Billah",
-"p": "01300007373",
-"d": "Bagerhat",
-"a": "Morrelganj",
-"g": "honey 2 kg",
-"t": "1800",
-"ask": [
-"amount"
-]
-},
-{
-"text": "ভাইজান, হাঁসের ডিম ১০০ টা, মোট ১৬০০ টাকা। আজগর আলী, নেত্রকোনা খালিয়াজুরী। ০১৪০০০০৭৩৭৪",
-"n": "আজগর আলী",
-"p": "01400007374",
-"d": "Netrokona",
-"a": "Khaliajuri",
-"g": "হাঁসের ডিম ১০০",
-"t": "1600"
-},
-{
-"text": "Order pls\nKurti green XL\nPrianka Das\nChittagong Raozan\n01700007375\n1290 tk",
-"n": "Prianka Das",
-"p": "01700007375",
-"d": "Chattogram",
-"a": "Raozan",
-"g": "kurti green XL",
-"t": "1290"
-},
-{
-"text": "nam Hasibul, phone 01800007376, address Lalmonirhat Patgram Burimari, product rain boot size 9, 850 taka",
-"n": "Hasibul",
-"p": "01800007376",
-"d": "Lalmonirhat",
-"a": "Patgram",
-"r": "Burimari",
-"g": "rain boot size 9",
-"t": "850"
-},
-{
-"text": "Apu stock ache? pink wala. Lamisa. Wari, Dhaka. 01900007377",
-"n": "Lamisa",
-"p": "01900007377",
-"d": "Dhaka",
-"a": "Wari",
-"g": "pink",
-"ask": [
-"product"
-]
-},
-{
-"text": "মোঃ ইলিয়াস, মুন্সীগঞ্জ সিরাজদিখান বালুচর। ০১৬০০০০৭৩৭৮। গরুর দুধের ঘি ১ কেজি ১৪৫০ টাকা ক্যাশ",
-"n": "মোঃ ইলিয়াস",
-"p": "01600007378",
-"d": "Munshiganj",
-"a": "Sirajdikhan",
-"r": "বালুচর",
-"g": "গরুর দুধের ঘি ১ কেজি",
-"t": "1450"
-},
-{
-"text": "Good morning. Need 1 yoga mat purple. Deliver: Sadia Afroz, Bailey Road, Shantinagar, Dhaka. 01500007379. 1200 BDT.",
-"n": "Sadia Afroz",
-"p": "01500007379",
-"d": "Dhaka",
-"a": "Shantinagar/Ramna",
-"r": "Bailey Road",
-"g": "yoga mat purple",
-"t": "1200"
-},
-{
-"text": "Jewel, Gaibandha, Palashbari. mobile 0130000 7380. drill bit set 1 ta 670 tk",
-"n": "Jewel",
-"p": "01300007380",
-"d": "Gaibandha",
-"a": "Palashbari",
-"g": "drill bit set",
-"t": "670"
-},
-{
-"text": "আমার নাম সুরাইয়া। আমার ঠিকানা ঝিনাইদহ মহেশপুর খালিশপুর বাজার। আমার নম্বর ০১৪০০০০৭৩৮১। আমি চাই ১ টা ননস্টিক তাওয়া",
-"n": "সুরাইয়া",
-"p": "01400007381",
-"d": "Jhenaidah",
-"a": "Maheshpur",
-"r": "খালিশপুর বাজার",
-"g": "ননস্টিক তাওয়া"
-},
-{
-"text": "Polo T-shirt navy blue M size 2 ta 1100 taka\nSaif Ahmed\nKhulna Boyra, Jalil sarani\n01700007382",
-"n": "Saif Ahmed",
-"p": "01700007382",
-"d": "Khulna",
-"a": "Boyra/Sonadanga/Khalishpur",
-"r": "Jalil sarani",
-"g": "polo t-shirt navy blue M 2",
-"t": "1100",
-"ask": [
-"amount"
-]
-},
-{
-"text": "Pls send catalog. Thanks. Raju 01800007383",
-"n": "Raju",
-"p": "01800007383"
-},
-{
-"text": "Shipon\nNarsingdi\nMonohardi\n01900007384\nLungi 4 pis\nTotal 1400 tk, delivery 120 alada",
-"n": "Shipon",
-"p": "01900007384",
-"d": "Narsingdi",
-"a": "Monohardi",
-"g": "lungi 4",
-"t": "1400",
-"ask": [
-"amount"
-]
-},
-{
-"text": "নাম: জেসমিন আরা, পিতা: আঃ রশিদ, গ্রাম: চরমোহন, থানা: ভেদরগঞ্জ, জেলা: শরীয়তপুর, ফোন: ০১৬০০০০৭৩৮৫, পণ্য: সুতি নাইটি ২টা, মোট: ৭৮০ টাকা",
-"n": "জেসমিন আরা",
-"p": "01600007385",
-"d": "Shariatpur",
-"a": "Bhedarganj",
-"r": "চরমোহন",
-"g": "সুতি নাইটি ২",
-"t": "780"
-},
-{
-"text": "Hridoy Sarker 01500007386 Natore Gurudaspur baby walker red 1850",
-"n": "Hridoy Sarker",
-"p": "01500007386",
-"d": "Natore",
-"a": "Gurudaspur",
-"g": "baby walker red",
-"t": "1850",
-"ask": [
-"amount"
-]
-},
-{
-"text": "vai, 01300007387. Afroza. Bogra Sariakandi. shampoo bar 4 ta 100 kore",
-"n": "Afroza",
-"p": "01300007387",
-"d": "Bogura",
-"a": "Sariakandi",
-"g": "shampoo bar 4",
-"ask": [
-"amount"
-]
-},
-{
-"text": "Shyamoli ring road, Dhaka, house 24/A, 3rd floor. Name - Ibrahim Khalil. Cell - 01400007388. UPS 650VA. Tk 4200",
-"n": "Ibrahim Khalil",
-"p": "01400007388",
-"d": "Dhaka",
-"a": "Shyamoli/Mohammadpur/Adabor",
-"r": "ring road house 24/A 3rd floor",
-"g": "UPS 650VA",
-"t": "4200"
-},
-{
-"text": "দাদা একটা ধুতি আর একটা পাঞ্জাবি লাগবে পূজার জন্য। প্রদীপ কুমার শীল, মৌলভীবাজার জুড়ী, ০১৭০০০০৭৩৮৯",
-"n": "প্রদীপ কুমার শীল",
-"p": "01700007389",
-"d": "Moulvibazar",
-"a": "Juri",
-"g": "ধুতি পাঞ্জাবি"
-},
-{
-"text": "Name: Labiba, Phone: 01800007390, Zilla: Rajbari, Thana: Baliakandi, House: Chairman bari, Product: Cosmetic pouch, Qty: 1, Price: 420",
-"n": "Labiba",
-"p": "01800007390",
-"d": "Rajbari",
-"a": "Baliakandi",
-"r": "Chairman bari",
-"g": "cosmetic pouch",
-"t": "420"
-},
-{
-"text": "Bhai ami Dhaka te office kori kintu parcel gram e jabe. Dhobaura, Mymensingh. ma receive korbe, Nurjahan Begum 01900007391. blanket 1 ta",
-"n": "Nurjahan Begum",
-"p": "01900007391",
-"d": "Mymensingh",
-"a": "Dhobaura",
-"g": "blanket 1",
-"ask": [
-"area"
-]
-},
-{
-"text": "Sonargaon, Narayanganj, Mograpara. Khokon. 01600007392. sharee 2 ta mot 4400 tk",
-"n": "Khokon",
-"p": "01600007392",
-"d": "Narayanganj",
-"a": "Sonargaon",
-"r": "Mograpara",
-"g": "sharee 2",
-"t": "4400"
-},
-{
-"text": "দুইটা মগ, একটা প্লেট। রেজওয়ানা, ঢাকা ক্যান্টনমেন্ট, মাটিকাটা, ০১৫০০০০৭৩৯৩, ৮৭০ টাকা সব সহ",
-"n": "রেজওয়ানা",
-"p": "01500007393",
-"d": "Dhaka",
-"a": "Cantonment/Matikata",
-"g": "দুইটা মগ একটা প্লেট",
-"t": "870",
-"r": "মাটিকাটা"
-},
-{
-"text": "Kurigram Rajarhat, Emdadul 01300007394, tubewell washer 10 pis 300 taka total",
-"n": "Emdadul",
-"p": "01300007394",
-"d": "Kurigram",
-"a": "Rajarhat",
-"g": "tubewell washer 10",
-"t": "300"
-},
-{
-"text": "name: Nishi. phone: 01400007395. address: Teknaf, Coxs Bazar. product: shell lamp. price: 1.2k",
-"n": "Nishi",
-"p": "01400007395",
-"d": "Cox's Bazar",
-"a": "Teknaf",
-"g": "shell lamp",
-"t": "1200"
-},
-{
-"text": "আমাকে ২ টা দেন। নাম মিলন। ০১৭০০০০৭৩৯৬। পটুয়াখালী কলাপাড়া মহিপুর",
-"n": "মিলন",
-"p": "01700007396",
-"d": "Patuakhali",
-"a": "Kalapara",
-"r": "মহিপুর"
-},
-{
-"text": "Tasnuva: 01800007397: Khulshi, Chattogram: Flower vase ceramic: 1650 taka",
-"n": "Tasnuva",
-"p": "01800007397",
-"d": "Chattogram",
-"a": "Khulshi",
-"g": "flower vase ceramic",
-"t": "1650"
-},
-{
-"text": "Rajib, Jessore Sharsha, Benapole. 01900007398. watch strap 22mm. 350 taka cod",
-"n": "Rajib",
-"p": "01900007398",
-"d": "Jashore",
-"a": "Sharsha",
-"r": "Benapole",
-"g": "watch strap 22mm",
-"t": "350"
-},
-{
-"text": "Bhai order confirm? Name Asad, Manikganj Harirampur, 01600007399. ghee 500gm 1 ta, 750 taka",
-"n": "Asad",
-"p": "01600007399",
-"d": "Manikganj",
-"a": "Harirampur",
-"g": "ghee 500gm 1",
-"t": "750"
-}
+  {
+    "text": "Name: Tanha Islam\nNumber: 01700007301\nAddress: 22/C Tallabag, Sobhanbag, Dhanmondi, Dhaka\nProduct: Bedside lamp\nPrice: 1350 tk",
+    "n": "Tanha Islam",
+    "p": "01700007301",
+    "d": "Dhaka",
+    "a": "Dhanmondi",
+    "r": "22/C Tallabag Sobhanbag",
+    "g": "bedside lamp",
+    "t": "1350"
+  },
+  {
+    "text": "ভাই কালো বেল্ট টা দিয়েন ৩৪ সাইজ। শহিদুল, কুমিল্লা বুড়িচং। ০১৮০০০০৭৩০২",
+    "n": "শহিদুল",
+    "p": "01800007302",
+    "d": "Cumilla",
+    "a": "Burichong",
+    "g": "কালো বেল্ট ৩৪"
+  },
+  {
+    "text": "apu nam Ritu Saha thikana Faridpur sadar, Jhiltuli. mobile 01900007303. 1 ta silk saree 2650 taka",
+    "n": "Ritu Saha",
+    "p": "01900007303",
+    "d": "Faridpur",
+    "a": "Faridpur Sadar",
+    "r": "Jhiltuli",
+    "g": "silk saree",
+    "t": "2650"
+  },
+  {
+    "text": "নাম: মোঃ সবুজ মিয়া\nমোবাইল: ০১৬০০-০০৭৩০৪\nগ্রাম: পশ্চিম পাড়া\nথানা: হালুয়াঘাট\nজেলা: ময়মনসিংহ\nপণ্য: কৃষি স্প্রে মেশিন\nমোট: ৩২০০ টাকা",
+    "n": "মোঃ সবুজ মিয়া",
+    "p": "01600007304",
+    "d": "Mymensingh",
+    "a": "Haluaghat",
+    "r": "পশ্চিম পাড়া",
+    "g": "কৃষি স্প্রে মেশিন",
+    "t": "3200"
+  },
+  {
+    "text": "Zarin Tasnim, 01500007305, Block F Road 4 House 9 Banani Dhaka, Pearl necklace set, 1950 tk cod",
+    "n": "Zarin Tasnim",
+    "p": "01500007305",
+    "d": "Dhaka",
+    "a": "Banani",
+    "r": "Block F Road 4 House 9",
+    "g": "pearl necklace set",
+    "t": "1950"
+  },
+  {
+    "text": "vaiya order ta nen. Alauddin, 01300007306, Chandpur Kachua, 5 ta mosquito bat",
+    "n": "Alauddin",
+    "p": "01300007306",
+    "d": "Chandpur",
+    "a": "Kachua",
+    "g": "5 mosquito bat"
+  },
+  {
+    "text": "কচুয়া। নাম বাবুল। মোবাইল ০১৪০০০০৭৩০৭। হাতুড়ি ১ টা",
+    "n": "বাবুল",
+    "p": "01400007307",
+    "g": "হাতুড়ি ১",
+    "ask": ["area"]
+  },
+  {
+    "text": "Hello, I'd like 2 cushion covers (grey). Farah Naz, Apartment 7B, House 55, Road 27, Gulshan 1, Dhaka. 01700007308",
+    "n": "Farah Naz",
+    "p": "01700007308",
+    "d": "Dhaka",
+    "a": "Gulshan",
+    "r": "Apartment 7B House 55 Road 27",
+    "g": "2 cushion covers grey"
+  },
+  {
+    "text": "amar nam Polash. ami Khulna Dumuria theke. 01800007309. chair cover 6 pis mot 1500 tk",
+    "n": "Polash",
+    "p": "01800007309",
+    "d": "Khulna",
+    "a": "Dumuria",
+    "g": "chair cover 6",
+    "t": "1500"
+  },
+  {
+    "text": "আপু ব্যাগ টার দাম কত রাখবেন?"
+  },
+  {
+    "text": "Shaila\n01900007310\nCumilla, Daudkandi, Gouripur bazar\nBaby diaper 2 pack\nTotal 1640",
+    "n": "Shaila",
+    "p": "01900007310",
+    "d": "Cumilla",
+    "a": "Daudkandi",
+    "r": "Gouripur bazar",
+    "g": "baby diaper 2",
+    "t": "1640"
+  },
+  {
+    "text": "নাম সজীব দাশ, ঠিকানা হবিগঞ্জ বাহুবল, মোবাইল ০১৬০০০০৭৩১১, একটা মাফলার, ৩৫০ টাকা",
+    "n": "সজীব দাশ",
+    "p": "01600007311",
+    "d": "Habiganj",
+    "a": "Bahubal",
+    "g": "মাফলার",
+    "t": "350"
+  },
+  {
+    "text": "Order: Gaming chair\nCustomer: Nafis Iqbal\nPhone: 01500007312\nAddress: Sector 12, Road 2/B, House 18, Uttara, Dhaka-1230\nCOD: 9,800",
+    "n": "Nafis Iqbal",
+    "p": "01500007312",
+    "d": "Dhaka",
+    "a": "Uttara",
+    "r": "Sector 12 Road 2/B House 18",
+    "g": "gaming chair",
+    "t": "9800"
+  },
+  {
+    "text": "bhai 01300007313 e phone diben. Jhalokathi Rajapur. Kawsar mridha. electric kettle",
+    "n": "Kawsar mridha",
+    "p": "01300007313",
+    "d": "Jhalokati",
+    "a": "Rajapur",
+    "g": "electric kettle"
+  },
+  {
+    "text": "সালাম, শীতের টুপি বাচ্চার, ২ টা। খাদিজা বেগম, নীলফামারী জলঢাকা, ০১৪০০০০৭৩১৪, মোট ৪০০ টাকা দিব",
+    "n": "খাদিজা বেগম",
+    "p": "01400007314",
+    "d": "Nilphamari",
+    "a": "Jaldhaka",
+    "g": "শীতের টুপি ২",
+    "t": "400"
+  },
+  {
+    "text": "name rafiq mobile 01700007315 address tongi station road gazipur product mobile holder price 220",
+    "n": "rafiq",
+    "p": "01700007315",
+    "d": "Gazipur",
+    "a": "Tongi",
+    "r": "station road",
+    "g": "mobile holder",
+    "t": "220"
+  },
+  {
+    "text": "Tahmina Akter Mou\nVillage: Betka\nPost: Tongibari\nUpazila: Tongibari\nDistrict: Munshiganj\n01800007316\nGown (wine color) 44",
+    "n": "Tahmina Akter Mou",
+    "p": "01800007316",
+    "d": "Munshiganj",
+    "a": "Tongibari",
+    "r": "Betka",
+    "g": "gown wine color 44"
+  },
+  {
+    "text": "Vai ager bar er moto 2 ta diben. 01900007317",
+    "p": "01900007317"
+  },
+  {
+    "text": "আমি বগুড়া শিবগঞ্জ থেকে লিখছি। আমার নাম আবু তাহের। একটা রাইস কুকার লাগবে ২.৮ লিটার। ফোন ০১৬০০০০৭৩১৮",
+    "n": "আবু তাহের",
+    "p": "01600007318",
+    "d": "Bogura",
+    "a": "Shibganj",
+    "g": "রাইস কুকার ২.৮ লিটার"
+  },
+  {
+    "text": "Sumit Barua, Chittagong, Agrabad, CDA road 9, 01500007319 or 01300007319. office bag black 1 pc 1750 taka",
+    "n": "Sumit Barua",
+    "p": "01500007319",
+    "d": "Chattogram",
+    "a": "Agrabad/Double Mooring",
+    "r": "CDA road 9",
+    "g": "office bag black 1",
+    "t": "1750",
+    "ask": ["phone"]
+  },
+  {
+    "text": "Product: Hijab set\nSize: free\nName: Moriom Khatun\nPhone: 01400007320\nAddress: Tarash, Sirajganj\nPrice: 480+100",
+    "n": "Moriom Khatun",
+    "p": "01400007320",
+    "d": "Sirajganj",
+    "a": "Tarash",
+    "g": "hijab set",
+    "ask": ["amount"]
+  },
+  {
+    "text": "মাহফুজা, ০১৭০০০০৭৩২১, ঢাকা মিরপুর ১০ সেনপাড়া পর্বতা, বাসা ৩৪৫, নখের কাটার সেট, ২৮০ টাকা",
+    "n": "মাহফুজা",
+    "p": "01700007321",
+    "d": "Dhaka",
+    "a": "Mirpur",
+    "r": "সেনপাড়া পর্বতা বাসা ৩৪৫",
+    "g": "নখের কাটার সেট",
+    "t": "280"
+  },
+  {
+    "text": "Bhaiya size 41 er loafer ta ekta. Jobayer Ahmed. Sunamganj, Chhatak. 01800007322. tk 1590",
+    "n": "Jobayer Ahmed",
+    "p": "01800007322",
+    "d": "Sunamganj",
+    "a": "Chhatak",
+    "g": "loafer 41",
+    "t": "1590"
+  },
+  {
+    "text": "Send to: Mrs. Hasna Hena, Vill Kalikapur, PS Tala, Satkhira. Mob 01900007323. Item saree tant 2, total bill 2400",
+    "n": "Hasna Hena",
+    "p": "01900007323",
+    "d": "Satkhira",
+    "a": "Tala",
+    "r": "Kalikapur",
+    "g": "saree tant 2",
+    "t": "2400"
+  },
+  {
+    "text": "ওয়াটার পাম্প ১টা, ৪৮০০ টাকা। মতিউর রহমান, নওগাঁ নিয়ামতপুর, ০১৬০০০০৭৩২৪",
+    "n": "মতিউর রহমান",
+    "p": "01600007324",
+    "d": "Naogaon",
+    "a": "Niamatpur",
+    "g": "ওয়াটার পাম্প ১",
+    "t": "4800"
+  },
+  {
+    "text": "ami order korte chai. product hocche coffee maker. nam Shuvra. basha Basabo, Dhaka. 01500007325",
+    "n": "Shuvra",
+    "p": "01500007325",
+    "d": "Dhaka",
+    "a": "Basabo/Sabujbagh",
+    "g": "coffee maker"
+  },
+  {
+    "text": "Jashim Uddin 01300007326 Barguna Betagi solar charger light 2 ta 1100 tk total",
+    "n": "Jashim Uddin",
+    "p": "01300007326",
+    "d": "Barguna",
+    "a": "Betagi",
+    "g": "solar charger light 2",
+    "t": "1100"
+  },
+  {
+    "text": "নাম: নুসরাত ফারিয়া\nফোন: ০১৪০০০০৭৩২\nঠিকানা: মাদারীপুর শিবচর\nপ্রোডাক্ট: নোজপিন",
+    "n": "নুসরাত ফারিয়া",
+    "d": "Madaripur",
+    "a": "Shibchar",
+    "g": "নোজপিন",
+    "ask": ["phone"]
+  },
+  {
+    "text": "two kg mixed nuts please. Asif Mahmud, Level 3, Navana Tower, Gulshan, Dhaka, 01700007327, Tk. 2,880",
+    "n": "Asif Mahmud",
+    "p": "01700007327",
+    "d": "Dhaka",
+    "a": "Gulshan",
+    "r": "Level 3 Navana Tower",
+    "g": "kg mixed nuts",
+    "t": "2880"
+  },
+  {
+    "text": "Mamun vai, Pabna Bera theke Delwara bolchi. 01800007328. shari 3 ta diben, mot 3600",
+    "n": "Delwara",
+    "p": "01800007328",
+    "d": "Pabna",
+    "a": "Bera",
+    "g": "shari 3",
+    "t": "3600"
+  },
+  {
+    "text": "আমার ঠিকানা: জামতলা মোড়, চুয়াডাঙ্গা সদর, চুয়াডাঙ্গা। নাম: ইমন। নাম্বার: ০১৯০০০০৭৩২৯। হুডি ব্ল্যাক এক্সএল",
+    "n": "ইমন",
+    "p": "01900007329",
+    "d": "Chuadanga",
+    "a": "Chuadanga Sadar",
+    "r": "জামতলা মোড়",
+    "g": "হুডি ব্ল্যাক এক্সএল"
+  },
+  {
+    "text": "Riaz, Kotwali, Mymensingh. 01600007330. phone repair tool kit 750tk",
+    "n": "Riaz",
+    "p": "01600007330",
+    "d": "Mymensingh",
+    "a": "Mymensingh Sadar/Kotwali",
+    "g": "phone repair tool kit",
+    "t": "750"
+  },
+  {
+    "text": "Joyita Paul\nSylhet Uposhohor, Block D, Road 22\n01500007331\nCandle jar - vanilla - 3 pcs\n৳ 1,020",
+    "n": "Joyita Paul",
+    "p": "01500007331",
+    "d": "Sylhet",
+    "a": "Uposhohor/Shah Paran",
+    "r": "Block D Road 22",
+    "g": "candle jar vanilla 3",
+    "t": "1020",
+    "ask": ["amount"]
+  },
+  {
+    "text": "vai charger ta original to? hole 1 ta den. Sohel, Lakshmipur Ramganj, 01300007332",
+    "n": "Sohel",
+    "p": "01300007332",
+    "d": "Lakshmipur",
+    "a": "Ramganj",
+    "g": "charger",
+    "ask": ["product"]
+  },
+  {
+    "text": "ঠিকানা কক্সবাজার উখিয়া কোর্ট বাজার, নাম জসিম, ফোন ০১৪০০০০৭৩৩৩, সোলার ফ্যান ১ টা ২৫৫০ টাকা",
+    "n": "জসিম",
+    "p": "01400007333",
+    "d": "Cox's Bazar",
+    "a": "Ukhia",
+    "r": "কোর্ট বাজার",
+    "g": "সোলার ফ্যান ১",
+    "t": "2550"
+  },
+  {
+    "text": "Nam: Lija Moni. Number: 01700007334. Address: Bhanga, Faridpur. Order: ladies sandal 37. Dam 890",
+    "n": "Lija Moni",
+    "p": "01700007334",
+    "d": "Faridpur",
+    "a": "Bhanga",
+    "g": "ladies sandal 37",
+    "t": "890"
+  },
+  {
+    "text": "Kids tent house 1 pc, delivery Rampura, Dhaka, mohanagar project road 3. Name Samia. Contact 01800007335. Total 1,790 taka with delivery charge.",
+    "n": "Samia",
+    "p": "01800007335",
+    "d": "Dhaka",
+    "a": "Rampura/Hatirjheel",
+    "r": "mohanagar project road 3",
+    "g": "kids tent house 1",
+    "t": "1790"
+  },
+  {
+    "text": "আমার ভাইয়ের জন্য পাঞ্জাবি ৪২ সাইজ, সাদা। ভাইয়ের নাম ফয়সাল, ব্রাহ্মণবাড়িয়া সরাইল, ০১৯০০০০৭৩৩৬",
+    "n": "ফয়সাল",
+    "p": "01900007336",
+    "d": "Brahmanbaria",
+    "a": "Sarail",
+    "g": "পাঞ্জাবি ৪২ সাদা"
+  },
+  {
+    "text": "Sadia. 01600007337. Rajshahi, Kazla, near RU gate. gel pen box 10 pcs 250",
+    "n": "Sadia",
+    "p": "01600007337",
+    "d": "Rajshahi",
+    "a": "Kazla/Motihar",
+    "r": "near RU gate",
+    "g": "gel pen box 10",
+    "t": "250",
+    "ask": ["amount"]
+  },
+  {
+    "text": "Panchagarh Debiganj er Shamsul Haque. 01500007338. alu bij 40 kg. taka 2000",
+    "n": "Shamsul Haque",
+    "p": "01500007338",
+    "d": "Panchagarh",
+    "a": "Debiganj",
+    "g": "alu bij 40 kg",
+    "t": "2000"
+  },
+  {
+    "text": "Apu 3 ta khimar nibo, brown black ar olive. ektu discount diyen. Umme Habiba, Noakhali Sonaimuri, 01300007339",
+    "n": "Umme Habiba",
+    "p": "01300007339",
+    "d": "Noakhali",
+    "a": "Sonaimuri",
+    "g": "3 khimar brown black olive"
+  },
+  {
+    "text": "নামঃ রতন কুমার মন্ডল\nমোবাইলঃ ০১৪০০০০৭৩৪০\nঠিকানাঃ চালনা, দাকোপ, খুলনা\nকোডঃ ৫৫২\nপরিমাণঃ ১\nমূল্যঃ ৭৯০ টাকা",
+    "n": "রতন কুমার মন্ডল",
+    "p": "01400007340",
+    "d": "Khulna",
+    "a": "Dacope",
+    "r": "চালনা",
+    "g": "৫৫২",
+    "t": "790"
+  },
+  {
+    "text": "Mim here! want the lavender scrunchie pack x2, address: 5 Indira Road, Farmgate, Dhaka. 01700007341. bKash korbo",
+    "n": "Mim",
+    "p": "01700007341",
+    "d": "Dhaka",
+    "a": "Farmgate/Tejgaon/Sher-e-Bangla Nagar",
+    "r": "5 Indira Road",
+    "g": "lavender scrunchie pack x2"
+  },
+  {
+    "text": "Habib, Bhairab, Kishoreganj, 01800007342, leather shoe 42, 3250 tk, advance 500 dilam",
+    "n": "Habib",
+    "p": "01800007342",
+    "d": "Kishoreganj",
+    "a": "Bhairab",
+    "g": "leather shoe 42",
+    "ask": ["amount"]
+  },
+  {
+    "text": "স্যার আমার পার্সেল টা ক্যান্সেল করেন ০১৯০০০০৭৩৪৩",
+    "p": "01900007343"
+  },
+  {
+    "text": "Address: Hajee Danesh University, Dinajpur Sadar\nName: Rezaul\nPhone: 01600007344\nProduct: Scientific calculator\n1550 taka",
+    "n": "Rezaul",
+    "p": "01600007344",
+    "d": "Dinajpur",
+    "a": "Dinajpur Sadar",
+    "r": "Hajee Danesh University",
+    "g": "scientific calculator",
+    "t": "1550"
+  },
+  {
+    "text": "bhai Savar DOHS e thaki, house 77 road 5. Major Anwar. 01500007345. golf umbrella ta pathaiyen. 1400 taka to?",
+    "n": "Major Anwar",
+    "p": "01500007345",
+    "d": "Dhaka",
+    "a": "Savar",
+    "r": "DOHS house 77 road 5",
+    "g": "golf umbrella",
+    "t": "1400",
+    "ask": ["amount"]
+  },
+  {
+    "text": "Barisal, Mehendiganj. Fatema Tuz. 01300007346. nakshi katha 1 pis 2200/-",
+    "n": "Fatema Tuz",
+    "p": "01300007346",
+    "d": "Barishal",
+    "a": "Mehendiganj",
+    "g": "nakshi katha 1",
+    "t": "2200"
+  },
+  {
+    "text": "নাম রাবেয়া জেলা জামালপুর থানা বকশীগঞ্জ মোবাইল ০১৪০০০০৭৩৪৭ পণ্য শাল লাল রং ১ পিস দাম ৬৫০",
+    "n": "রাবেয়া",
+    "p": "01400007347",
+    "d": "Jamalpur",
+    "a": "Baksiganj",
+    "g": "শাল লাল ১",
+    "t": "650"
+  },
+  {
+    "text": "Imran, 01700007348, Satkania, Ctg. jeans 32, 1250, polo M, 650. total 1900",
+    "n": "Imran",
+    "p": "01700007348",
+    "d": "Chattogram",
+    "a": "Satkania",
+    "g": "jeans 32 polo M",
+    "t": "1900"
+  },
+  {
+    "text": "ei number ta note korun 01800007349, nam Arafat Hossain, Gazipur board bazar, 2 no gate. Bluetooth keyboard 1ta",
+    "n": "Arafat Hossain",
+    "p": "01800007349",
+    "d": "Gazipur",
+    "a": "Board Bazar",
+    "r": "2 no gate",
+    "g": "bluetooth keyboard"
+  },
+  {
+    "text": "আপু ঝুমকা জোড়া টা নিব ২২০ টাকা। তন্বী সরকার, টাঙ্গাইল মধুপুর। ০১৯০০০০৭৩৫০",
+    "n": "তন্বী সরকার",
+    "p": "01900007350",
+    "d": "Tangail",
+    "a": "Madhupur",
+    "g": "ঝুমকা",
+    "t": "220"
+  },
+  {
+    "text": "Name - Obaidur\nMobile - 01600007351\nAddress - Nawabganj, Dhaka\nProduct - Water filter\nTotal - 3700 taka",
+    "n": "Obaidur",
+    "p": "01600007351",
+    "d": "Dhaka",
+    "a": "Nawabganj",
+    "g": "water filter",
+    "t": "3700"
+  },
+  {
+    "text": "Nawabganj e parcel jabe? Selim, 01500007352, helmet full face 1 ta",
+    "n": "Selim",
+    "p": "01500007352",
+    "g": "helmet full face 1",
+    "ask": ["area"]
+  },
+  {
+    "text": "Chuadanga Alamdanga. Rubaiya. Three piece code GH-77. 01300007353. cash 1580 tk",
+    "n": "Rubaiya",
+    "p": "01300007353",
+    "d": "Chuadanga",
+    "a": "Alamdanga",
+    "g": "three piece GH-77",
+    "t": "1580"
+  },
+  {
+    "text": "মিষ্টি কুমড়ার বীজ ৫ প্যাকেট আর লাউ বীজ ৩ প্যাকেট। হারুন, যশোর মণিরামপুর, ০১৪০০০০৭৩৫৪, সব মিলে ৩২০ টাকা",
+    "n": "হারুন",
+    "p": "01400007354",
+    "d": "Jashore",
+    "a": "Manirampur",
+    "g": "মিষ্টি কুমড়ার বীজ ৫ প্যাকেট লাউ বীজ ৩ প্যাকেট",
+    "t": "320"
+  },
+  {
+    "text": "Tawhid Khan\nPhone: 01700007355\nPirojpur Bhandaria\nItem: Football jersey Brazil L\nPayment: COD\nAmount: 650",
+    "n": "Tawhid Khan",
+    "p": "01700007355",
+    "d": "Pirojpur",
+    "a": "Bhandaria",
+    "g": "football jersey brazil L",
+    "t": "650"
+  },
+  {
+    "text": "Assalamu alaikum, 1 ta prayer mat maroon. Nur Mohammad, 01800007356, Feni, Parshuram. kalke pathaile bhalo hoy",
+    "n": "Nur Mohammad",
+    "p": "01800007356",
+    "d": "Feni",
+    "a": "Parshuram",
+    "g": "prayer mat maroon"
+  },
+  {
+    "text": "Vai Kotwali thana, Chattogram, Station road. Name: Bijoy Dhar. 01900007357. Guitar strings 1 set, 550 tk",
+    "n": "Bijoy Dhar",
+    "p": "01900007357",
+    "d": "Chattogram",
+    "a": "Kotwali",
+    "r": "Station road",
+    "g": "guitar strings 1 set",
+    "t": "550"
+  },
+  {
+    "text": "নাম: লাবণ্য\nফোন: ০১৬০০০০৭৩৫৮\nঠিকানা: ৪৭ আজিমপুর রোড, লালবাগ, ঢাকা\nপণ্য: জামদানি থ্রি পিস (নীল)\nটাকা: ৩৪৫০",
+    "n": "লাবণ্য",
+    "p": "01600007358",
+    "d": "Dhaka",
+    "a": "Lalbagh/Azimpur",
+    "r": "৪৭ আজিমপুর রোড",
+    "g": "জামদানি থ্রি পিস নীল",
+    "t": "3450"
+  },
+  {
+    "text": "Rongpur Pirganj. Kamal. 01500007359. sprayer 1 ta 1350 tk",
+    "n": "Kamal",
+    "p": "01500007359",
+    "d": "Rangpur",
+    "a": "Pirganj",
+    "g": "sprayer 1",
+    "t": "1350"
+  },
+  {
+    "text": "pirganj theke bolchi, Moslem. 01300007360. torch 2 ta",
+    "n": "Moslem",
+    "p": "01300007360",
+    "g": "torch 2",
+    "ask": ["area"]
+  },
+  {
+    "text": "Please deliver by Friday: Chocolate box (large) to Anika Rahman, 12 Minto Road, Ramna, Dhaka, 01400007361. I am paying, my no 01700007361",
+    "n": "Anika Rahman",
+    "p": "01400007361",
+    "d": "Dhaka",
+    "a": "Ramna",
+    "r": "12 Minto Road",
+    "g": "chocolate box large",
+    "ask": ["phone"]
+  },
+  {
+    "text": "আইডি: Rifat Hasan, ফোন: ০১৮০০০০৭৩৬২, এলাকা: শেরপুর নালিতাবাড়ী, প্রোডাক্ট: ওয়ালেট বাদামি, ৬৯০ টাকা",
+    "n": "Rifat Hasan",
+    "p": "01800007362",
+    "d": "Sherpur",
+    "a": "Nalitabari",
+    "g": "ওয়ালেট বাদামি",
+    "t": "690"
+  },
+  {
+    "text": "Sultan Mahmud, Baniachong, Hobiganj - 01900007363 - cricket ball 6 ta - 900 taka mot",
+    "n": "Sultan Mahmud",
+    "p": "01900007363",
+    "d": "Habiganj",
+    "a": "Baniachang",
+    "g": "cricket ball 6",
+    "t": "900"
+  },
+  {
+    "text": "ami Lalbag thaki. bashar no 14 Rahmatganj lane. Tanjila. 01600007364. mehedi cone 12 ta mot 480",
+    "n": "Tanjila",
+    "p": "01600007364",
+    "d": "Dhaka",
+    "a": "Lalbagh",
+    "r": "14 Rahmatganj lane",
+    "g": "mehedi cone 12",
+    "t": "480"
+  },
+  {
+    "text": "Ei duita book chai: Himu somogro ar Misir Ali. Sayeed, Kushtia Kumarkhali, 01500007365, 720 taka",
+    "n": "Sayeed",
+    "p": "01500007365",
+    "d": "Kushtia",
+    "a": "Kumarkhali",
+    "g": "himu somogro misir ali",
+    "t": "720"
+  },
+  {
+    "text": "মোছাঃ আমেনা খাতুন, সাতক্ষীরা কালিগঞ্জ, ০১৩০০০০৭৩৬৬, সেলাই মেশিনের তেল ৪ বোতল, ৩৬০ টাকা",
+    "n": "মোছাঃ আমেনা খাতুন",
+    "p": "01300007366",
+    "d": "Satkhira",
+    "a": "Kaliganj",
+    "g": "সেলাই মেশিনের তেল ৪ বোতল",
+    "t": "360",
+    "ask": ["amount"]
+  },
+  {
+    "text": "Bandarban Thanchi te delivery hoy? hole ekta trekking bag nibo. Ching Mong Marma 01400007367",
+    "n": "Ching Mong Marma",
+    "p": "01400007367",
+    "d": "Bandarban",
+    "a": "Thanchi",
+    "g": "trekking bag",
+    "ask": ["area"]
+  },
+  {
+    "text": "Name: Sharif\nAddress: Same as facebook profile\nPhone: 01700007368\nItem: Desk organizer",
+    "n": "Sharif",
+    "p": "01700007368",
+    "g": "desk organizer"
+  },
+  {
+    "text": "Rangamati, Kaptai, Barkal? na na Kaptai e. Name Sujit Chakma. 01800007369. fishing reel 1400 taka",
+    "n": "Sujit Chakma",
+    "p": "01800007369",
+    "d": "Rangamati",
+    "a": "Kaptai",
+    "g": "fishing reel",
+    "t": "1400",
+    "ask": ["area"]
+  },
+  {
+    "text": "হ্যালো ভাই, স্পিকার JBL টা কনফার্ম। মেহেরপুর মুজিবনগর। তুষার। ০১৯০০০০৭৩৭০। ১৮৫০",
+    "n": "তুষার",
+    "p": "01900007370",
+    "d": "Meherpur",
+    "a": "Mujibnagar",
+    "g": "স্পিকার JBL",
+    "t": "1850",
+    "ask": ["amount"]
+  },
+  {
+    "text": "Mohammadpur Dhaka, Nurjahan road, house 11/4. Sinthia Islam. 01600007371. face serum 30ml 1 pc 990tk",
+    "n": "Sinthia Islam",
+    "p": "01600007371",
+    "d": "Dhaka",
+    "a": "Mohammadpur",
+    "r": "Nurjahan road house 11/4",
+    "g": "face serum 30ml 1",
+    "t": "990"
+  },
+  {
+    "text": "Magura, Mohammadpur upazila. Ripa. 01500007372. hand bag 1 ta 1150 tk",
+    "n": "Ripa",
+    "p": "01500007372",
+    "d": "Magura",
+    "a": "Mohammadpur",
+    "g": "hand bag 1",
+    "t": "1150"
+  },
+  {
+    "text": "Masum Billah; 01300007373; Bagerhat, Morrelganj; honey 2 kg; 1800 taka",
+    "n": "Masum Billah",
+    "p": "01300007373",
+    "d": "Bagerhat",
+    "a": "Morrelganj",
+    "g": "honey 2 kg",
+    "t": "1800",
+    "ask": ["amount"]
+  },
+  {
+    "text": "ভাইজান, হাঁসের ডিম ১০০ টা, মোট ১৬০০ টাকা। আজগর আলী, নেত্রকোনা খালিয়াজুরী। ০১৪০০০০৭৩৭৪",
+    "n": "আজগর আলী",
+    "p": "01400007374",
+    "d": "Netrokona",
+    "a": "Khaliajuri",
+    "g": "হাঁসের ডিম ১০০",
+    "t": "1600"
+  },
+  {
+    "text": "Order pls\nKurti green XL\nPrianka Das\nChittagong Raozan\n01700007375\n1290 tk",
+    "n": "Prianka Das",
+    "p": "01700007375",
+    "d": "Chattogram",
+    "a": "Raozan",
+    "g": "kurti green XL",
+    "t": "1290"
+  },
+  {
+    "text": "nam Hasibul, phone 01800007376, address Lalmonirhat Patgram Burimari, product rain boot size 9, 850 taka",
+    "n": "Hasibul",
+    "p": "01800007376",
+    "d": "Lalmonirhat",
+    "a": "Patgram",
+    "r": "Burimari",
+    "g": "rain boot size 9",
+    "t": "850"
+  },
+  {
+    "text": "Apu stock ache? pink wala. Lamisa. Wari, Dhaka. 01900007377",
+    "n": "Lamisa",
+    "p": "01900007377",
+    "d": "Dhaka",
+    "a": "Wari",
+    "g": "pink",
+    "ask": ["product"]
+  },
+  {
+    "text": "মোঃ ইলিয়াস, মুন্সীগঞ্জ সিরাজদিখান বালুচর। ০১৬০০০০৭৩৭৮। গরুর দুধের ঘি ১ কেজি ১৪৫০ টাকা ক্যাশ",
+    "n": "মোঃ ইলিয়াস",
+    "p": "01600007378",
+    "d": "Munshiganj",
+    "a": "Sirajdikhan",
+    "r": "বালুচর",
+    "g": "গরুর দুধের ঘি ১ কেজি",
+    "t": "1450"
+  },
+  {
+    "text": "Good morning. Need 1 yoga mat purple. Deliver: Sadia Afroz, Bailey Road, Shantinagar, Dhaka. 01500007379. 1200 BDT.",
+    "n": "Sadia Afroz",
+    "p": "01500007379",
+    "d": "Dhaka",
+    "a": "Shantinagar/Ramna",
+    "r": "Bailey Road",
+    "g": "yoga mat purple",
+    "t": "1200"
+  },
+  {
+    "text": "Jewel, Gaibandha, Palashbari. mobile 0130000 7380. drill bit set 1 ta 670 tk",
+    "n": "Jewel",
+    "p": "01300007380",
+    "d": "Gaibandha",
+    "a": "Palashbari",
+    "g": "drill bit set",
+    "t": "670"
+  },
+  {
+    "text": "আমার নাম সুরাইয়া। আমার ঠিকানা ঝিনাইদহ মহেশপুর খালিশপুর বাজার। আমার নম্বর ০১৪০০০০৭৩৮১। আমি চাই ১ টা ননস্টিক তাওয়া",
+    "n": "সুরাইয়া",
+    "p": "01400007381",
+    "d": "Jhenaidah",
+    "a": "Maheshpur",
+    "r": "খালিশপুর বাজার",
+    "g": "ননস্টিক তাওয়া"
+  },
+  {
+    "text": "Polo T-shirt navy blue M size 2 ta 1100 taka\nSaif Ahmed\nKhulna Boyra, Jalil sarani\n01700007382",
+    "n": "Saif Ahmed",
+    "p": "01700007382",
+    "d": "Khulna",
+    "a": "Boyra/Sonadanga/Khalishpur",
+    "r": "Jalil sarani",
+    "g": "polo t-shirt navy blue M 2",
+    "t": "1100",
+    "ask": ["amount"]
+  },
+  {
+    "text": "Pls send catalog. Thanks. Raju 01800007383",
+    "n": "Raju",
+    "p": "01800007383"
+  },
+  {
+    "text": "Shipon\nNarsingdi\nMonohardi\n01900007384\nLungi 4 pis\nTotal 1400 tk, delivery 120 alada",
+    "n": "Shipon",
+    "p": "01900007384",
+    "d": "Narsingdi",
+    "a": "Monohardi",
+    "g": "lungi 4",
+    "t": "1400",
+    "ask": ["amount"]
+  },
+  {
+    "text": "নাম: জেসমিন আরা, পিতা: আঃ রশিদ, গ্রাম: চরমোহন, থানা: ভেদরগঞ্জ, জেলা: শরীয়তপুর, ফোন: ০১৬০০০০৭৩৮৫, পণ্য: সুতি নাইটি ২টা, মোট: ৭৮০ টাকা",
+    "n": "জেসমিন আরা",
+    "p": "01600007385",
+    "d": "Shariatpur",
+    "a": "Bhedarganj",
+    "r": "চরমোহন",
+    "g": "সুতি নাইটি ২",
+    "t": "780"
+  },
+  {
+    "text": "Hridoy Sarker 01500007386 Natore Gurudaspur baby walker red 1850",
+    "n": "Hridoy Sarker",
+    "p": "01500007386",
+    "d": "Natore",
+    "a": "Gurudaspur",
+    "g": "baby walker red",
+    "t": "1850",
+    "ask": ["amount"]
+  },
+  {
+    "text": "vai, 01300007387. Afroza. Bogra Sariakandi. shampoo bar 4 ta 100 kore",
+    "n": "Afroza",
+    "p": "01300007387",
+    "d": "Bogura",
+    "a": "Sariakandi",
+    "g": "shampoo bar 4",
+    "ask": ["amount"]
+  },
+  {
+    "text": "Shyamoli ring road, Dhaka, house 24/A, 3rd floor. Name - Ibrahim Khalil. Cell - 01400007388. UPS 650VA. Tk 4200",
+    "n": "Ibrahim Khalil",
+    "p": "01400007388",
+    "d": "Dhaka",
+    "a": "Shyamoli/Mohammadpur/Adabor",
+    "r": "ring road house 24/A 3rd floor",
+    "g": "UPS 650VA",
+    "t": "4200"
+  },
+  {
+    "text": "দাদা একটা ধুতি আর একটা পাঞ্জাবি লাগবে পূজার জন্য। প্রদীপ কুমার শীল, মৌলভীবাজার জুড়ী, ০১৭০০০০৭৩৮৯",
+    "n": "প্রদীপ কুমার শীল",
+    "p": "01700007389",
+    "d": "Moulvibazar",
+    "a": "Juri",
+    "g": "ধুতি পাঞ্জাবি"
+  },
+  {
+    "text": "Name: Labiba, Phone: 01800007390, Zilla: Rajbari, Thana: Baliakandi, House: Chairman bari, Product: Cosmetic pouch, Qty: 1, Price: 420",
+    "n": "Labiba",
+    "p": "01800007390",
+    "d": "Rajbari",
+    "a": "Baliakandi",
+    "r": "Chairman bari",
+    "g": "cosmetic pouch",
+    "t": "420"
+  },
+  {
+    "text": "Bhai ami Dhaka te office kori kintu parcel gram e jabe. Dhobaura, Mymensingh. ma receive korbe, Nurjahan Begum 01900007391. blanket 1 ta",
+    "n": "Nurjahan Begum",
+    "p": "01900007391",
+    "d": "Mymensingh",
+    "a": "Dhobaura",
+    "g": "blanket 1",
+    "ask": ["area"]
+  },
+  {
+    "text": "Sonargaon, Narayanganj, Mograpara. Khokon. 01600007392. sharee 2 ta mot 4400 tk",
+    "n": "Khokon",
+    "p": "01600007392",
+    "d": "Narayanganj",
+    "a": "Sonargaon",
+    "r": "Mograpara",
+    "g": "sharee 2",
+    "t": "4400"
+  },
+  {
+    "text": "দুইটা মগ, একটা প্লেট। রেজওয়ানা, ঢাকা ক্যান্টনমেন্ট, মাটিকাটা, ০১৫০০০০৭৩৯৩, ৮৭০ টাকা সব সহ",
+    "n": "রেজওয়ানা",
+    "p": "01500007393",
+    "d": "Dhaka",
+    "a": "Cantonment/Matikata",
+    "g": "দুইটা মগ একটা প্লেট",
+    "t": "870",
+    "r": "মাটিকাটা"
+  },
+  {
+    "text": "Kurigram Rajarhat, Emdadul 01300007394, tubewell washer 10 pis 300 taka total",
+    "n": "Emdadul",
+    "p": "01300007394",
+    "d": "Kurigram",
+    "a": "Rajarhat",
+    "g": "tubewell washer 10",
+    "t": "300"
+  },
+  {
+    "text": "name: Nishi. phone: 01400007395. address: Teknaf, Coxs Bazar. product: shell lamp. price: 1.2k",
+    "n": "Nishi",
+    "p": "01400007395",
+    "d": "Cox's Bazar",
+    "a": "Teknaf",
+    "g": "shell lamp",
+    "t": "1200"
+  },
+  {
+    "text": "আমাকে ২ টা দেন। নাম মিলন। ০১৭০০০০৭৩৯৬। পটুয়াখালী কলাপাড়া মহিপুর",
+    "n": "মিলন",
+    "p": "01700007396",
+    "d": "Patuakhali",
+    "a": "Kalapara",
+    "r": "মহিপুর"
+  },
+  {
+    "text": "Tasnuva: 01800007397: Khulshi, Chattogram: Flower vase ceramic: 1650 taka",
+    "n": "Tasnuva",
+    "p": "01800007397",
+    "d": "Chattogram",
+    "a": "Khulshi",
+    "g": "flower vase ceramic",
+    "t": "1650"
+  },
+  {
+    "text": "Rajib, Jessore Sharsha, Benapole. 01900007398. watch strap 22mm. 350 taka cod",
+    "n": "Rajib",
+    "p": "01900007398",
+    "d": "Jashore",
+    "a": "Sharsha",
+    "r": "Benapole",
+    "g": "watch strap 22mm",
+    "t": "350"
+  },
+  {
+    "text": "Bhai order confirm? Name Asad, Manikganj Harirampur, 01600007399. ghee 500gm 1 ta, 750 taka",
+    "n": "Asad",
+    "p": "01600007399",
+    "d": "Manikganj",
+    "a": "Harirampur",
+    "g": "ghee 500gm 1",
+    "t": "750"
+  }
 ]

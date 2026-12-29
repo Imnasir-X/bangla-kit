@@ -15,7 +15,7 @@ export interface Found {
 const PHONE_WORD =
   "(?:customer|alt\\w*|বিকল্প|amar|আমার|my|her|his|ওর)?\\s*(?:mobile|mob|phone|phn|ph|number|num|no|nmbr|contact|cell|tel|call|hotline|whatsapp|imo|bkash|nagad|মোবাইল|মোবাঃ?|মোবা|ফোন|নাম্বার|নম্বর|নাম্বারঃ?|নং|কন্টাক্ট|বিকাশ|হোয়াটসঅ্যাপ)";
 const BEFORE_PHONE = new RegExp(
-  `(?<![\\p{L}\\p{M}])${PHONE_WORD}(?:\\s*(?:no|num|number|নাম্বার|নম্বর|নং))?(?:\\s*(?:ta|টা|is|হলো|ache|আছে))?[\\s:ঃ=.()\\-–]*$`,
+  `(?<![\\p{L}\\p{M}])${PHONE_WORD}(?:\\s*(?:no|num|number|নাম্বার|নম্বর|নং))?(?:\\s*(?:ta|টা|is|হলো|ache|আছে))?[ঃ\\s:=.()\\-–]*$`,
   "u",
 );
 /** A second number, or one that is not for calls. */
@@ -104,7 +104,7 @@ const AMOUNT = new RegExp(
   "gu",
 );
 const TOTAL =
-  "total|with delivery|including delivery|সর্বমোট|মোট|সব মিলিয়ে|(?:shob|sob) miliye|mot|cod|cash on delivery|ক্যাশ অন(?: ডেলিভারি)?|bill|বিল|(?:সহ|soho)";
+  "total|with delivery|including delivery|সর্বমোট|মোট|সব (?:মিলিয়ে|মিলে|সহ)|(?:shob|sob) (?:miliye|mile|soho|shoho)|mot|cod|cash on delivery|ক্যাশ অন(?: ডেলিভারি)?|bill|বিল|(?:সহ|soho)";
 const DUE = "baki|বাকি|due|বকেয়া";
 const PAID =
   "(?:advance|অ্যাডভান্স|এডভান্স|অগ্রিম|ogrim)(?:\\s+paid)?|paid|(?:via\\s+)?(?:bkash|nagad|বিকাশে|বিকাশ|নগদে|নগদ)(?:\\s+(?:korsi|korechi|korlam|disi|করছি|করেছি|দিছি))?";
@@ -177,7 +177,7 @@ export function readAmount(text: string, t: string): Found {
     const label = labels[labels.length - 1];
     const gap = label ? line.slice(label.index + label[0].length) : "x";
     const next =
-      !!label && /^[\s:ঃ=.\-–]*(?:(?:hobe|is|ta|টা|with delivery|ডেলিভারি সহ)\s+)?$/.test(gap);
+      !!label && /^[ঃ\s:=.\-–]*(?:(?:hobe|is|ta|টা|with delivery|ডেলিভারি সহ)\s+)?$/.test(gap);
     const money = Boolean(mark || (after && after !== "/"));
     let value = plain(number!);
     if (unit) {
@@ -226,12 +226,13 @@ export function readAmount(text: string, t: string): Found {
       spans: [{ start, end }],
     };
   }
-  return { field: decide(found, count(rest)), spans };
+  return { field: decide(found, count(rest), t), spans };
 }
 
 function decide(
   found: { value: number; role: Role | null; said: string; flag?: string; more?: number[] }[],
   pieces: number,
+  t: string,
 ): OrderField | null {
   const of = (r: Role): typeof found => found.filter((f) => f.role === r);
   const goods = found.filter((f) => f.role === null || f.role === "price");
@@ -254,6 +255,11 @@ function decide(
   if (totals.length) {
     const last = totals[totals.length - 1]!;
     const two = new Set(values(totals)).size > 1;
+    // "Total 1400, delivery 120 extra"
+    const extra = /(?<![\p{L}\p{M}])(?:alada|extra|আলাদা|বাদে)(?![\p{L}\p{M}])/u.test(t)
+      ? of("delivery")[0]
+      : undefined;
+    if (extra && !two) return make(last, "Delivery may be separate", [last.value + extra.value]);
     return make(last, two ? "Two totals are given" : last.flag, values(totals));
   }
   const first = goods[0];
@@ -311,7 +317,7 @@ function inWords(text: string, t: string): Found | null {
 function widen(t: string, start: number, end: number): Span {
   const any = `(?:${TOTAL}|${DUE}|${PAID}|${DELIVERY}|${PRICE})`;
   const before = new RegExp(
-    `(?<![\\p{L}\\p{M}])(?:${any}[\\s:ঃ=.\\-–(]*(?:hobe\\s+|is\\s+)?)+$`,
+    `(?<![\\p{L}\\p{M}])(?:${any}[ঃ\\s:=.\\-–(]*(?:hobe\\s+|is\\s+)?)+$`,
     "u",
   ).exec(t.slice(Math.max(0, start - 60), start).replace(/^.*\n/s, ""));
   const after = new RegExp(
