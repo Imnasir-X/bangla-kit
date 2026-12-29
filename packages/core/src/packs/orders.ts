@@ -28,12 +28,12 @@ export const PRODUCT_WORDS = list(
     "phone cover case charger cable headphone headphones earphone earbuds earbud speaker powerbank mouse keyboard router laptop tripod " +
     "fan light lamp bulb blender mixer grinder cooker kettle iron oven stove pan mug bottle glass plate bowl tiffin knife trimmer shaver dryer " +
     "cream lotion serum shampoo soap facewash perfume attar lipstick kajal makeup foundation powder oil honey modhu ghee dates khejur gur tea coffee " +
-    "fish mach shutki rice chal dal chini sugar masala moshla pickle achar honey toy doll puzzle book books notebook pen diary frame clock plant seeds piece three combo set box pack kit katha " +
+    "fish mach shutki rice chal dal chini sugar masala moshla pickle achar honey power toy doll puzzle book books notebook pen diary frame clock plant seeds piece three combo set box pack kit katha " +
     "শার্ট টিশার্ট টি-শার্ট পোলো পাঞ্জাবি পাঞ্জাবী পায়জামা কুর্তি কুর্তা কামিজ সালোয়ার সেলোয়ার শাড়ি শাড়ী লেহেঙ্গা বোরকা বোরখা আবায়া হিজাব " +
     "ওড়না গাউন ফ্রক ড্রেস ব্লাউজ স্কার্ট জিন্স প্যান্ট ট্রাউজার জ্যাকেট হুডি সোয়েটার ব্লেজার কোট কটি গেঞ্জি লুঙ্গি গামছা ক্যাপ টুপি বেল্ট মোজা জুতা " +
     "স্যান্ডেল ব্যাগ পার্স ওয়ালেট মানিব্যাগ ঘড়ি আংটি কানের দুল চুড়ি নেকলেস সানগ্লাস চশমা জার্সি কম্বল চাদর পর্দা বালিশ তোয়ালে " +
     "মোবাইলের কভার চার্জার ক্যাবল হেডফোন ইয়ারফোন ইয়ারবাড স্পিকার ফ্যান লাইট বাল্ব ব্লেন্ডার মিক্সার কুকার কেটলি আয়রন প্যান মগ বোতল গ্লাস প্লেট " +
-    "বাটি ট্রিমার ক্রিম লোশন সিরাম শ্যাম্পু সাবান পারফিউম আতর লিপস্টিক কাজল তেল মধু ঘি খেজুর গুড় চা কফি মাছ শুঁটকি চাল ডাল চিনি মসলা আচার আম লিচু খেলনা পুতুল বই খাতা কলম ফ্রেম গাছ " +
+    "বাটি ট্রিমার ক্রিম লোশন সিরাম শ্যাম্পু সাবান পারফিউম আতর লিপস্টিক কাজল তেল মধু ঘি খেজুর গুড় চা কফি মাছ শুঁটকি চাল ডাল চিনি মসলা আচার আম লিচু পাওয়ার খেলনা পুতুল বই খাতা কলম ফ্রেম গাছ " +
     "থ্রি-পিস থ্রিপিস পিস সেট বক্স প্যাক প্যাকেট কাপড় ছাতা টর্চ",
 );
 
@@ -51,11 +51,11 @@ export const CHATTER = list(
     "pathaiyen pathaien patan send need want take give get buy order orders ordered confirm korben koren korte korbo korlam korun kinbo kinte please plz pls kindly " +
     "akhon ekhon aj ajke kal kalke joldi taratari druto urgent asap ache ase available stock original product item i ill i'll will would like the this that one my me for of " +
     "deliver delivery to in at is a an from with cash on cod theke thaki bolchi bolsi number mobile phone call name address thikana deben rakhen rakhben jonno moddhe " +
-    "ki kothay kobe koto dam price thanks thank you dhonnobad e te er here it its soho including whatsapp imo kisu dilam disi likhen bolen ashbe asbe pabo parcel jabe asi but abar same page apnar apnader taka tk bkash bikash nagad rocket advance paid due baki out nai nei cholbe holo ship walaikumassalam korle ager same please confirmed bolun " +
+    "ki kothay kobe koto dam price thanks thank you dhonnobad e te er here it its soho including whatsapp imo kisu dilam disi likhen bolen ashbe asbe pabo parcel jabe asi but abar same page apnar apnader taka tk bkash bikash nagad rocket advance paid due baki out nai nei cholbe holo ship walaikumassalam korle ager same please confirmed bolun check pai pay by dibo dib debo dile rekhe tai tei rong jodi jay pathano kinlam bon " +
     "ভাই ভাইয়া আপু আপা স্যার ম্যাডাম সালাম আসসালামু আলাইকুম আসসালামুআলাইকুম হ্যালো হাই আমি আমার আমাকে আমাদের এই ঐ ওই এটা ওটা এইটা ওইটা সেই যে টা টি তো না জি জ্বি হ্যাঁ আর এবং " +
     "ও তাহলে থাকলে হলে নিব নিবো নেব নেবো নিতে নিলাম নিচ্ছি লাগবে চাই চাচ্ছি দিবেন দেবেন দেন দিন দিয়েন দিয়ে দিতে পাঠান পাঠাবেন পাঠায় পাঠিয়ে অর্ডার কনফার্ম করবেন করেন করুন করতে করব " +
     "করবো করলাম কিনতে কিনব প্লিজ দয়া করে এখন আজ আজকে কাল কালকে কালকের মধ্যে তাড়াতাড়ি দ্রুত আছে স্টক প্রোডাক্ট পণ্য জন্য থেকে থাকি বলছি নাম্বার নম্বর মোবাইল ফোন কল নাম ঠিকানা " +
-    "ডেলিভারি ক্যাশ অন কি কী কোথায় কবে কত দাম ধন্যবাদ একটু রাখবেন রাখেন সহ নাম্বারে নম্বরে নাম্বারটা দিলাম দিছি আপনার পাবো টাকা বিকাশ বিকাশে নগদ নগদে রকেট অগ্রিম বাকি নাই নেই চলবে হলো আসসালাম ওয়ালাইকুম ওয়ালাইকুমুস আচ্ছা নেন আগের",
+    "ডেলিভারি ক্যাশ অন কি কী কোথায় কবে কত দাম ধন্যবাদ একটু রাখবেন রাখেন সহ নাম্বারে নম্বরে নাম্বারটা দিলাম দিছি আপনার পাবো টাকা বিকাশ বিকাশে নগদ নগদে রকেট অগ্রিম বাকি নাই নেই চলবে হলো আসসালাম ওয়ালাইকুম ওয়ালাইকুমুস আচ্ছা নেন আগের চেক পাই এখনো দিব দিবো দেব দেবো দিলে যদি যায় পাঠানো রং রঙের বোন",
 );
 
 /** Given names that are common in Bangladesh, on top of the words name matching knows. */
@@ -77,6 +77,6 @@ export const GIVEN_NAMES = (
 /** Places whose names are also ordinary words or names of people. They need support. */
 export const WEAK_PLACES = list(
   "lama ruma kalai tala madan palash bandar boda bera juri paba itna dasar manda bagha kalia hatia rampal nakla sulla tarash bhanga anwara " +
-    "kotwali gec epz oxygen goran wari kazla gacha technical ramna shyampur sadar hasan jamal khan kamalnagar palashi banani niketan boyra " +
+    "kotwali gec epz oxygen goran kazla gacha technical shyampur sadar hasan jamal khan kamalnagar banani boyra " +
     "akbar shah ali paran makhdum raipur lalmohan jalalabad shibganj mirzapur nasirabad muradpur",
 );

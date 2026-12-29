@@ -143,7 +143,10 @@ function placeAt(tokens: readonly Token[], i: number, follows: boolean): PlaceHi
       places = places.some((p) => !p.name) ? places.filter((p) => !p.name) : places;
       weight *= 2;
       weak = false;
-    } else if (VILLAGE.test(before) || ROAD.test(after)) weight *= 0.3;
+    } else if (VILLAGE.test(before) || (ROAD.test(after) && !/^\d/.test(tokens[to + 1]?.t ?? "")))
+      weight *= 0.3;
+    // "Banani road 17"
+    if (/^(?:road|rd|block|sector|house|রোড|ব্লক|সেক্টর|বাসা)$/.test(after)) weak = false;
     // Mirpur 10 and Mohakhali DOHS are in Dhaka. The other Mirpur is in Kushtia.
     if (
       /^(?:1[0-4]|[1-9]|dohs|ডিওএইচএস)$/.test(after) &&
@@ -159,11 +162,18 @@ const ordinary = ({ t }: Token): boolean =>
   CHATTER.has(t) || COLOR_WORDS.has(t) || PRODUCT_WORDS.has(t) || t.length < 3;
 
 /** Which district and place the names agree on. */
-export function chooseArea(all: readonly PlaceHit[], tokens: readonly Token[]): FoundArea | null {
+export function chooseArea(
+  all: readonly PlaceHit[],
+  tokens: readonly Token[],
+  /** Words after "address:", where an ordinary word is a place. */
+  addressed: ReadonlySet<Token>,
+): FoundArea | null {
   const inside = (h: PlaceHit, d: string): boolean => h.places.some((p) => p.district === d);
   const hits = all.filter(
     (h) =>
-      !h.weak || all.some((o) => o !== h && !o.weak && h.places.some((p) => inside(o, p.district))),
+      !h.weak ||
+      addressed.has(tokens[h.from]!) ||
+      all.some((o) => o !== h && !o.weak && h.places.some((p) => inside(o, p.district))),
   );
   if (hits.length === 0) return null;
   const scores = [...new Set(hits.flatMap((h) => h.places.map((p) => p.district)))].map((d) => {

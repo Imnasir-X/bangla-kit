@@ -98,9 +98,9 @@ export function readPhone(text: string, t: string): Found {
 }
 
 const N = "\\d{1,3}(?:,\\d{2,3})+|\\d{1,7}(?:\\.\\d{1,2})?";
-const CUR = "৳|tk\\.?|taka|টাকার|টাকা|takar|bdt|/-|/=|=/";
+const CUR = "৳|tk\\.?|takar|taka|টাকার|টাকায়|টাকা|bdt|/-|/=|=/";
 const AMOUNT = new RegExp(
-  `(?<![\\d.,/])(?:(৳|tk\\.?|taka|bdt)\\s*[:=]?\\s*)?(?<![\\d.,/-])(${N})(?:\\s*(k|hajar|hazar|হাজার|sho|shoto|শত|শো|শ)(?![\\p{L}\\p{M}])(?:\\s*(\\d{1,3})(?:\\s*(?:sho|shoto|শত|শো|শ))?(?![\\d\\p{L}]))?)?(?:\\s*(${CUR}))?(?![\\d\\p{M}])`,
+  `(?<![\\d.,/])(?:(৳|tk\\.?|taka|bdt)\\s*[:=]?\\s*)?(?<![\\d.,/-])(${N})(?:\\s*(k|hajar|hazar|হাজার|sho|shoto|শত|শো|শ)(?![\\p{L}\\p{M}])(?:\\s*(\\d{1,3})(?:\\s*(?:sho|shoto|শত|শো|শ))?(?![\\d\\p{L}]))?)?(?:\\s*(${CUR}))?(?![\\d\\p{L}\\p{M}])`,
   "gu",
 );
 const TOTAL =

@@ -79,7 +79,7 @@ const LABELS = new RegExp(
     `(${OWN}(?:product|prdct|prodact|item|প্রোডাক্ট|প্রডাক্ট|পণ্যের|পণ্য|পন্য)(?:\\s*(?:er|এর))?(?:\\s*(?:name|nam|নাম|code|কোড))?|order|অর্ডার)|` +
     `(size|সাইজ|colou?r|কালার|রং|qty|quantity|পরিমাণ|code|কোড)|` +
     `(${OWN}(?:address|adress|addres|addr|add|thikana|tikana|ঠিকানা|location|লোকেশন))|` +
-    `(${OWN}(?:name|nam|naam|নাম)|প্রাপক|গ্রাহক|receiver|recipient|(?:to|customer|কাস্টমার)(?=\\s*:))` +
+    `(${OWN}(?:name|nam|naam|নাম)(?:\\s+(?:ta|টা)\\s+(?:likhen|likhun|holo|hocche|লিখেন|লিখুন|হলো|হচ্ছে))?|প্রাপক|গ্রাহক|receiver|recipient|(?:to|customer|কাস্টমার)(?=\\s*:))` +
     `)(?![\\p{L}\\p{M}\\d])ঃ?[ \\t]*([:=\\-–]*)[ \\t]*`,
   "gu",
 );
@@ -89,7 +89,7 @@ const I_AM =
 const KINDS: readonly Label[] = ["product", "detail", "address", "name"];
 /** "product ta", "order korte chai", "nam er": the word is part of a sentence. */
 const NOT_A_LABEL =
-  /^(?:ta|ti|er|e|ki|ki[nr]|plz|pls|please|korte|korbo|korlam|korsi|confirm|dite|dibo|dilam|chai|nite|to|টা|টি|এর|এ|কি|করতে|করব|করবো|করলাম|কনফার্ম|দিতে|দিব|দিলাম|চাই)(?![\p{L}\p{M}])/u;
+  /^(?:ager|same|আগের|ta|ti|er|e|ki|ki[nr]|plz|pls|please|korte|korbo|korlam|korsi|confirm|dite|dibo|dilam|chai|nite|to|টা|টি|এর|এ|কি|করতে|করব|করবো|করলাম|কনফার্ম|দিতে|দিব|দিলাম|চাই)(?![\p{L}\p{M}])/u;
 
 const TITLES = new Set([
   ...NAME_TITLES.split(" "),
@@ -102,9 +102,10 @@ const TITLES = new Set([
   "মোছা",
   "মোসা",
 ]);
-const NAME_SOUNDS = new Set(
-  [...GIVEN_NAMES, ...NAME_CLASSES.flatMap((c) => c.forms.split(/\s+/))].map(soundKey),
-);
+const NAMES = [...GIVEN_NAMES, ...NAME_CLASSES.flatMap((c) => c.forms.split(/\s+/))];
+const NAME_WORDS = new Set(NAMES);
+/** Short ones must be spelled as in the list: by sound alone, চেক is শেখ. */
+const NAME_SOUNDS = new Set(NAMES.map(soundKey).filter((k) => k.length > 3));
 const SIZE = /^(?:xs|s|m|l|xl|xxl|xxxl|2xl|3xl)$/;
 const UNIT =
   /^(?:ta|ti|pcs?|pis|pieces?|joda|jora|sets?|box|pack|kg|gm|gram|liter|litre|ml|inch|gb|goj|টা|টি|পিস|জোড়া|সেট|বক্স|প্যাক|প্যাকেট|কেজি|গ্রাম|লিটার|মিলি|গজ|ইঞ্চি)$/;
@@ -114,6 +115,8 @@ const ASKS = /^(?:out|nai|নাই|koto|kto|কত|available|hobe|jabe|হব�
 /** "Dhakar baire delivery den?" does not say where the parcel goes. */
 const OUTSIDE_DHAKA =
   /(?<![\p{L}\p{M}])(?:(?:dhakar?|ঢাকার?)\s+(?:baire|bahire|bairey|vitore?|bhitore?|বাইরে|বাহিরে|ভিতরে|ভেতরে)|(?:inside|outside)\s+dhaka)(?![\p{L}\p{M}])/gu;
+/** Small words that belong inside the name of a thing: "alta er boxes", "mug with lid". */
+const JOINS = /^(?:er|r|এর|e|to|and|ar|আর|ও|এবং|with|in|for|of|on|to|a|mobile|phone|মোবাইল|ফোন)$/;
 const NO_DETAIL =
   /^(?:sadar|shodor|সদর|thana|থানা|upa?[zj]ill?a|উপজেলা|jela|[zj]ill?a|জেলা|dist|district|basa|bari|house|বাসা|বাড়ি|dohs)$/;
 const FROM = /^(?:theke|থেকে|thaki|থাকি|thake)$/;
@@ -138,7 +141,10 @@ export function readOrder(message: string): OrderReading {
     .replace(/\r\n?/g, "\n")
     .replace(/[\u200B-\u200F\uFE0F*_]|\p{Extended_Pictographic}/gu, " ");
   // The same length as the text, so that a place in one is the same place in the other.
-  let t = toEnglishDigits(text).replace(/[A-Z]/g, (c) => c.toLowerCase());
+  let t = toEnglishDigits(text)
+    .replace(/[A-Z]/g, (c) => c.toLowerCase())
+    // নামঃ is নাম:
+    .replace(/ঃ(?![\p{L}\p{M}])/gu, ":");
 
   t = t.replace(OUTSIDE_DHAKA, (m) => " ".repeat(m.length));
   const phone = readPhone(text, t);
@@ -155,9 +161,24 @@ export function readOrder(message: string): OrderReading {
     (h) => !tokens.slice(h.from, h.to).some((w) => named.has(w)),
   );
   const places = new Map<Token, PlaceHit>();
-  const area = chooseArea(hits, tokens);
+  const addressed = new Set(pieces.filter((p) => p.label === "address").flatMap((p) => p.words));
+  const asking = new Set(pieces.filter(isQuestion).flatMap((p) => p.words));
+  const area = chooseArea(hits, tokens, addressed);
+  if (area?.sure && area.hits.every((h) => asking.has(tokens[h.from]!)))
+    Object.assign(area, { sure: false, why: "It is only named in a question" });
   for (const h of area?.hits ?? []) for (const w of tokens.slice(h.from, h.to)) places.set(w, h);
-  for (const p of pieces) if (p.label !== "name") sort(p, draft, places);
+  pieces.forEach((p, i) => {
+    const next = pieces[i + 1];
+    // "5/A, Hatkhola road"
+    if (
+      !p.label &&
+      p.words.every((w, k) => (k === 0 ? /^\d/.test(w.t) : w.glued)) &&
+      next?.line === p.line &&
+      next.words.some((w) => isAddress(w, places))
+    )
+      p.follows = "address";
+    if (p.label !== "name") sort(p, draft, places);
+  });
 
   const cut = (words: readonly Token[]): string =>
     text.slice(words[0]!.start, end(text, words)).replace(/\s+/g, " ").trim();
@@ -198,6 +219,9 @@ interface Draft {
   /** "saree ta ki available?" may be the only place where the goods are named. */
   questions: Token[][];
 }
+
+const isQuestion = (p: Piece): boolean =>
+  p.question || p.words.some((w) => /^(?:koto|কত)$/.test(w.t));
 
 /** Cuts the message at line ends, commas, taken-out numbers and labels. */
 function split(t: string): Piece[] {
@@ -258,7 +282,8 @@ function split(t: string): Piece[] {
   return pieces;
 }
 
-const known = (w: Token): boolean => NAME_SOUNDS.has(soundKey(w.t)) || TITLES.has(w.t);
+const known = (w: Token): boolean =>
+  NAME_WORDS.has(w.t) || NAME_SOUNDS.has(soundKey(w.t)) || TITLES.has(w.t);
 const isAddress = (w: Token, places: ReadonlyMap<Token, PlaceHit>): boolean =>
   ADDRESS_WORDS.has(w.t) || places.has(w);
 /** shirt, and shirts */
@@ -271,12 +296,10 @@ function trim(words: readonly Token[], keep: (w: Token) => boolean = () => false
   let [a, b] = [0, words.length];
   const loose = (w: Token): boolean => CHATTER.has(w.t) && !keep(w);
   while (a < b && loose(words[a]!)) {
-    // "mobile cover", but not "mobile 017..."
-    if (
-      /^(?:mobile|phone|মোবাইল|ফোন)$/.test(words[a]!.t) &&
-      PRODUCT_WORDS.has(words[a + 1]?.t ?? "")
-    )
-      break;
+    // "mobile stand", but not "mobile number"
+    const next = words[a + 1];
+    if (/^(?:mobile|phone|মোবাইল|ফোন)$/.test(words[a]!.t) && next && !CHATTER.has(next.t)) break;
+    if (words[a]!.t === "টি" && next && isThing(next)) break;
     a++;
   }
   while (b > a && loose(words[b - 1]!)) {
@@ -363,11 +386,15 @@ function sort(p: Piece, draft: Draft, places: ReadonlyMap<Token, PlaceHit>): voi
       if (mine.some((w) => isThing(w))) draft.questions.push(mine);
       return;
     }
-    // "send 1 shirt to Rezwana Karim"
-    const to = words.findIndex(
-      (w, i) =>
-        w.t === "to" && words.slice(i + 1, i + 4).some(known) && !words.slice(i + 1).some(isGoods),
-    );
+    // "send 1 shirt to Rezwana Karim", "1 ta pathaien Rony": a name after the last word of the order
+    const to = words.findIndex((w, i) => {
+      const next = words.slice(i + 1);
+      if (!CHATTER.has(w.t) || i === 0 || next.length === 0 || next.length > 4) return false;
+      return (
+        next.every((x) => !isGoods(x) && !/\d/.test(x.t)) &&
+        (w.t === "to" ? next.some(known) : next.every(known))
+      );
+    });
     if (to > 0) {
       sort({ ...p, words: words.slice(0, to) }, draft, places);
       return sort({ ...p, words: words.slice(to + 1) }, draft, places);
@@ -446,7 +473,12 @@ function sortAddress(
         b++;
     }
     // "Kazir Dewri", "hospital road", "purbo para": the words in front belong to it, but a name does not.
-    if (!before.some(known) || !only) while (a > 0 && !CHATTER.has(words[a - 1]!.t)) a--;
+    if (!before.some(known) || !only) {
+      const joins = (i: number): boolean =>
+        i > 0 && /^(?:e|er|এ|এর)$/.test(words[i]!.t) && !CHATTER.has(words[i - 1]!.t);
+      // "Sher e Bangla hall"
+      while (a > 0 && (!CHATTER.has(words[a - 1]!.t) || joins(a - 1))) a--;
+    }
   }
   const mine = trim(words.slice(a, b + 1), address);
   draft.address.push({ words: mine, line: p.line });
@@ -486,11 +518,12 @@ function makeProduct(draft: Draft, cut: (w: readonly Token[]) => string): OrderF
     goods = goods.filter((g) => g.sure || isDetail(g.words));
   }
   let asked = false;
-  if (
-    !goods.some((g) =>
+  const named = goods.some(
+    (g) =>
+      /^(?:3|three|থ্রি) (?:piece|pis|pice|পিস)/.test(g.words.map((w) => w.t).join(" ")) ||
       g.words.some((w) => !COUNTED.test(w.t) && !UNIT.test(w.t) && !/^\d+$/.test(w.t)),
-    )
-  ) {
+  );
+  if (!named || (!labelled && draft.questions.length > 0 && !goods.some((g) => g.sure))) {
     if (draft.questions.length) asked = true;
     goods = draft.questions
       .map((words) => ({ words, sure: false, labelled: false, line: 0 }))
@@ -500,13 +533,27 @@ function makeProduct(draft: Draft, cut: (w: readonly Token[]) => string): OrderF
       return null;
     }
   }
-  const value = [...goods]
-    .sort((a, b) => a.words[0]!.start - b.words[0]!.start)
-    .map((g) => cut(g.words))
-    .join(", ");
+  goods = [...goods].sort((a, b) => a.words[0]!.start - b.words[0]!.start);
+  const value = goods.map((g) => tidy(g.words).map(cut).join(" ")).join(", ");
+  const said = goods.map((g) => cut(g.words)).join(", ");
   const sure = !asked && (labelled || goods.some((g) => g.sure));
   const why = asked ? "The customer only asked about it" : "Nothing says that this is the product";
-  return { value, said: value, sure, others: [], ...(sure ? {} : { why }) };
+  return { value, said, sure, others: [], ...(sure ? {} : { why }) };
+}
+
+/** "2 ta genji nibo ekta kalo" without the nibo, in runs that stand together in the message. */
+function tidy(words: readonly Token[]): Token[][] {
+  const runs: Token[][] = [[]];
+  words.forEach((w, i) => {
+    const particle = /^(?:ta|ti|টা|টি)$/.test(w.t);
+    const counted = /^\d+$/.test(words[i - 1]?.t ?? "");
+    const drop = particle
+      ? !counted && i > 0
+      : CHATTER.has(w.t) && !w.glued && i > 0 && !JOINS.test(w.t);
+    if (drop) runs.push([]);
+    else runs[runs.length - 1]!.push(w);
+  });
+  return runs.filter((run) => run.length > 0);
 }
 
 /** Only a size, a colour or a count. */

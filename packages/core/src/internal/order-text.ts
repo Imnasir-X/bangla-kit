@@ -18,8 +18,10 @@ export function tokenize(t: string): Token[] {
   let end = 0;
   for (const m of t.matchAll(WORD)) {
     const gap = t.slice(end, m.index);
+    // "500 gram" is a weight, and "gram Rampur" is a village.
+    const weight = /^(?:gram|গ্রাম)$/.test(m[0]) && /^\d+$/.test(tokens[tokens.length - 1]?.t ?? "");
     tokens.push({
-      t: m[0].replace(/ঃ+$/, ""),
+      t: weight ? "gm" : m[0].replace(/ঃ+$/, ""),
       start: m.index,
       end: m.index + m[0].length,
       glued: end > 0 && /^[/-]?$/.test(gap),

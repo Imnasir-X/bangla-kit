@@ -29,6 +29,8 @@ export type Outcome =
 
 const words = (s: string): string[] =>
   banglaSearchKey(s)
+    // "1ta" and "1 ta" are the same.
+    .replace(/(?<=\d)(?=[^\d\s])|(?<=[^\d\s])(?=\d)/gu, " ")
     .toLowerCase()
     .match(/[\p{L}\p{M}\d]+/gu) ?? [];
 const holds = (value: string, wanted: string): boolean => {
@@ -60,7 +62,8 @@ export function judge(c: Case, r: OrderReading): Record<OrderPart, Outcome> {
   const others = [c.n, c.g].filter((x): x is string => x !== undefined);
   const address = (): Outcome => {
     // Only an area is written, so the reader must say that this is not enough for a parcel.
-    if (c.r === undefined && c.d !== undefined) return r.address?.sure ? "wrong" : "asked";
+    if (c.r === undefined && (c.d !== undefined || r.address))
+      return r.address?.sure ? "wrong" : "asked";
     return one("address", c.r, (v) => holds(v, c.r!) && !others.some((o) => holds(v, o)));
   };
   return {
