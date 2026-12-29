@@ -119,7 +119,7 @@ const OUTSIDE_DHAKA =
 const JOINS =
   /^(?:note|er|r|এর|e|to|and|ar|আর|ও|এবং|with|in|for|of|on|to|a|mobile|phone|মোবাইল|ফোন)$/;
 const NO_DETAIL =
-  /^(?:sadar|shodor|সদর|thana|থানা|upa?[zj]ill?a|উপজেলা|jela|[zj]ill?a|জেলা|dist|district|basa|bari|house|বাসা|বাড়ি|dohs)$/;
+  /^(?:sadar|shodor|সদর|thana|থানা|upa?[zj]ill?a|উপজেলা|jela|[zj]ill?a|জেলা|dist|district|basa|basha|bari|house|বাসা|বাড়ি|dohs)$/;
 const FROM = /^(?:theke|থেকে|thaki|থাকি|thake)$/;
 const WHERE = /^(?:theke|থেকে|thaki|থাকি|thake|e|te|এ|তে|deliver|to|pathan|pathaien|পাঠান)$/;
 
@@ -127,8 +127,8 @@ const WHERE = /^(?:theke|থেকে|thaki|থাকি|thake|e|te|এ|তে|d
  * Read a customer's message, in Bangla, Banglish or English, and fill in the order: name, phone,
  * address, area, product and amount. It works from lists and rules, with no AI and no internet.
  *
- * It never guesses in silence: a field with `sure: false` needs a person, and `missing` lists what
- * the customer still has to be asked.
+ * A field with `sure: false` needs a person, and `missing` lists what the customer still has to be
+ * asked. A field that is sure can still be wrong: docs/orders.md says how often.
  *
  * @example
  * readOrder("nam Rakib, Savar Dhaka, 01712345678, kalo shirt XL 1 ta, 850 tk").area.value
@@ -170,10 +170,14 @@ export function readOrder(message: string): OrderReading {
   for (const h of area?.hits ?? []) for (const w of tokens.slice(h.from, h.to)) places.set(w, h);
   pieces.forEach((p, i) => {
     const next = pieces[i + 1];
-    // "5/A, Hatkhola road"
+    // "5/A, Hatkhola road" and "7/A Lake Circus, Kalabagan"
+    const number = p.words.findIndex((w, k) => k > 0 && !w.glued);
     if (
       !p.label &&
-      p.words.every((w, k) => (k === 0 ? /^\d/.test(w.t) : w.glued)) &&
+      /^\d/.test(p.words[0]!.t) &&
+      (number < 0 ||
+        (/\//.test(t.slice(p.words[0]!.start, p.words[number]!.start)) &&
+          !p.words.some(isGoods))) &&
       next?.line === p.line &&
       next.words.some((w) => isAddress(w, places))
     )

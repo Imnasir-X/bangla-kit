@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Order reader: from a customer's message to a courier entry | অর্ডার রিডার</title>
+    <meta
+      name="description"
+      content="Paste a customer's order message in Bangla, Banglish or English and get the name, phone, address, area, product and amount, ready for the courier. Nothing is uploaded. কাস্টমারের মেসেজ থেকে অর্ডার।"
+    />
+    <link rel="canonical" href="https://imnasir-x.github.io/bangla-kit/order-reader/" />
+    <meta property="og:title" content="Order reader for Facebook sellers in Bangladesh" />
+    <meta
+      property="og:description"
+      content="Paste a customer's message and get the name, phone, address and amount for the courier. Free, in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://imnasir-x.github.io/bangla-kit/order-reader/" />
+    <meta property="og:image" content="https://imnasir-x.github.io/bangla-kit/og/home.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="../site.css" />
+    <style>
+      main {
+        max-width: 640px;
+        padding-top: 32px;
+      }
+      #message {
+        font-size: 17px;
+      }
+      .field {
+        padding: 14px 0;
+        border-top: 1px solid var(--line);
+      }
+      .field:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .field label {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 15px;
+        color: var(--ink);
+      }
+      .state {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .field.sure .state {
+        color: var(--accent);
+      }
+      .field.check .state,
+      .field.empty .state {
+        color: var(--warn);
+      }
+      .field.check :is(input, textarea) {
+        border-color: var(--warn);
+      }
+      .line {
+        display: flex;
+        gap: 8px;
+        align-items: stretch;
+      }
+      .line :is(input, textarea) {
+        flex: 1;
+        min-width: 0;
+        font-size: 17px;
+      }
+      .line textarea {
+        field-sizing: content;
+      }
+      .why {
+        margin: 6px 0 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      button {
+        min-height: 44px;
+      }
+      #copy {
+        width: 100%;
+        font-size: 18px;
+        min-height: 52px;
+      }
+      :root {
+        --warn: #8f5600;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --warn: #e0a24a;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1 lang="bn">কাস্টমারের মেসেজ থেকে অর্ডার</h1>
+        <p>
+          Paste a customer's message and get the name, phone, address, product and amount for the
+          courier. The message stays on your phone: nothing is uploaded.
+        </p>
+      </header>
+
+      <section>
+        <label for="message" lang="bn">কাস্টমারের মেসেজ এখানে পেস্ট করুন</label>
+        <textarea id="message" rows="5"></textarea>
+        <div class="actions" lang="bn">
+          <button id="clear">মুছে ফেলুন</button>
+          <button class="example">উদাহরণ ১</button>
+          <button class="example">উদাহরণ ২</button>
+          <button class="example">উদাহরণ ৩</button>
+        </div>
+        <p class="notice warn" id="error" role="alert" hidden></p>
+      </section>
+
+      <section id="order" hidden>
+        <div id="fields"></div>
+        <p class="notice" id="rest" lang="bn" hidden></p>
+        <div class="actions"><button class="primary" id="copy" lang="bn">সব কপি করুন</button></div>
+        <p class="hint" id="status" role="status" lang="bn"></p>
+      </section>
+
+      <section>
+        <h2>How far to trust it</h2>
+        <p>
+          Boxes marked <span lang="bn">দেখে নিন</span> need your eyes: two phone numbers, an area
+          that is in more than one district, a price that may be for one piece. Read the phone
+          number and the address against the message before you book the parcel, also when nothing
+          is marked.
+        </p>
+        <p>
+          On 50 new messages that we wrote ourselves, no phone number came out wrong, and 6 of 300
+          boxes were wrong without a mark. It has not been measured on a real shop's inbox yet.
+          <a href="https://github.com/Imnasir-X/bangla-kit/blob/main/docs/orders.md"
+            >How it was tested, and where it fails</a
+          >
+        </p>
+      </section>
+
+      <footer>
+        <a href="../">All tools</a> · Made with
+        <a href="https://github.com/Imnasir-X/bangla-kit">bangla-kit</a>. Developers:
+        <code>readOrder()</code> in <code>bangla-kit/orders</code>
+      </footer>
+    </main>
+
+    <script type="module">
+      import { readOrder, LONGEST_ORDER } from "../lib/orders.js";
+
+      const $ = (id) => document.getElementById(id);
+      // Made up people and numbers.
+      const EXAMPLES = [
+        "vai amar nam Rakib Hasan, basa 12 road 5 sector 11 uttara dhaka. number 01700000001. kalo panjabi ta 42 size 1 ta nibo, 1250 tk cash on",
+        "নাম: সুমাইয়া আক্তার\nমোবাইল: ০১৮০০০০০০০২\nঠিকানা: কলেজ রোড, দেবিদ্বার, কুমিল্লা\nপণ্য: লাল শাড়ি ২টা\nদাম: ৯৫০ টাকা",
+        "Apu, kaliganj e pathaben. Mim, 01900000003 / 01600000003. baby frock ta. 300 advance bkash korsi, baki 650",
+      ];
+      const FIELDS = [
+        ["name", "নাম"],
+        ["phone", "ফোন", { inputmode: "tel" }],
+        ["address", "ঠিকানা"],
+        ["area", "থানা ও জেলা"],
+        ["product", "পণ্য"],
+        ["amount", "কত টাকা নেবেন", { inputmode: "numeric" }],
+      ];
+      const WHY = {
+        "Two numbers are given": "মেসেজে দুইটা নম্বর আছে",
+        "It is not said that this is the number to call": "এটা কল করার নম্বর কি না, বলা নেই",
+        "Another number is written wrong": "আরেকটা নম্বর ভুল লেখা",
+        "This number is written in a strange way": "নম্বরটা অদ্ভুতভাবে লেখা",
+        "The places are in different districts": "জায়গাগুলো আলাদা জেলায়",
+        "More than one district has a place with this name": "এই নামের জায়গা একাধিক জেলায় আছে",
+        "Two areas are named": "দুইটা এলাকার নাম আছে",
+        "No thana or upazila is named": "থানা বা উপজেলার নাম নেই",
+        "The spelling is only close to this place": "বানান পুরো মেলেনি",
+        "It is only named in a question": "শুধু প্রশ্নের মধ্যে লেখা",
+        "No house, road or village is given": "বাসা, রোড বা গ্রামের নাম নেই",
+        "The customer only asked about it": "কাস্টমার শুধু জানতে চেয়েছে",
+        "Nothing says that this is the product": "এটাই পণ্য কি না, নিশ্চিত না",
+        "Nothing says that this is the name": "এটাই নাম কি না, নিশ্চিত না",
+        "Two names are given": "দুইটা নাম আছে",
+        "Part of it is already paid": "কিছু টাকা আগে দেওয়া",
+        "Two totals are given": "দুই রকম মোট লেখা",
+        "Delivery may be separate": "ডেলিভারি চার্জ আলাদা হতে পারে",
+        "It is the price of one": "এটা একটার দাম",
+        "More than one price is given": "একাধিক দাম লেখা",
+        "It may be for one or for all": "একটার দাম, না সবগুলোর, বলা নেই",
+        "It is a question": "কাস্টমার দাম জিজ্ঞেস করেছে",
+        "It is the price of the thing, not said as the bill": "জিনিসের দাম, মোট বিল কি না বলা নেই",
+        "A number with no word such as taka": "পাশে টাকা লেখা নেই",
+      };
+      const explain = (why) => {
+        const digits = /^It has (\d+) digits, not 11$/.exec(why);
+        return digits ? `${digits[1]} সংখ্যা আছে, লাগবে ১১টা` : (WHY[why] ?? why);
+      };
+      const make = (tag, props = {}, ...children) => {
+        const el = Object.assign(document.createElement(tag), props);
+        el.append(...children);
+        return el;
+      };
+
+      const boxes = {};
+      async function copyText(text, button) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          // Inside Facebook's browser the clipboard can be closed: select, copy the old way.
+          const area = make("textarea", { value: text, readOnly: true });
+          document.body.append(area);
+          area.select();
+          document.execCommand("copy");
+          area.remove();
+        }
+        const old = button.dataset.label ?? (button.dataset.label = button.textContent);
+        button.textContent = "কপি হয়েছে";
+        setTimeout(() => (button.textContent = old), 1500);
+      }
+
+      for (const [id, label, attributes = {}] of FIELDS) {
+        const input = make(id === "address" || id === "product" ? "textarea" : "input", {
+          id: `f-${id}`,
+        });
+        if (input.rows) input.rows = 2;
+        for (const [k, v] of Object.entries(attributes)) input.setAttribute(k, v);
+        const state = make("span", { className: "state" });
+        const why = make("p", { className: "why" });
+        const options = make("div", { className: "options" });
+        const copy = make("button", {
+          type: "button",
+          textContent: "কপি",
+          ariaLabel: `কপি: ${label}`,
+        });
+        copy.addEventListener("click", () => copyText(input.value, copy));
+        const box = make(
+          "div",
+          { className: "field", lang: "bn" },
+          make("label", { htmlFor: input.id }, label, state),
+          make("div", { className: "line" }, input, copy),
+          why,
+          options,
+        );
+        const set = (kind, note = "", choices = []) => {
+          box.className = `field ${kind}`;
+          state.textContent = {
+            sure: "পেয়েছি",
+            check: "দেখে নিন",
+            empty: "পাইনি",
+            done: "ঠিক আছে",
+          }[kind];
+          why.textContent = note;
+          why.hidden = !note;
+          options.replaceChildren(...choices);
+          summary();
+        };
+        const accept = (value) => {
+          input.value = value;
+          set("done");
+        };
+        input.addEventListener("input", () => set(input.value.trim() ? "done" : "empty"));
+        boxes[id] = {
+          input,
+          open: () => /check|empty/.test(box.className),
+          fill(field) {
+            input.value = field?.value ?? "";
+            if (!field) return set("empty");
+            const note = field.why ? explain(field.why) : "";
+            if (field.value === null) return set("empty", `${field.said}: ${note}`);
+            if (field.sure) return set("sure", note);
+            const choice = (text, value) => {
+              const b = make("button", { type: "button", textContent: text });
+              b.addEventListener("click", () => accept(value));
+              return b;
+            };
+            // Four districts have a Kaliganj. An empty box cannot be copied by mistake.
+            if (id === "area" && field.others.length) input.value = "";
+            set("check", note, [
+              choice(field.others.length ? field.value : "এটাই ঠিক", field.value),
+              ...field.others.map((o) => choice(o, o)),
+            ]);
+          },
+        };
+        $("fields").append(box);
+      }
+
+      function summary() {
+        const open = FIELDS.filter(([id]) => boxes[id]?.open()).map(([, label]) => label);
+        $("status").textContent = open.length
+          ? `কপি করার আগে দেখুন: ${open.join(", ")}`
+          : "সব ঘর পূরণ হয়েছে। পাঠানোর আগে মেসেজের সাথে একবার মিলিয়ে নিন।";
+      }
+
+      function read() {
+        const text = $("message").value;
+        $("error").hidden = text.length <= LONGEST_ORDER;
+        $("error").textContent = "একবারে একটা অর্ডার দিন, পুরো চ্যাট না।";
+        $("order").hidden = !text.trim() || text.length > LONGEST_ORDER;
+        if ($("order").hidden) return;
+        const order = readOrder(text);
+        for (const [id] of FIELDS) boxes[id].fill(order[id]);
+        $("rest").hidden = order.rest.length === 0;
+        $("rest").textContent = `কোনো ঘরে বসেনি: ${order.rest.join(" / ")}`;
+      }
+      $("message").addEventListener("input", read);
+      $("clear").addEventListener("click", () => {
+        $("message").value = "";
+        read();
+        $("message").focus();
+      });
+      document.querySelectorAll(".example").forEach((b, i) =>
+        b.addEventListener("click", () => {
+          $("message").value = EXAMPLES[i];
+          read();
+        }),
+      );
+      $("copy").addEventListener("click", () =>
+        copyText(
+          FIELDS.filter(([id]) => boxes[id].input.value.trim())
+            .map(
+              ([id, label]) =>
+                `${id === "amount" ? "টাকা" : label}: ${boxes[id].input.value.trim()}`,
+            )
+            .join("\n"),
+          $("copy"),
+        ),
+      );
+      read();
+    </script>
+  </body>
+</html>

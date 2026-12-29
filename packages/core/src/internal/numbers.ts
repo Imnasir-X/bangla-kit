@@ -50,7 +50,9 @@ const UNITS: readonly (readonly [string, FigureKind])[] = [
   ...list("জিবি এমবি gb mb").map((w) => [w, "data"] as const),
 ];
 /** Words that make a small number word a count: নয়জন is nine people, নয় alone is "not". */
-export const COUNTED = list("জন জনের জনকে টি টা টির টার টায় খানা বার গুণ people customers persons");
+export const COUNTED = list(
+  "জন জনের জনকে টি টা টির টার টায় খানা বার গুণ people customers persons",
+);
 export const unitOf = (word: string | undefined): FigureKind | undefined =>
   word === undefined
     ? undefined

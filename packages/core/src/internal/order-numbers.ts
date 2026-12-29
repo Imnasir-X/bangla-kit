@@ -67,7 +67,7 @@ export function readPhone(text: string, t: string): Found {
       const old = good.find((g) => g.national === national);
       if (!old) good.push({ national, said, other: OTHER_PHONE.test(known) });
       spans.push({ start, end });
-    } else if (clean.length >= 8 && /^0?1[3-9]/.test(clean)) {
+    } else if (/^(?:01[3-9]\d{5,10}|1[3-9]\d{8})$/.test(clean)) {
       bad.push({ said, digits: clean });
       spans.push({ start, end });
     }
@@ -104,7 +104,7 @@ const AMOUNT = new RegExp(
   "gu",
 );
 const TOTAL =
-  "total|সর্বমোট|মোট|সব মিলিয়ে|(?:shob|sob) miliye|mot|cod|cash on delivery|ক্যাশ অন(?: ডেলিভারি)?|bill|বিল|(?:সহ|soho)";
+  "total|with delivery|including delivery|সর্বমোট|মোট|সব মিলিয়ে|(?:shob|sob) miliye|mot|cod|cash on delivery|ক্যাশ অন(?: ডেলিভারি)?|bill|বিল|(?:সহ|soho)";
 const DUE = "baki|বাকি|due|বকেয়া";
 const PAID =
   "(?:advance|অ্যাডভান্স|এডভান্স|অগ্রিম|ogrim)(?:\\s+paid)?|paid|(?:via\\s+)?(?:bkash|nagad|বিকাশে|বিকাশ|নগদে|নগদ)(?:\\s+(?:korsi|korechi|korlam|disi|করছি|করেছি|দিছি))?";
@@ -176,7 +176,8 @@ export function readAmount(text: string, t: string): Found {
     const labels = [...line.matchAll(LABEL)];
     const label = labels[labels.length - 1];
     const gap = label ? line.slice(label.index + label[0].length) : "x";
-    const next = !!label && /^[\s:ঃ=.\-–]*(?:hobe\s+|is\s+)?$/.test(gap);
+    const next =
+      !!label && /^[\s:ঃ=.\-–]*(?:(?:hobe|is|ta|টা|with delivery|ডেলিভারি সহ)\s+)?$/.test(gap);
     const money = Boolean(mark || (after && after !== "/"));
     let value = plain(number!);
     if (unit) {
@@ -196,11 +197,13 @@ export function readAmount(text: string, t: string): Found {
     if ((kind === null || kind === "price") && behind) kind = role(behind);
     const flag = /^\s*(?:kore|করে|each|per|প্রতি)(?![\p{L}\p{M}])/u.test(tail)
       ? "each"
-      : /^(?:takar|টাকার)$/.test(after ?? "") || /^\s*(?:er|এর)(?![\p{L}\p{M}])/u.test(tail)
-        ? PRICE_TAG
-        : /^\s*(?:na|to|তো|না|total|mot|মোট)?\s*\?/.test(tail)
-          ? "It is a question"
-          : undefined;
+      : /^\s*\+\s*(?:delivery|ডেলিভারি|charge|চার্জ)/.test(tail)
+        ? "Delivery may be separate"
+        : /^(?:takar|টাকার)$/.test(after ?? "") || /^\s*(?:er|এর)(?![\p{L}\p{M}])/u.test(tail)
+          ? PRICE_TAG
+          : /^\s*(?:na|to|তো|না|total|mot|মোট)?\s*\?/.test(tail)
+            ? "It is a question"
+            : undefined;
     const span = widen(rest, start, end);
     spans.push(span);
     found.push({ value, role: kind, said: text.slice(start, end).trim(), flag });
@@ -209,7 +212,10 @@ export function readAmount(text: string, t: string): Found {
     const words = inWords(text, t);
     if (words) return words;
     // A number alone on its line is most likely the price.
-    const alone = /(?:^|\n|\/ )[ \t]*(\d{1,2},\d{3}|\d{3,5})[ \t]*(?=\n|$)/.exec(t);
+    const alone =
+      /(?:^|\n|\/ |(?<=\d ?)(?:ta|pcs?|pis|টা|টি|পিস)[ \t])[ \t]*(\d{1,2},\d{3}|\d{3,5})[ \t]*(?=\n|$)/.exec(
+        t,
+      );
     if (!alone) return { field: null, spans };
     const start = alone.index + alone[0].indexOf(alone[1]!);
     const end = start + alone[1]!.length;

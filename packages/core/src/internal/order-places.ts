@@ -37,11 +37,13 @@ export interface FoundArea {
 const WEAK_SOUNDS = new Set([...WEAK_PLACES].map(soundKey));
 const INDEX = new Map<string, Place[]>();
 const EXACT = new Set<string>();
+/** Rupgonj is Rupganj. */
 const flat = (s: string): string =>
   s
     .normalize("NFC")
     .toLowerCase()
-    .replace(/[\s'’.-]/g, "");
+    .replace(/[\s'’.-]/g, "")
+    .replace(/go(?:n|ng)j/g, "ganj");
 
 function add(name: string, place: Place): void {
   const key = soundKey(flat(name));
@@ -205,7 +207,9 @@ export function chooseArea(
   });
   scores.sort((a, b) => b.score - a.score);
   const { d: district, clash } = scores[0]!;
-  const rivals = scores.slice(1).filter((s) => scores[0]!.score - s.score < 1);
+  const rivals = clash
+    ? scores.slice(1, 3)
+    : scores.slice(1).filter((s) => scores[0]!.score - s.score < 1);
   const own = hits.filter((h) => inside(h, district));
 
   const names = own

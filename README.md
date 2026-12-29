@@ -8,6 +8,7 @@ Bangla that computers get right: names, numbers, money, SMS and old Bijoy files.
 | Building a voice assistant, call centre or IVR | **[The voice layer](https://imnasir-x.github.io/bangla-kit/voice/)**: দেড় হাজার টাকা becomes 1500, and ৳১,২৫০ becomes words to read aloud                                                                                                   |
 | Working with chat, comments or search          | **[Banglish to Bangla](https://imnasir-x.github.io/bangla-kit/banglish/)**: taka kete nise becomes টাকা কেটে নিছে                                                                                                                            |
 | A business with customers in Bangladesh        | **[SMS campaign checker](https://imnasir-x.github.io/bangla-kit/sms-campaign/)**, **[complaint reader](https://imnasir-x.github.io/bangla-kit/customer-voice/)** and **[name matching](https://imnasir-x.github.io/bangla-kit/name-match/)** |
+| A shop that sells on Facebook                  | **[Order reader](https://imnasir-x.github.io/bangla-kit/order-reader/)**: paste a customer's message, get the name, phone, address and amount for the courier                                                                                |
 | Using an AI assistant                          | The [MCP server](packages/mcp), so it calls exact code instead of guessing at Bangla numbers                                                                                                                                                 |
 | A computer or online application shop          | **[BanglaDesk](https://imnasir-x.github.io/bangla-kit/application-desk/)**: check papers, exact age, photo size, receipts, Bijoy files. In Bangla, and it works without internet                                                             |
 
@@ -31,6 +32,7 @@ Nothing you type or open on the website is uploaded. All tools: **[imnasir-x.git
 | `bangla-kit/office`                        | Convert Bijoy Word, Excel and PowerPoint files                                            |
 | `bangla-kit/campaign`                      | Check the cost and the numbers of an SMS list                                             |
 | `bangla-kit/messages`                      | Read customer messages in Bangla, Banglish and English                                    |
+| `bangla-kit/orders`                        | Read name, phone, address, product and amount out of an order message                     |
 | `bangla-kit/guard`                         | Hide private details from an AI, and check its figures                                    |
 | `bangla-kit/exam`                          | Mark short exam answers in any school subject, and balance reactions                      |
 | `bangla-kit/papers`                        | Compare names and birth dates across a person's papers, and exact age on a date           |
@@ -178,6 +180,26 @@ report.unread; // what it did not understand, for a person to read
 ```
 
 It uses word lists and rules, not AI. On 98 new messages that we wrote ourselves, it was right 47 of the 49 times it named a problem, and found 47 of 66 problems. It has not been measured on a real operator's messages yet, so check examples before you decide anything. `TELCO_PACK` is only data: a pack for a bank, a shop or a hospital has the same shape.
+
+### Read an order out of a customer's message
+
+```ts
+import { readOrder } from "bangla-kit/orders";
+
+const order = readOrder(
+  "vai amar nam Rakib Hasan, basa 12 road 5 sector 11 uttara dhaka. number 01700000001. kalo panjabi ta 42 size 1 ta nibo, 1250 tk cash on",
+);
+order.phone; // { value: "01700000001", sure: true, others: [], ... }
+order.area.value; // "Uttara, Dhaka"
+order.amount.value; // "1250"
+
+readOrder("Mim, Kaliganj, 0170000001").area.sure; // false, four districts have a Kaliganj
+readOrder("Mim, Kaliganj, 0170000001").phone.why; // "It has 10 digits, not 11"
+```
+
+For shops that sell on Facebook and type every order into a courier's form. On 50 new messages that we wrote ourselves,
+no phone number was wrong and 6 of 300 fields were wrong without a warning. It has not been measured on a real shop's
+messages yet. [What it reads, how it was tested, and where it fails](docs/orders.md).
 
 ### Use an AI without giving away private details
 
@@ -395,6 +417,7 @@ have had. There is a matching [skill](skills/bangla-amount-check/SKILL.md) you c
 | `findNamePairs(names, other?, opts?)` / `nameKeys(name)` / `explainNameMatch(match)`                             | Same names inside a list or between two lists, keys for your own database, and the reasons in one line                                                                                                                         |
 | `checkCampaign(rows, opts)` from `bangla-kit/campaign`                                                           | Cost of an SMS list or log, wrong and repeated numbers, cheaper texts, and the templates that waste the most. It checks how a number is written, not whether it is in use                                                      |
 | `readMessages(messages, pack)` from `bangla-kit/messages`                                                        | What a list of customer messages is about, with counts, examples and what was not understood. Also `createMessageReader`, `extendPack`, `soundKey`. **Beta**                                                                   |
+| `readOrder(message)` from `bangla-kit/orders`                                                                    | Name, phone, address, area, product and amount in an order message, each with `sure`, `others` and `why`, and what is `missing`                                                                                                |
 | `hideDetails(text, opts?)`, `restoreDetails(text, found)`, `checkAnswer(source, answer)` from `bangla-kit/guard` | Take private details out before an AI sees a text, put them back after, and compare the figures in its answer with the source. **Beta**                                                                                        |
 | `checkExamAnswer(key, answer, opts?)`, `checkReaction(text)` from `bangla-kit/exam`                              | Say whether a short answer is right, wrong or for a teacher to judge, and whether a reaction is balanced. See [docs/exam.md](docs/exam.md). **Beta**                                                                           |
 | `comparePapers(kind, values)`, `readDate(text)` from `bangla-kit/papers`                                         | Compare one name or birth date across the NID, birth certificate and other papers, and mark the letters that differ. It cannot say which paper is right. **Beta**                                                              |

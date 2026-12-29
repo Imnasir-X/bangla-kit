@@ -11,7 +11,7 @@ export const CITY_AREA_ROWS: Readonly<Record<string, string>> = {
     "*Gandaria=গেন্ডারিয়া,*Gulshan=গুলশান,*Hatirjheel=হাতিরঝিল,*Hazaribagh=হাজারীবাগ,*Jatrabari=যাত্রাবাড়ী,*Kadamtali=কদমতলী," +
     "*Kafrul=কাফরুল,*Kalabagan=কলাবাগান,*Kamrangirchar=কামরাঙ্গীরচর,*Khilgaon=খিলগাঁও,*Khilkhet=খিলক্ষেত,*Kotwali=কোতোয়ালী," +
     "*Lalbagh=লালবাগ,*Mirpur=মিরপুর,*Mohammadpur=মোহাম্মদপুর,*Motijheel=মতিঝিল,*Mugda=মুগদা/মুগদাপাড়া,*New Market=নিউ মার্কেট," +
-    "*Pallabi=পল্লবী,*Paltan=পল্টন,*Ramna=রমনা,*Rampura=রামপুরা,*Rupnagar=রূপনগর,*Sabujbagh=সবুজবাগ,*Shah Ali=শাহ আলী," +
+    "*Pallabi=পল্লবী,*Paltan/Naya Paltan/Purana Paltan=পল্টন/নয়াপল্টন/পুরানা পল্টন,*Ramna=রমনা,*Rampura=রামপুরা,*Rupnagar=রূপনগর,*Sabujbagh=সবুজবাগ,*Shah Ali=শাহ আলী," +
     "*Shahbagh=শাহবাগ,*Shahjahanpur=শাহজাহানপুর,*Sher-e-Bangla Nagar=শেরেবাংলা নগর,*Shyampur=শ্যামপুর,*Sutrapur=সূত্রাপুর," +
     "*Tejgaon=তেজগাঁও,*Turag=তুরাগ,*Uttar Khan=উত্তরখান,*Uttara=উত্তরা,*Vatara=ভাটারা,*Wari=ওয়ারী,*Ashulia=আশুলিয়া," +
     "Agargaon=আগারগাঁও,Azimpur=আজিমপুর,Bakshi Bazar=বকশীবাজার,Banasree=বনশ্রী,Bangla Motor=বাংলামোটর,Baridhara=বারিধারা," +
