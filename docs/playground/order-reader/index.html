@@ -327,7 +327,8 @@
           FIELDS.filter(([id]) => boxes[id].input.value.trim())
             .map(
               ([id, label]) =>
-                `${id === "amount" ? "টাকা" : label}: ${boxes[id].input.value.trim()}`,
+                // A guess that nobody has looked at stays marked where it is pasted.
+                `${id === "amount" ? "টাকা" : label}: ${boxes[id].input.value.trim()}${boxes[id].open() ? " (দেখে নিন)" : ""}`,
             )
             .join("\n"),
           $("copy"),

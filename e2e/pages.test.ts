@@ -124,6 +124,12 @@ test("a customer's message becomes an order, and what is unclear is asked", asyn
   await expect(box("phone")).toHaveClass(/done/);
   await page.fill("#f-area", "Kaliganj, Gazipur");
   await expect(box("area")).toHaveClass(/done/);
+  // What nobody has looked at yet stays marked in the copy.
+  await page.click("#copy");
+  const copied = () => page.evaluate(() => navigator.clipboard.readText());
+  await expect.poll(copied).toMatch(/^ফোন: 01600000003$/m);
+  expect(await copied()).toMatch(/^থানা ও জেলা: Kaliganj, Gazipur$/m);
+  expect(await copied()).toMatch(/^টাকা: \d+ \(দেখে নিন\)$/m);
 
   const sideways = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(sideways).toBeLessThanOrEqual(0);
