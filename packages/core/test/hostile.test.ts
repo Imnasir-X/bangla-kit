@@ -11,6 +11,7 @@ import { banglishToBangla } from "../src/banglish.js";
 import { checkExamAnswer, checkReaction } from "../src/exam.js";
 import { hideDetails, readFigures } from "../src/guard.js";
 import { readMessages, TELCO_PACK } from "../src/messages.js";
+import { readOrder } from "../src/orders.js";
 import { fromSpeech, toSpeech } from "../src/voice.js";
 
 // One message from a stranger must not stop a server. Before this test, 20 KB of hidden characters
@@ -30,6 +31,7 @@ const RUNS: Record<string, (text: string) => unknown> = {
   "checkExamAnswer, 1,900 letters": (t) =>
     checkExamAnswer(t.slice(0, 1900), `${t.slice(0, 1900)}1`),
   "checkExamAnswer, 280 letters": (t) => checkExamAnswer(t.slice(0, 280), `${t.slice(0, 280)}x`),
+  "readOrder, 4,000 letters": (t) => readOrder(t.slice(0, 4000)),
   checkReaction: (t) => checkReaction(t.slice(0, 1900)),
 };
 const SHAPES = [

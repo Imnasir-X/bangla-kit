@@ -9,6 +9,7 @@ const PAGES = [
   "sms-calculator/",
   "sms-campaign/",
   "customer-voice/",
+  "order-reader/",
   "ai-guard/",
   "name-match/",
   "functions/",
@@ -86,4 +87,50 @@ test("a spoken sentence fills the form, and asks when a word means two things", 
   await field("Date").locator("button").nth(1).click();
   await expect(field("Date")).toHaveClass(/filled/);
   await expect(page.locator("#aloud")).toContainText("এক হাজার দুইশো পঞ্চাশ টাকা পঞ্চাশ পয়সা");
+});
+
+test("a customer's message becomes an order, and what is unclear is asked", async ({
+  page,
+  site,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 360, height: 760 });
+  await page.goto(`${site.url}order-reader/`);
+  const box = (id: string) => page.locator(".field", { has: page.locator(`#f-${id}`) });
+
+  await page.fill(
+    "#message",
+    "nam Rakib, basa 12 road 5 uttara dhaka, 01700000001, kalo panjabi 42 size, 1250 tk",
+  );
+  await expect(page.locator("#f-phone")).toHaveValue("01700000001");
+  await expect(page.locator("#f-area")).toHaveValue("Uttara, Dhaka");
+  await expect(page.locator(".field.sure")).toHaveCount(6);
+  await page.click("#copy");
+  await expect(page.locator("#copy")).toHaveText("কপি হয়েছে");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    "নাম: Rakib\nফোন: 01700000001\nঠিকানা: basa 12 road 5 uttara dhaka\n" +
+      "থানা ও জেলা: Uttara, Dhaka\nপণ্য: kalo panjabi 42 size\nটাকা: 1250",
+  );
+
+  // Two numbers, a thana in many districts, and part of the money is paid.
+  await page.locator(".example").nth(2).click();
+  await expect(box("phone")).toHaveClass(/check/);
+  await expect(box("area")).toHaveClass(/check/);
+  await expect(box("amount")).toHaveClass(/check/);
+  await expect(page.locator("#f-area")).toHaveValue("");
+  await box("phone").getByRole("button", { name: "01600000003" }).click();
+  await expect(page.locator("#f-phone")).toHaveValue("01600000003");
+  await expect(box("phone")).toHaveClass(/done/);
+  await page.fill("#f-area", "Kaliganj, Gazipur");
+  await expect(box("area")).toHaveClass(/done/);
+  // What nobody has looked at yet stays marked in the copy.
+  await page.click("#copy");
+  const copied = () => page.evaluate(() => navigator.clipboard.readText());
+  await expect.poll(copied).toMatch(/^ফোন: 01600000003$/m);
+  expect(await copied()).toMatch(/^থানা ও জেলা: Kaliganj, Gazipur$/m);
+  expect(await copied()).toMatch(/^টাকা: \d+ \(দেখে নিন\)$/m);
+
+  const sideways = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(sideways).toBeLessThanOrEqual(0);
 });

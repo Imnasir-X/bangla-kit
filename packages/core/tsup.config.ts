@@ -15,6 +15,7 @@ export default defineConfig([
       "src/exam.ts",
       "src/papers.ts",
       "src/upazilas.ts",
+      "src/orders.ts",
       "src/voice.ts",
     ],
     format: ["esm", "cjs"],

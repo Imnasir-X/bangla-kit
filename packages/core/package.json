@@ -32,6 +32,10 @@
     "docx",
     "sms",
     "name-matching",
+    "order-parser",
+    "address",
+    "ecommerce",
+    "courier",
     "deduplication"
   ],
   "type": "module",
@@ -131,6 +135,16 @@
       "require": {
         "types": "./dist/upazilas.d.cts",
         "default": "./dist/upazilas.cjs"
+      }
+    },
+    "./orders": {
+      "import": {
+        "types": "./dist/orders.d.ts",
+        "default": "./dist/orders.js"
+      },
+      "require": {
+        "types": "./dist/orders.d.cts",
+        "default": "./dist/orders.cjs"
       }
     },
     "./banglish": {
