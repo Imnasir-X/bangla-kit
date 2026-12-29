@@ -56,6 +56,8 @@ export function soundsOf(word: string): string {
       }
       i++;
     } else if (c === HASANTA && next === "ব" && !/[মবল]$/.test(s.slice(0, i))) i++;
+    // আ, ই and ও as letters of their own start a new sound: শা আলম is not সালম.
+    else if (/[অ-ঔ]/.test(c)) out += SIGNS.get(c) ?? "";
     else add(SIGNS.get(c) ?? (/\d/.test(c) ? c : ""));
   }
   return out;
@@ -76,7 +78,7 @@ near(0.5, "sh ph fh bp nm ln eo ae cj Cj td Td Rl lr io iu ao");
 
 /** What it costs to lose or add a sound. A vowel comes and goes more easily than a consonant. */
 const LOOSE: Record<string, number> = {
-  o: 0.12, i: 0.2, y: 0.2, u: 0.5, e: 0.35, A: 0.35, a: 0.35, h: 0.4, n: 0.4, N: 0.4, r: 0.6,
+  o: 0.12, i: 0.2, y: 0.2, u: 0.5, e: 0.35, A: 0.35, a: 0.35, h: 0.3, n: 0.4, N: 0.4, r: 0.6,
 }; // prettier-ignore
 /** The last vowel tells মনির from মনিরা and সাতান্ন from সাতান্নই, so it weighs more. */
 const LAST: Record<string, number> = { a: 0.55, i: 0.5, e: 0.4 };

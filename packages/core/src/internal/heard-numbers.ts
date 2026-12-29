@@ -2,6 +2,7 @@
 // Every way to read the words is tried, and a second likely value means "ask".
 
 import { WORDS_0_99 } from "../data.js";
+import { NUMBER_SPELLINGS, UNSURE_NUMBERS } from "../packs/dialect-data.js";
 import { WORD_VARIANTS } from "../variants.js";
 import { soundGap, soundsOf } from "./hearing.js";
 
@@ -36,7 +37,7 @@ const forms: Form[] = [];
 const learn = (text: string, role: Role, value: number, risky = false): void => {
   const t = nfc(text);
   const had = exact.get(t) ?? [];
-  if (had.some((f) => f.value === value && f.role === role)) return;
+  if (had.some((f) => f.role === role && (f.value === value || (risky && value !== 28)))) return;
   const form = { text: t, sounds: soundsOf(t), role, value, risky };
   exact.set(t, [...had, form]);
   forms.push(form);
@@ -70,6 +71,8 @@ const DIALECT: readonly (readonly [string, number])[] = [
   ["ফঁয়তাল্লিশ ফইতাল্লিশ হঁয়তাল্লিশ", 45],
   ["ফঞ্চাশ ফইঞ্চাশ পনচাশ হঞ্চাশ ফইনচাশ হনচাশ", 50],
   ["তেপান্ন তেপ্পান্ন", 53],
+  ["উনহত্তর উনহত্তইর উনহত্তুর", 69],
+  ["নিন্নানব্বই নিন্যানব্বই", 99],
   ["ষাইট শাইট", 60],
   ["সত্তইর সত্তুর হত্তর হত্তইর", 70],
   ["ফঁচাত্তর হঁচাত্তর", 75],
@@ -79,6 +82,7 @@ const DIALECT: readonly (readonly [string, number])[] = [
   ["নিরানব্বুই", 99],
 ];
 for (const [w, n] of DIALECT) for (const x of words(w)) learn(x, "small", n);
+for (const [n, w] of NUMBER_SPELLINGS) for (const x of words(w)) learn(x, "small", n);
 const RISKY: readonly (readonly [string, number])[] = [
   ["ছ", 6],
   ["ফাস ফাশ ফাঁস হাঁস পাস পাশ", 5],
@@ -88,15 +92,18 @@ const RISKY: readonly (readonly [string, number])[] = [
   ["আসি", 80],
 ];
 for (const [w, n] of RISKY) for (const x of words(w)) learn(x, "small", n, true);
-for (const w of words("কুড়ি কুরি")) learn(w, "score", 20);
-for (const w of words("শো শ শত শতো শও")) learn(w, "hundred", 100);
-for (const w of words("হাজার আজার হাযার আযার হাজর আজ্জার")) learn(w, "scale", 1000);
-for (const w of words("লাখ লক্ষ লাক লাক্ক")) learn(w, "scale", 100_000);
+for (const [n, w] of UNSURE_NUMBERS) for (const x of words(w)) learn(x, "small", n, true);
+// আটাশ for some and আড়াইশো for others.
+learn("আডাইশ", "small", 250);
+for (const w of words("কুড়ি কুরি খুরি খুড়ি")) learn(w, "score", 20);
+for (const w of words("শো শ শত শতো শও শোর শোয়ের সো")) learn(w, "hundred", 100);
+for (const w of words("হাজার আজার হাযার আযার হাজর আজ্জার হাজারের আজারের আজারর হাজারটা")) learn(w, "scale", 1000);
+for (const w of words("লাখ লক্ষ লাক লাক্ক লাখের লাহ")) learn(w, "scale", 100_000);
 for (const w of words("কোটি কুটি")) learn(w, "scale", 10_000_000);
 for (const w of words("দেড় দ্যাড় দেইড় দের")) learn(w, "mixed", 1.5);
 for (const w of words("আড়াই")) learn(w, "mixed", 2.5);
 for (const w of words("আধা")) learn(w, "mixed", 0.5, true);
-for (const w of words("সাড়ে")) learn(w, "part", 0.5);
+for (const w of words("সাড়ে সাইড়ে হাড়ে হারে ছাড়ে শাড়ে")) learn(w, "part", 0.5);
 for (const w of words("সোয়া সওয়া সুয়া")) learn(w, "part", 0.25);
 for (const w of words("পৌনে পোনে পনে ফৌনে ফনে ফোনে পৌণে")) learn(w, "part", -0.25);
 for (const w of words("খানেক খানিক")) learn(w, "about", 1);
@@ -116,8 +123,10 @@ for (const [w, n] of [
 ] as const)
   learn(w, "about", n);
 
-/** Above this, a repaired word is offered but not trusted. */
+/** Above this, a repaired name is offered but not trusted. */
 export const SURE = 0.35;
+/** The same for a number word. Every usual spelling is on the list, so a word that is not is a risk. */
+export const SURE_NUMBER = 0.2;
 /** Another value this close in sound is a real second choice. */
 export const RIVAL = 0.45;
 const MOST = 1;
@@ -160,7 +169,8 @@ function closest(text: string): readonly (readonly [Form, number])[] {
   // পাচ is five and nothing else, so a word that is known is not also a misheard other one.
   if (sounds.length > 1 && !out.some(([f]) => !f.risky))
     for (const f of forms) {
-      if (f.text === text || f.sounds.length < 2 || Math.abs(f.sounds.length - sounds.length) > 3) continue;
+      if (f.text === text || f.sounds.length < 2 || f.role === "hundred" || f.role === "about" || Math.abs(f.sounds.length - sounds.length) > 3) continue;
+      if (f.role === "scale" && sounds.length < 4) continue; // যার is not হাজার
       const gap = soundGap(sounds, f.sounds, most);
       if (gap <= most) out.push([f, Math.max(0.1, gap)]);
     }
@@ -177,7 +187,7 @@ export const numberGap = (text: string): number =>
 export const isNumberWord = (text: string): boolean =>
   /^\d/.test(text) || (exact.get(text)?.some((f) => !f.risky) ?? false);
 
-const TAILS = words("শো শ শত শতো শও শোর হাজার আজার লাখ কুড়ি");
+const TAILS = words("শোয়ের শোর শত শতো শও শো সো শ হাজারের হাজার আজার লাখ");
 
 /** পাচশো is পাচ and শো; দেরশ is দের and শ. Null when the word is no such pair. */
 export function splitNumber(word: string): [string, string] | null {
@@ -198,7 +208,7 @@ function arcsAt(atoms: readonly Atom[], i: number, plain: (a: Atom) => boolean):
   let spaces = 0;
   for (let j = i; j < atoms.length && j < i + 3; j++) {
     const a = atoms[j] as Atom;
-    if (j > i && a.stop) break;
+    if (j > i && (a.stop || plain(atoms[i] as Atom))) break;
     if (j > i && !a.glued) spaces++;
     text += a.text;
     if (/^\d/.test(text)) {
@@ -283,14 +293,15 @@ export function heardNumber(
         n.room = 1;
         n.small = a.value;
       } else if (a.role === "score") {
-        // তিন কুড়ি is 60. একশো কুড়ি is 120.
-        if (s.now !== null && s.room === 1 && s.small > 0 && s.small < 11 && s.now === s.small)
+        // তিন কুড়ি is 60, and তিন কুড়ি পাঁচ is 65. একশো কুড়ি is 120.
+        n.room = 1;
+        if (s.now !== null && s.room === 1 && s.small > 0 && s.small < 11 && s.now === s.small) {
           n.now = s.now * 20;
-        else if (s.now === null || s.room > 20) n.now = (s.now ?? 0) + 20 + s.part;
+          n.room = 20;
+        } else if (s.now === null || s.room > 20) n.now = (s.now ?? 0) + 20 + s.part;
         else continue;
         n.part = 0;
         n.half = false;
-        n.room = 1;
         n.small = 20;
       } else if (a.role === "mixed") {
         if (s.now !== null || s.half) continue;

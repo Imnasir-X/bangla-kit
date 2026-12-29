@@ -42,8 +42,9 @@ const ENDINGS: readonly (readonly [string, "to" | "of" | "by" | ""])[] = (
   [
     ["েরেও", "to"], ["েরেই", "to"], ["কেও", "to"], ["কেই", "to"], ["রেও", "to"], ["রেই", "to"],
     ["েরে", "to"], ["দেরকে", "to"], ["রও", "of"], ["েরও", "of"], ["কে", "to"], ["রে", "to"],
-    ["ের", "of"], ["এর", "of"], ["র", "of"], ["ক", "to"], ["োক", "to"], ["ে", "by"], ["য়", "by"],
-    ["য়ে", "by"], ["য়ের", "of"], ["ও", ""], ["ই", ""], ["রতুন", ""], ["তুন", ""], ["", ""],
+    ["ের", "of"], ["এর", "of"], ["র", "of"], ["ক", "to"], ["ে", "by"], ["য়", "by"],
+    ["য়ে", "by"], ["য়ের", "of"], ["েও", "by"], ["য়ও", "by"], ["রি", "to"], ["ির", "of"], ["ি", "by"],
+    ["োরে", "to"], ["োক", "to"], ["রা", ""], ["গো", "of"], ["ের", "of"], ["ত", ""], ["ও", ""], ["ই", ""], ["রতুন", ""], ["তুন", ""], ["", ""],
   ] as const
 ).map(([e, m]) => [e.normalize("NFC"), m] as const); // prettier-ignore
 const LOOSE_ENDINGS = new Map<string, "to" | "of">([
@@ -52,6 +53,9 @@ const LOOSE_ENDINGS = new Map<string, "to" | "of">([
   ["ক", "to"],
   ["কেই", "to"],
   ["রেই", "to"],
+  ["কেও", "to"],
+  ["রেও", "to"],
+  ["রি", "to"],
   ["এর", "of"],
   ["র", "of"],
 ]);
@@ -97,6 +101,7 @@ export class Roster {
         add(second, 0);
         add(first, 0.3);
       } else add(first, 0);
+      if (/^শাহ$/.test(first) && second) add(`শা ${second}`, 0);
       parts.slice(pair ? 2 : 1).forEach((p) => add(p, FAMILY.has(p) ? 0.4 : 0.1));
       // মিজান for মিজানুর
       for (const [tail] of [["ur"], ["ul"]] as const) {
@@ -104,6 +109,14 @@ export class Roster {
         if (s.endsWith(tail) && s.length > 4)
           this.forms.push({ id: w.id, sounds: s.slice(0, -2), text: "", base: 0.35 });
       }
+    }
+    // The way a villager says a man's name: সুমইন্না for সুমন, সোহেইল্লা for সোহেল.
+    const full = new Set(this.forms.map((f) => f.sounds));
+    for (const f of [...this.forms]) {
+      const m = /^(.*[aeou])([^aeiouA])$/.exec(f.sounds) ?? /^(.+[^aeiouA])([^aeiouA])$/.exec(f.sounds);
+      if (!m || (f.base > 0 && f.text !== "")) continue;
+      const sounds = `${m[1]}i${m[2]}a`;
+      if (!full.has(sounds)) this.forms.push({ id: f.id, sounds, text: "", base: f.base || 0.1 });
     }
   }
 
@@ -128,7 +141,9 @@ export class Roster {
       if (/\d/.test(t.text)) break;
       const loose = j > i ? LOOSE_ENDINGS.get(t.text) : undefined;
       // A plain word is not part of a name, except the family names that are also words.
-      const plain = everyday(t.text) && !FAMILY.has(t.text) && !this.texts.has(t.text);
+      const plain =
+        everyday(t.text) &&
+        !this.stems(t.text).some(([s]) => this.texts.has(s) || (j > i && FAMILY.has(s)));
       if (!loose && plain && (j === i || !best)) break;
       if (!loose && plain) break;
       const before = text;
@@ -140,7 +155,7 @@ export class Roster {
       for (const [stem, how] of cuts) {
         const sounds = soundsOf(stem);
         if (sounds.length < 2) continue;
-        const most = sounds.length < 4 ? 0.45 : Math.min(1.1, 0.19 * sounds.length);
+        const most = sounds.length < 3 ? 0 : sounds.length < 4 ? 0.45 : Math.min(1.1, 0.19 * sounds.length);
         for (const f of this.forms) {
           let cost = soundGap(sounds, f.sounds, most) + f.base;
           if (stem === f.text) cost = f.base;
@@ -174,7 +189,8 @@ export class Roster {
     // "শাহিন ও" may be the start of শাহিনুর.
     const next = tokens[i + best.length];
     if (next?.text === "ও" && best.cost <= SURE) {
-      const own = this.forms.find((f) => f.id === best.ids[0])?.sounds ?? "";
+      const said = tokens.slice(i, i + best.length).map((t) => t.text);
+      const own = soundsOf(said.join(""));
       for (const f of this.forms)
         if (f.sounds.startsWith(own + "u") && !best.ids.includes(f.id)) best.ids.push(f.id);
     }
