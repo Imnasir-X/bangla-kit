@@ -68,8 +68,8 @@ The last set, field by field:
 "Right to ask" is a field that the message leaves unclear, or a right answer that it asks you to confirm. Many of the
 addresses are there because the message only names a thana.
 
-In all three sets, every phone number it gave was a number that is in the message. Once it was sure of the right one of
-two numbers where we had marked the message as unclear, and that counts as a mistake above.
+In all three sets, every phone number it gave is in the message. In one message it was sure about the right one of two
+numbers where we had marked the message as unclear, and that counts as a mistake above.
 
 We also ran it on 900 chat lines that are not orders. That is how we learned that চাকরি sounds like Chakaria and তালা is
 a lock. A place that only sounds close is now never sure without a second place that agrees.
@@ -106,8 +106,8 @@ list.
 
 - [bangla-order-parser](https://github.com/abusamet/bangla-order-parser) (Python, MIT) also reads Bangla and Banglish
   orders. It adds payment method, colours and sizes, and writes the questions to send back. By its own guide it knows 22
-  areas and districts, and gives no field for the product. This one knows all 64 districts, the 503 upazilas and the city thanas, gives the product,
-  and says when a field is unclear.
+  areas and districts, and gives no field for the product. This one knows all 64 districts, the 503 upazilas and the
+  city thanas, gives the product, and says when a field is unclear.
 - [bd-address-parser](https://github.com/saizul/bd-address-parser) (MIT) splits an address into house, road and area.
 - [ai-bangladesh-address-parser](https://www.npmjs.com/package/ai-bangladesh-address-parser) (not open source) also
   reads only the address, and needs Python.
