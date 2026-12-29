@@ -12,7 +12,15 @@ npm install bangla-kit
 ```
 
 ```ts
-import { toWords, toTaka, formatLakh, toBanglaDate, verifyAmount } from "bangla-kit";
+import {
+  toWords,
+  toTaka,
+  formatLakh,
+  toBanglaDate,
+  verifyAmount,
+  parsePhone,
+  findDistrict,
+} from "bangla-kit";
 
 toWords(1250000); // "বারো লক্ষ পঞ্চাশ হাজার"
 toTaka(1250.5); // "এক হাজার দুই শত পঞ্চাশ টাকা পঞ্চাশ পয়সা মাত্র"
@@ -45,6 +53,23 @@ import { matchNames, optimizeSms } from "bangla-kit";
 matchNames("মোঃ রফিকুল ইসলাম", "Mohammad Rafiqul Islam").verdict; // "match"
 optimizeSms("Your bill is ৳1,250").text; // "Your bill is Tk 1,250"
 ```
+
+Read an order out of a customer's message (beta):
+
+```ts
+import { readOrder } from "bangla-kit/orders";
+
+const order = readOrder(
+  "nam Rakib, basa 12 road 5 uttara dhaka, 01700000001, kalo panjabi 42 size, 1250 tk",
+);
+order.phone.value; // "01700000001"
+order.area.value; // "Uttara, Dhaka"
+order.amount.value; // "1250"
+readOrder("Mim, Kaliganj").area.sure; // false, four districts have a Kaliganj
+```
+
+A field with `sure: false` needs a person to look. A field that is sure can still be wrong, so read the
+phone number and the address before you send a parcel.
 
 On the command line, with nothing uploaded:
 

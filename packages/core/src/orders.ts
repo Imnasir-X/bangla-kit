@@ -307,7 +307,7 @@ const isThing = (w: Token): boolean =>
 const isGoods = (w: Token): boolean => isThing(w) || COLOR_WORDS.has(w.t);
 
 /** Takes greetings and "nibo", "lagbe", "diben" off both ends. */
-function trim(words: readonly Token[], keep: (w: Token) => boolean = () => false): Token[] {
+function trim(words: readonly Token[], keep: (w: Token) => boolean): Token[] {
   let [a, b] = [0, words.length];
   const loose = (w: Token): boolean => CHATTER.has(w.t) && !keep(w);
   while (a < b && loose(words[a]!)) {

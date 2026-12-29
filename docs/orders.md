@@ -46,7 +46,8 @@ Every field also has `said`, the words of the message it came from.
 
 There are four sets of messages that we wrote with their answers and committed before the rules were changed for them.
 Each score is from the first run on that set. After a run its mistakes were fixed, so the sets pass better today, and
-only the first runs are fair.
+only the first runs are fair. The commits of [pull request 38](https://github.com/Imnasir-X/bangla-kit/pull/38/commits)
+show the order.
 
 | First run on                        | Fields | Wrong, with no warning |
 | ----------------------------------- | -----: | ---------------------: |

@@ -151,6 +151,25 @@ describe("readOrder", () => {
     expect(readOrder("একটা র‍্যাকেট লাগবে").product!.value).toContain("র‍্যাকেট");
   });
 
+  it("tells the name from the goods next to it", () => {
+    const labelled = readOrder("product: silk saree, Rakib Hasan, Savar Dhaka, 01700000001");
+    expect(labelled.name).toMatchObject({ value: "Rakib Hasan", sure: true });
+    expect(labelled.product!.value).toBe("silk saree");
+    const asked = readOrder("kalo shirt er dam koto. Rakib Hasan 01700000001");
+    expect(asked.name!.value).toBe("Rakib Hasan");
+    expect(asked.product).toMatchObject({ value: "kalo shirt", sure: false });
+    const two = readOrder("Rakib Hasan, Savar Dhaka. Sumon Ahmed, 01700000001. shirt 1 ta");
+    expect(two.name).toMatchObject({ sure: false, others: ["Rakib Hasan"] });
+    expect(readOrder("vai one shirt diben").product!.value).toBe("one shirt");
+  });
+
+  it("does not pick one of two places that sound equally close", () => {
+    const { area } = readOrder("gabtili Bogura");
+    expect(area).toMatchObject({ district: "Bogura", value: "Bogura" });
+    expect(area!.place).toBeUndefined();
+    expect(readOrder("gabtali Bogura").area!.place).toBe("Gabtali");
+  });
+
   it("refuses what is not one message", () => {
     expect(() => readOrder(5 as never)).toThrow(TypeError);
     expect(() => readOrder("a".repeat(LONGEST_ORDER + 1))).toThrow(RangeError);

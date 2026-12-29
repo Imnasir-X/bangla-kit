@@ -1,6 +1,10 @@
 # bangla-kit
 
-Bangla that computers get right: names, numbers, money, SMS and old Bijoy files. Free, open source, and it all runs on your own computer, with no account and no API key.
+> ভাই, amar order ta confirm koren. 2 ta kalo panjabi, 1250 tk
+
+People in Bangladesh write like this every day, with Bangla, Banglish and English in one message. Most software can't read it. Bangla Kit can.
+
+It is for anyone who builds software for Bangladesh or runs a business there. It turns customer messages into orders, matches names written in Bangla and in English letters, checks phone numbers and NIDs, writes taka in words, cuts the cost of SMS and converts old Bijoy files. It is free and open source. It runs on your own computer with no account and no API key.
 
 | You are                                        | Start here                                                                                                                                                                                                                                   |
 | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -197,7 +201,7 @@ readOrder("Mim, Kaliganj, 0170000001").area.sure; // false, four districts have 
 readOrder("Mim, Kaliganj, 0170000001").phone.why; // "It has 10 digits, not 11"
 ```
 
-For shops that sell on Facebook and type every order into a courier's form. On 101 new messages that we wrote ourselves,
+Needs `bangla-kit` 0.10 or newer. For shops that sell on Facebook and type every order into a courier's form. On 101 new messages that we wrote ourselves,
 no phone number was wrong and 21 of 606 fields were wrong without a warning, most of them addresses. It has not been
 measured on a real shop's messages yet. [What it reads, how it was tested, and where it fails](docs/orders.md).
 
