@@ -19,7 +19,8 @@ export function tokenize(t: string): Token[] {
   for (const m of t.matchAll(WORD)) {
     const gap = t.slice(end, m.index);
     // "500 gram" is a weight, and "gram Rampur" is a village.
-    const weight = /^(?:gram|গ্রাম)$/.test(m[0]) && /^\d+$/.test(tokens[tokens.length - 1]?.t ?? "");
+    const weight =
+      /^(?:gram|গ্রাম)$/.test(m[0]) && /^\d+$/.test(tokens[tokens.length - 1]?.t ?? "");
     // A block print is cloth, not an address.
     const last = tokens[tokens.length - 1];
     if (/^(?:print|প্রিন্ট)$/.test(m[0]) && last && /^(?:block|ব্লক)$/.test(last.t)) last.t = m[0];

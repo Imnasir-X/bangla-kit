@@ -37,7 +37,8 @@ export const CITY_AREA_ROWS: Readonly<Record<string, string>> = {
   Sylhet:
     "*Jalalabad=জালালাবাদ,*Kotwali=কোতোয়ালী,*Moglabazar=মোগলাবাজার,*Shah Paran=শাহ পরান,Amberkhana=আম্বরখানা,Shibganj=শিবগঞ্জ," +
     "Subid Bazar=সুবিদ বাজার,Tilagor=টিলাগড়,Uposhohor=উপশহর,Zindabazar=জিন্দাবাজার",
-  Barishal: "*Bandar=বন্দর,*Kaunia=কাউনিয়া,*Kotwali=কোতোয়ালী,Nathullabad=নথুল্লাবাদ,Rupatali=রূপাতলী",
+  Barishal:
+    "*Bandar=বন্দর,*Kaunia=কাউনিয়া,*Kotwali=কোতোয়ালী,Nathullabad=নথুল্লাবাদ,Rupatali=রূপাতলী",
   Gazipur:
     "*Gacha=গাছা,*Joydebpur=জয়দেবপুর,*Kashimpur=কাশিমপুর,*Konabari=কোনাবাড়ী,*Tongi=টঙ্গী,Board Bazar=বোর্ড বাজার",
   Narayanganj: "*Fatullah=ফতুল্লা,*Siddhirganj=সিদ্ধিরগঞ্জ,Chashara=চাষাঢ়া",

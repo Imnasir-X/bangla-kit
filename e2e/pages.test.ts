@@ -108,7 +108,6 @@ test("a customer's message becomes an order, and what is unclear is asked", asyn
   await expect(page.locator(".field.sure")).toHaveCount(6);
   await page.click("#copy");
   await expect(page.locator("#copy")).toHaveText("কপি হয়েছে");
-  await page.screenshot({ path: "test-results/pictures/1-read.png", fullPage: true });
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     "নাম: Rakib\nফোন: 01700000001\nঠিকানা: basa 12 road 5 uttara dhaka\n" +
       "থানা ও জেলা: Uttara, Dhaka\nপণ্য: kalo panjabi 42 size\nটাকা: 1250",
@@ -120,13 +119,11 @@ test("a customer's message becomes an order, and what is unclear is asked", asyn
   await expect(box("area")).toHaveClass(/check/);
   await expect(box("amount")).toHaveClass(/check/);
   await expect(page.locator("#f-area")).toHaveValue("");
-  await page.screenshot({ path: "test-results/pictures/2-warnings.png", fullPage: true });
   await box("phone").getByRole("button", { name: "01600000003" }).click();
   await expect(page.locator("#f-phone")).toHaveValue("01600000003");
   await expect(box("phone")).toHaveClass(/done/);
   await page.fill("#f-area", "Kaliganj, Gazipur");
   await expect(box("area")).toHaveClass(/done/);
-  await page.screenshot({ path: "test-results/pictures/3-edited.png", fullPage: true });
 
   const sideways = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(sideways).toBeLessThanOrEqual(0);
