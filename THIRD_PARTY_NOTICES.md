@@ -32,6 +32,14 @@ OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWA
 The accuracy of name matching was measured with labels from [Wikidata](https://www.wikidata.org),
 released under CC0. That data is not included in this repository or in any package.
 
+## Vashantor and ANCHOLIK-NER
+
+`packages/core/data/dialect-words.tsv` has single words from
+[Vashantor](https://doi.org/10.17632/bj5jgk878b) and
+[ANCHOLIK-NER](https://zenodo.org/records/17806539), both under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were picked, given a meaning and merged
+with our own list. The `source` column says which. No sentence was copied.
+
 ## Dakshina, Bangla Wikipedia, wordfreq and others
 
 `packages/banglish/model.bin.gz` is made from the

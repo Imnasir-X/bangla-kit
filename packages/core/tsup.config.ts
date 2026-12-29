@@ -23,8 +23,8 @@ export default defineConfig([
   },
   {
     ...shared,
-    // On its own, with its word list as plain letters: escaped, it is twice the size.
-    entry: ["src/banglish.ts"],
+    // On their own, with their word lists as plain letters: escaped, it is twice the size.
+    entry: ["src/banglish.ts", "src/factory.ts"],
     format: ["esm", "cjs"],
     dts: true,
     esbuildOptions: (o) => {

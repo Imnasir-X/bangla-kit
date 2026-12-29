@@ -1,0 +1,157 @@
+# Factory mode: what a factory owner said, as entries
+
+The owner of a small garment factory says one line into a phone, and a speech recogniser writes it down with mistakes.
+`readFactory` turns that text into entries: who, how much, how many. When something is not clear, it asks.
+
+```ts
+import { readFactory } from "bangla-kit/factory";
+
+const workers = [
+  { id: "w1", name: "মোঃ রহিম উদ্দিন" },
+  { id: "w2", name: "শেফালি আক্তার" },
+];
+
+const r = readFactory("শেফালিরে দের হাজার টেকা এডভান্স দিছি", { workers });
+r.entries[0].kind; // "advance"
+r.entries[0].worker; // { id: "w2", name: "শেফালি আক্তার", heard: "শেফালিরে", sure: true, others: [] }
+r.entries[0].amount; // { value: 1500, heard: "দের হাজার টেকা", sure: true, fixed: false, others: [] }
+r.questions; // []
+
+const q = readFactory("রহিমকে সার্ভে তিন হাজার টাকা দিছি", { workers });
+q.sure; // false, because সার্ভে may be a misheard সাড়ে
+q.questions[0].text; // "৩,৫০০ টাকা, ঠিক তো?"
+```
+
+**[Try it with your own voice or text](https://imnasir-x.github.io/bangla-kit/factory-voice/)** on a phone. Nothing you
+type is uploaded.
+
+It works from lists and rules. There is no AI in it, no key and no internet, so the same text always gives the same
+answer. It does not listen: use it after any speech recogniser.
+
+## What it reads
+
+| Kind       | Said                                  | You get                      |
+| ---------- | ------------------------------------- | ---------------------------- |
+| `advance`  | জসিমরে দুই হাজার টাকা হাওলাত দিছি      | Worker, 2000                 |
+| `wage`     | শেফালির বেতন সাড়ে আট হাজার দিয়ে দিলাম | Worker, 8500                 |
+| `paid`     | রহিমকে পাঁচশো টাকা দিলাম               | Worker, 500, no reason said  |
+| `pieces`   | রহিম দুইশো পিস কলার করছে, পাঁচ টাকা করে | Worker, 200, rate 5          |
+| `overtime` | জসিম আড়াই ঘণ্টা ওভারটাইম করছে          | Worker, 2.5 hours            |
+| `absent`   | জসিম আজকে আসে নাই                     | Worker                       |
+| `present`  | সবাই আসছে জসিম বাদে                   | Everyone, and জসিম as absent |
+| `expense`  | সুতা কিনছি বারোশো টাকার                | 1200, for সুতা                |
+| `received` | পার্টি পঞ্চাশ হাজার টাকা দিছে           | 50000                        |
+
+It knows about 7,000 spellings of regional and everyday words, for ten areas: Chattogram, Noakhali, Cumilla, Sylhet,
+Mymensingh, Barishal, Faridpur, Khulna, Rangpur, and Rajshahi with Pabna. আজকে alone has 15.
+
+## When it asks
+
+Saving a wrong amount is worse than one more question, so these are never sure:
+
+- **A strange word beside the number.** সার্ভে তিন হাজার may be 3,500, and সাতশো আশিক may be 780.
+- **Two numbers that sound the same.** ছয় হাজার তিন is 6,003 or 6,300. ষাটশো is a misheard সাতশো. হাসশো is 500 in one
+  area and 700 in the next.
+- **A lost শো.** Few people pay 33 taka, and তেত্রিশশো is 3,300.
+- **A range.** তিন চারশো gives `value: 300, to: 400`.
+- **Two workers.** করিম is asked when two workers are called Karim. A name is only ever matched to your list.
+- **Not normal.** Pass what is normal in this factory, and an amount outside it is asked about, never changed:
+  `readFactory(text, { workers, normal: { advance: [200, 10000] } })`.
+- **A word with no place.** If a part of the line may hold a fact that was not understood, `questions` has one about the
+  whole line. `unknown` has the words that are on no list.
+
+`questions` is ready to show: a sentence in Bangla, and `choices` for buttons.
+
+You can also give it two texts of the same recording, from two recognisers. Where they differ, it asks:
+`readFactory([first, second], { workers })`.
+
+**Money still needs the owner's yes, also when `sure` is true.** Show the entry in full before you save it. The scores
+below say why.
+
+## How it was tested
+
+We wrote 1,610 lines with their answers. 360 were used to build it. The other 1,250 were kept apart, and each set is fair
+only on its first run, before we looked at its mistakes. All three first runs, against version 0.9.0, which finds
+numbers with `fromSpeech` and knows no names:
+
+| First run                              | Numbers | Right and sure |    Asked | Wrong, nothing asked | 0.9.0 right | 0.9.0 wrong, nothing said |
+| -------------------------------------- | ------: | -------------: | -------: | -------------------: | ----------: | ------------------------: |
+| 600 lines, on the first version        |     626 |      549 (88%) | 70 (11%) |             7 (1.1%) |         47% |                       14% |
+| 400 harder lines, after those fixes    |     427 |      351 (82%) | 69 (16%) |             7 (1.6%) |         50% |                       14% |
+| 250 lines, after those fixes, the last |     246 |      221 (90%) |  21 (9%) |             4 (1.6%) |         63% |                       12% |
+
+A line holds more than a number: the worker and the kind must be right too. Whole lines, first runs:
+
+| First run | Lines | Right, nothing asked |     Asked | Wrong, nothing asked |
+| --------- | ----: | -------------------: | --------: | -------------------: |
+| 600 lines |   600 |            420 (70%) | 165 (28%) |            15 (2.5%) |
+| 400 lines |   400 |            246 (62%) | 139 (35%) |            15 (3.8%) |
+| 250 lines |   250 |            165 (66%) |  72 (29%) |            13 (5.2%) |
+
+By area, second and third run together:
+
+| Area               | Lines | Right, nothing asked | Asked | Wrong, nothing asked |
+| ------------------ | ----: | -------------------: | ----: | -------------------: |
+| Standard Bangla    |   210 |                  134 |    63 |                   13 |
+| Dhaka              |   140 |                   76 |    56 |                    8 |
+| Chattogram         |    30 |                   21 |     9 |                    0 |
+| Noakhali           |    30 |                   23 |     6 |                    1 |
+| Cumilla            |    30 |                   21 |     8 |                    1 |
+| Sylhet             |    30 |                   21 |     9 |                    0 |
+| Mymensingh         |    30 |                   19 |    11 |                    0 |
+| Barishal           |    30 |                   19 |     9 |                    2 |
+| Faridpur           |    30 |                   19 |    10 |                    1 |
+| Khulna             |    30 |                   19 |    11 |                    0 |
+| Rangpur            |    30 |                   21 |     7 |                    2 |
+| Rajshahi and Pabna |    30 |                   18 |    12 |                    0 |
+
+The 30 lines of one area are too few to rank the areas. The first two runs used a word list that was about 900 rows
+longer. Those rows came from datasets whose licence we could not confirm, so they were taken out.
+
+### After a real speech model
+
+Those lines were typed, with the kind of mistakes a recogniser makes. We also spoke the last 250 with two computer
+voices, one of them again with sewing floor noise, and a small open model (Vosk Bangla, 2026-02) wrote down what it
+heard. That is 750 recordings, first run:
+
+|                      | `readFactory` | 0.9.0 |
+| -------------------- | ------------: | ----: |
+| Numbers right        |           39% |   49% |
+| Asked, or no answer  |           56% |   39% |
+| Wrong, nothing asked |          5.0% | 12.6% |
+
+So behind a small model it is safer, and it asks on 4 of 5 lines. That is too often for daily use. The model often lost
+the word itself: নয় হাজার was written as দুই হাজার, and no rule can see that. A better recogniser, or two of them, matters
+more than more rules.
+
+## What this does not show
+
+- **No real owner's voice was used.** The voices were made by a computer, and they speak dialect badly.
+- **An AI model wrote the lines and the rules.** No line comes from a real factory, and no speaker of these dialects has
+  checked the lines or the word list. About three of four spellings in the list are from our own knowledge and not from
+  a source.
+- **The lines were not committed before their first run**, so you have our word for the order.
+
+If you speak one of these dialects, a word or a line that comes out wrong is the most useful thing you can send:
+[open an issue](https://github.com/Imnasir-X/bangla-kit/issues). Change the names first.
+
+## Where it fails
+
+- Two or three facts with small talk between them. It then asks about the whole line, or misses the worker of the last
+  one.
+- "Karim made two less than Rahim". It asks.
+- A name that is one letter away from another name on your list. Give the worker a second name: `{ id, name, aka }`.
+- Banglish. Names and digits work, most other words do not.
+
+## The word list
+
+`packages/core/data/dialect-words.tsv` has every spelling with its meaning, areas and where it comes from:
+
+- `own`: written from general knowledge, not from a source.
+- `page`: seen on a public page about that dialect. Only the word was taken.
+- `wikipedia`: seen on Wikipedia.
+- [Vashantor](https://doi.org/10.17632/bj5jgk878b) and [ANCHOLIK-NER](https://zenodo.org/records/17806539): single words
+  from two datasets under CC BY 4.0.
+
+After a change, run `node scripts/build-dialect-words.mjs`. The lines and how they are judged are in
+[packages/core/test/factory](../packages/core/test/factory).

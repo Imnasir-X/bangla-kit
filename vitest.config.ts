@@ -11,6 +11,7 @@ export default defineConfig({
       "bangla-kit/upazilas": new URL("./packages/core/src/upazilas.ts", import.meta.url).pathname,
       "bangla-kit/orders": new URL("./packages/core/src/orders.ts", import.meta.url).pathname,
       "bangla-kit/office": new URL("./packages/core/src/office.ts", import.meta.url).pathname,
+      "bangla-kit/factory": new URL("./packages/core/src/factory.ts", import.meta.url).pathname,
       "bangla-kit/voice": new URL("./packages/core/src/voice.ts", import.meta.url).pathname,
       "bangla-kit/banglish": new URL("./packages/core/src/banglish.ts", import.meta.url).pathname,
       "bangla-kit-banglish": new URL("./packages/banglish/src/index.ts", import.meta.url).pathname,

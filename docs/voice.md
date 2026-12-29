@@ -18,15 +18,15 @@ no internet, so the same words always give the same answer.
 
 ## What it reads
 
-| Kind                  | Said                                                              | Value               |
-| --------------------- | ----------------------------------------------------------------- | ------------------- |
-| money                 | দেড় হাজার টাকা, সোয়া লাখ টাকা, বারো টাকা পঞ্চাশ পয়সা           | 1500, 125000, 12.50 |
-| a range               | চার পাঁচ হাজার টাকা                                               | value 4000, to 5000 |
+| Kind                  | Said                                                       | Value               |
+| --------------------- | ---------------------------------------------------------- | ------------------- |
+| money                 | দেড় হাজার টাকা, সোয়া লাখ টাকা, বারো টাকা পঞ্চাশ পয়সা        | 1500, 125000, 12.50 |
+| a range               | চার পাঁচ হাজার টাকা                                         | value 4000, to 5000 |
 | phone                 | শূন্য এক সাত ডাবল এক বাইশ তেত্রিশ চুয়াল্লিশ, or জিরো ওয়ান সেভেন | 01711223344         |
-| code                  | ওটিপি চার পাঁচ ছয় সাত                                            | 4567                |
-| date                  | ষোলোই ডিসেম্বর, পয়লা বৈশাখ, আগামী রবিবার, তিন দিন পরে            | YYYY-MM-DD          |
-| time                  | সাড়ে দশটা, পৌনে একটা, চারটা বাজতে দশ মিনিট                       | 24-hour HH:MM       |
-| percent, year, number | পনেরো শতাংশ, উনিশশো একাত্তর সাল, পাঁচ জিবি                        | 15, 1971, 5         |
+| code                  | ওটিপি চার পাঁচ ছয় সাত                                       | 4567                |
+| date                  | ষোলোই ডিসেম্বর, পয়লা বৈশাখ, আগামী রবিবার, তিন দিন পরে       | YYYY-MM-DD          |
+| time                  | সাড়ে দশটা, পৌনে একটা, চারটা বাজতে দশ মিনিট                 | 24-hour HH:MM       |
+| percent, year, number | পনেরো শতাংশ, উনিশশো একাত্তর সাল, পাঁচ জিবি                   | 15, 1971, 5         |
 
 ## When it is not sure
 
@@ -37,6 +37,7 @@ Check `sure` before you act. When it is false, ask the person, and offer what is
 - চারটায় with no সকাল or বিকাল is one of two times.
 - একুশে ফেব্রুয়ারি with no year is the next one or the last one.
 - আজ রাত একটায় is already tomorrow on a calendar.
+- দের হাজার, সারে তিন হাজার and সাত হাজার আষ্টশো have a misheard word beside the number. The likely amount is in `others`.
 
 কয়েক হাজার টাকা and হাজার হাজার টাকা give no value, because no exact amount was said.
 
@@ -51,7 +52,7 @@ Check `sure` before you act. When it is false, ask the person, and offer what is
   বারবার is not twelve times and দুই মেয়ে is not 2 May.
 
 We made the sentences ourselves, and nobody has tested it on recorded calls yet. A real recogniser also mishears words,
-and this cannot repair that.
+and this cannot repair that. For the owner of a garment factory, [factory mode](factory.md) does more of it.
 
 ## Where it fails
 

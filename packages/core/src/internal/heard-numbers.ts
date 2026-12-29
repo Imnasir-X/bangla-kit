@@ -44,8 +44,7 @@ const learn = (text: string, role: Role, value: number, risky = false): void => 
 };
 
 WORDS_0_99.forEach((w, n) => learn(w, "small", n));
-for (const [w, n] of Object.entries(WORD_VARIANTS))
-  if (nfc(w) !== nfc("কুড়ি")) learn(w, "small", n);
+for (const [w, n] of Object.entries(WORD_VARIANTS)) if (nfc(w) !== nfc("কুড়ি")) learn(w, "small", n);
 const DIALECT: readonly (readonly [string, number])[] = [
   ["এ্যাক অ্যাক", 1],
   ["দু দুইয়্যান", 2],
@@ -97,7 +96,18 @@ const RISKY: readonly (readonly [string, number])[] = [
 for (const [w, n] of RISKY) for (const x of words(w)) learn(x, "small", n, true);
 for (const [n, w] of UNSURE_NUMBERS) for (const x of words(w)) learn(x, "small", n, true);
 // হাস শ is 500 in one area and 700 in the next, and আঠাশি is 88 or a misheard 28.
-for (const [w, n] of [["হাস", 5], ["হাস", 7], ["হাশ", 5], ["হাশ", 7], ["হাছ", 5], ["হাছ", 7], ["আঠাশি", 88], ["আঠাশি", 28], ["আঠাসি", 88], ["আঠাসি", 28]] as const) {
+for (const [w, n] of [
+  ["হাস", 5],
+  ["হাস", 7],
+  ["হাশ", 5],
+  ["হাশ", 7],
+  ["হাছ", 5],
+  ["হাছ", 7],
+  ["আঠাশি", 88],
+  ["আঠাশি", 28],
+  ["আঠাসি", 88],
+  ["আঠাসি", 28],
+] as const) {
   const form: Form = { text: w, sounds: soundsOf(w), role: "small", value: n, risky: true };
   exact.set(w, [...(exact.get(w) ?? []).filter((f) => f.value !== n), form]);
 }
@@ -105,7 +115,8 @@ for (const [w, n] of [["হাস", 5], ["হাস", 7], ["হাশ", 5], ["�
 learn("আডাইশ", "small", 250);
 for (const w of words("কুড়ি কুরি খুরি খুড়ি")) learn(w, "score", 20);
 for (const w of words("শো শোই শ শত শতো শও শোর শোয়ের সো")) learn(w, "hundred", 100);
-for (const w of words("হাজার আজার হাযার আযার হাজর আজ্জার হাজারের আজারের আজারর হাজারটা")) learn(w, "scale", 1000);
+for (const w of words("হাজার আজার হাযার আযার হাজর আজ্জার হাজারের আজারের আজারর হাজারটা"))
+  learn(w, "scale", 1000);
 for (const w of words("লাখ লক্ষ লাক লাক্ক লাখের লাহ")) learn(w, "scale", 100_000);
 for (const w of words("কোটি কুটি")) learn(w, "scale", 10_000_000);
 for (const w of words("দেড় দ্যাড় দেইড় দের")) learn(w, "mixed", 1.5);
@@ -177,7 +188,14 @@ function closest(text: string): readonly (readonly [Form, number])[] {
   // পাচ is five and nothing else, so a word that is known is not also a misheard other one.
   if (sounds.length > 1 && !out.some(([f]) => !f.risky))
     for (const f of forms) {
-      if (f.text === text || f.sounds.length < 2 || f.role === "hundred" || f.role === "about" || Math.abs(f.sounds.length - sounds.length) > 3) continue;
+      if (
+        f.text === text ||
+        f.sounds.length < 2 ||
+        f.role === "hundred" ||
+        f.role === "about" ||
+        Math.abs(f.sounds.length - sounds.length) > 3
+      )
+        continue;
       if (f.role === "scale" && sounds.length < 4) continue; // যার is not হাজার
       const gap = soundGap(sounds, f.sounds, most);
       if (gap <= most) out.push([f, Math.max(0.1, gap)]);
@@ -229,7 +247,10 @@ function arcsAt(atoms: readonly Atom[], i: number, plain: (a: Atom) => boolean):
     }
     // উন আশি is one word written as two. দুই শো is two words.
     if (j > i && isNumberWord(a.text)) {
-      if (isNumberWord((atoms[i] as Atom).text) || exact.get(a.text)?.some((f) => f.role !== "small"))
+      if (
+        isNumberWord((atoms[i] as Atom).text) ||
+        exact.get(a.text)?.some((f) => f.role !== "small")
+      )
         break;
     }
     // আট আর হাজার may be আঠারো হাজার, or eight and a thousand.
@@ -308,7 +329,11 @@ export function heardNumber(
       } else if (a.role === "score") {
         // তিন কুড়ি is 60, and তিন কুড়ি পাঁচ is 65. একশো কুড়ি is 120.
         n.room = 1;
-        if (s.now !== null && s.room === 1 && ((s.small > 0 && s.small < 11 && s.now === s.small) || s.now === 1.5 || s.now === 2.5)) {
+        if (
+          s.now !== null &&
+          s.room === 1 &&
+          ((s.small > 0 && s.small < 11 && s.now === s.small) || s.now === 1.5 || s.now === 2.5)
+        ) {
           n.now = s.now * 20;
           n.room = 20;
         } else if (s.now === null || s.room > 20) n.now = (s.now ?? 0) + 20 + s.part;
@@ -327,7 +352,13 @@ export function heardNumber(
         n.half = true;
       } else if (a.role === "hundred") {
         if (s.now !== null && s.now >= 100) continue;
-        if (s.hundreds || s.room === 100 || (s.now === null && s.last) || (s.half && a.value === 0.5)) continue;
+        if (
+          s.hundreds ||
+          s.room === 100 ||
+          (s.now === null && s.last) ||
+          (s.half && a.value === 0.5)
+        )
+          continue;
         if (s.half && s.part === 0.5) continue;
         n.now = (s.now ?? 1 + s.part) * 100;
         if (s.last && n.now >= s.last) continue;

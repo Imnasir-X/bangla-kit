@@ -12,10 +12,22 @@ const read = (s: string): string[] =>
 const one = (s: string) => fromSpeech(s, { today }).values[0]!;
 
 describe("fromSpeech", () => {
+  it.each([
+    ["দের হাজার টাকা", "1000", "1500"],
+    ["সারে তিন হাজার টাকা", "3000", "3500"],
+    ["পুনে দুই লাখ টাকা", "200000", "175000"],
+    ["সাত হাজার আষ্টশো টাকা", "7000", "7800"],
+    ["দুই হাজার নশো", "2000", "2900"],
+  ])("is not sure about a misheard word beside a number: %s", (said, value, other) =>
+    expect(one(said)).toMatchObject({ value, sure: false, others: [other] }),
+  );
+  it("stays sure when that word belongs to something else", () => {
+    expect(one("শ্রমিক দের দশ হাজার টাকা")).toMatchObject({ value: "10000", sure: true });
+    expect(one("দেড় হাজার টাকা")).toMatchObject({ value: "1500", sure: true });
+  });
+
   it("gives the text with digits, and the exact values", () => {
-    expect(
-      fromSpeech("রহিমকে দেড় হাজার টাকা পাঠাও আগামী রবিবার বিকাল চারটায়", { today }),
-    ).toEqual({
+    expect(fromSpeech("রহিমকে দেড় হাজার টাকা পাঠাও আগামী রবিবার বিকাল চারটায়", { today })).toEqual({
       text: "রহিমকে ১,৫০০ টাকা পাঠাও আগামী রবিবার বিকাল ৪টায়",
       values: [
         { kind: "money", said: "দেড় হাজার টাকা", value: "1500", sure: true, others: [] },
@@ -125,10 +137,7 @@ describe("toSpeech", () => {
     ["March 26, 1971, জুলাই ১৯০০", "ছাব্বিশে মার্চ উনিশশো একাত্তর, জুলাই উনিশশো"],
     ["বিকাল ৪:৩০ এ, 16:20-এ", "বিকাল সাড়ে চারটায়, বিকাল চারটা বিশ মিনিটে"],
     ["12:45 am, 1:30 pm, 2:30, 25:10", "রাত পৌনে একটা, দুপুর দেড়টা, আড়াইটা, পঁচিশ:দশ"],
-    [
-      "৫-৭ দিন, ১০-১৫% ছাড়, ৯.৫%",
-      "পাঁচ থেকে সাত দিন, দশ থেকে পনেরো শতাংশ ছাড়, নয় দশমিক পাঁচ শতাংশ",
-    ],
+    ["৫-৭ দিন, ১০-১৫% ছাড়, ৯.৫%", "পাঁচ থেকে সাত দিন, দশ থেকে পনেরো শতাংশ ছাড়, নয় দশমিক পাঁচ শতাংশ"],
     ["5GB, 4G, ১ম, ০ম, -৫°C", "পাঁচ জিবি, ফোরজি, প্রথম, শূন্য ম, মাইনাস পাঁচ ডিগ্রি সেলসিয়াস"],
     ["৫টি ১০টায় ৫০০টাকা টিভি৪", "পাঁচটি দশটায় পাঁচশো টাকা টিভি চার"],
     ["https://robi.com.bd/5 help2@a.com 3", "https://robi.com.bd/5 help2@a.com তিন"],

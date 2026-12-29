@@ -64,10 +64,27 @@ const DAY_MS = 86_400_000;
 const two = (n: number | string): string => String(n).padStart(2, "0");
 const set = (words: string): Set<string> => new Set(list(words));
 
+/**
+ * How a recogniser often writes দেড়, আড়াই, সাড়ে and পৌনে. The number after one of them is not read as
+ * sure: দের হাজার is 1,500 for most people, and not 1,000. As a share of the unit that follows.
+ */
+const MISHEARD_PART = new Map<string, readonly [whole: boolean, part: Q]>([
+  ...list("দের দ্যাড় দেইড় দেঢ়").map((w) => [w, [true, make(3n, 2n)]] as const),
+  ...list("আরাই আড়ায় আরায়").map((w) => [w, [true, make(5n, 2n)]] as const),
+  ...list("সারে সাড়ি সাইড়ে শাড়ে ছাড়ে হাড়ে হারে").map((w) => [w, [false, make(1n, 2n)]] as const),
+  ...list("পুনে পনে পোনে ফৌনে").map((w) => [w, [false, make(-1n, 4n)]] as const),
+]);
+/** And how it writes 1 to 9 before শো, glued to it: সাত হাজার আষ্টশো. */
+const MISHEARD_HUNDREDS = new Map<string, number>([
+  ...list("পাচ পাঁস ফাচ ফাঁচ").map((w) => [w, 5] as const),
+  ...list("ছ ছয় ছৈ").map((w) => [w, 6] as const),
+  ...list("সাথ হাত").map((w) => [w, 7] as const),
+  ...list("আষ্ট আস্ট আঠ আশট").map((w) => [w, 8] as const),
+  ...list("ন নই নৈ").map((w) => [w, 9] as const),
+]);
+
 const DIGIT_WORDS = new Map<string, string>([
-  ...list("জিরো ওয়ান টু থ্রি ফোর ফাইভ সিক্স সেভেন এইট নাইন").map(
-    (w, i) => [w, String(i)] as const,
-  ),
+  ...list("জিরো ওয়ান টু থ্রি ফোর ফাইভ সিক্স সেভেন এইট নাইন").map((w, i) => [w, String(i)] as const),
   [nfc("ওয়ান"), "1"],
   ["oh", "0"],
 ]);
@@ -490,8 +507,7 @@ class Reader {
       if (sign === 0) return null;
       const bare = strip(unit, list("ের ে"));
       if (bare === nfc("দিন")) return this.date(end, today + count * DAY_MS, true, [], edits);
-      if (bare === nfc("সপ্তাহ"))
-        return this.date(end, today + count * 7 * DAY_MS, true, [], edits);
+      if (bare === nfc("সপ্তাহ")) return this.date(end, today + count * 7 * DAY_MS, true, [], edits);
       if (bare === nfc("মাস") || bare === nfc("বছর")) {
         const t = new Date(today);
         const months = t.getUTCMonth() + 1 + count * (bare === nfc("বছর") ? 12 : 1);
@@ -748,6 +764,7 @@ class Reader {
       others.push(plainOf(add(n.value, make(BigInt(last) * (scale / 100n - 1n), 1n))));
     // In "পাঁচ দুই হাজার টাকা" a number was said that does not fit.
     const stray = i > this.used && SMALL.has(before ?? "") && before !== nfc("এক");
+    others.push(...this.misheard(i, n, before, next));
     return {
       kind: unit === "money" || unit === "percent" ? unit : "number",
       value,
@@ -757,6 +774,34 @@ class Reader {
       edits: written,
       ...((taka || /^(?:৳|tk|bdt|শতকরা)$/.test(before ?? "")) && { start: i - 1 }),
     };
+  }
+
+  /** What the number may be when a word beside it is a misheard part of it. */
+  private misheard(
+    i: number,
+    n: { value: Q; end: number },
+    before: string | undefined,
+    next: string | undefined,
+  ): string[] {
+    const words = this.words.slice(i, n.end).map((w) => w.text);
+    const scaleOf = (w: string): bigint | undefined =>
+      SCALE.get(w) ?? (HUNDRED.has(w) ? 100n : undefined);
+    const first = words.map(scaleOf).find((s) => s !== undefined);
+    const part = MISHEARD_PART.get(before ?? "");
+    if (part && first !== undefined && this.near(i - 1)) {
+      const [whole, share] = part;
+      const bare = scaleOf(words[0] as string) !== undefined;
+      // দের needs the unit right after it, and সারে needs a number between.
+      if (whole !== bare) return [];
+      const change = mul(whole ? add(share, make(-1n, 1n)) : share, make(first, 1n));
+      return [plainOf(add(n.value, change))];
+    }
+    const hundreds = /^(.+?)(?:শো|শত|শ)$/.exec(next ?? "");
+    const digit = MISHEARD_HUNDREDS.get(hundreds?.[1] ?? "");
+    const last = SCALE.get(words.at(-1) as string);
+    if (digit !== undefined && last !== undefined && last >= 1000n && this.near(n.end - 1))
+      return [plainOf(add(n.value, make(BigInt(digit) * 100n, 1n)))];
+    return [];
   }
 
   read(i: number): Reading | null {
