@@ -87,6 +87,7 @@ describe("readFactory", () => {
 
   it("reads the speech of other areas", () => {
     expect(say("জসিম্মারে আজিয়া ফাঁচশো টেঁয়া দিয়ি")).toBe("paid 7 500"); // Chattogram
+    expect(at("রহিম আজিয়া ন আইয়ে")).toMatchObject({ sure: true, entries: [{ kind: "absent" }] });
     expect(say("হেফালি আইজ্জা আইয়ে ন")).toMatch(/^absent 2/); // Noakhali
     expect(say("অহিমোক কাইল তিনশো ট্যাকা দিনু")).toMatch(/^paid 1/); // Rangpur
     expect(say("মিজানে আইজ একশো কুড়ি ফিস কাটছইন")).toBe("pieces 8 120"); // Sylhet

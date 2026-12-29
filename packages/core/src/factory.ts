@@ -1315,7 +1315,8 @@ class Line {
       } else if (who.length) {
         const last = attendance[k - 1];
         // শাহিনুর মর্জিনা গায়েল আইসে: the word before the verb was not understood.
-        const odd = this.open(a.at - 1) && !(this.atoms[a.at] as Atom).stop;
+        const odd =
+          this.open(a.at - 1) && this.word(a.at - 1) !== "ন" && !(this.atoms[a.at] as Atom).stop;
         const same =
           last?.came === a.came &&
           this.atoms.slice(last.at, a.at).some((x) => /^কিন্তু/.test(x.text));
