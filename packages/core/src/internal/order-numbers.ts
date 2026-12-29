@@ -15,7 +15,7 @@ export interface Found {
 const PHONE_WORD =
   "(?:customer|alt\\w*|বিকল্প|amar|আমার|my|her|his|ওর)?\\s*(?:mobile|mob|phone|phn|ph|number|num|no|nmbr|contact|cell|tel|call|hotline|whatsapp|imo|bkash|nagad|মোবাইল|মোবাঃ?|মোবা|ফোন|নাম্বার|নম্বর|নাম্বারঃ?|নং|কন্টাক্ট|বিকাশ|হোয়াটসঅ্যাপ)";
 const BEFORE_PHONE = new RegExp(
-  `(?<![\\p{L}\\p{M}])${PHONE_WORD}(?:\\s*(?:no|num|number|নাম্বার|নম্বর|নং))?(?:\\s*(?:ta|টা|is|হলো))?[\\s:ঃ=.()\\-–]*$`,
+  `(?<![\\p{L}\\p{M}])${PHONE_WORD}(?:\\s*(?:no|num|number|নাম্বার|নম্বর|নং))?(?:\\s*(?:ta|টা|is|হলো|ache|আছে))?[\\s:ঃ=.()\\-–]*$`,
   "u",
 );
 /** A second number, or one that is not for calls. */
@@ -107,7 +107,7 @@ const TOTAL =
   "total|সর্বমোট|মোট|সব মিলিয়ে|(?:shob|sob) miliye|mot|cod|cash on delivery|ক্যাশ অন(?: ডেলিভারি)?|bill|বিল|(?:সহ|soho)";
 const DUE = "baki|বাকি|due|বকেয়া";
 const PAID =
-  "(?:advance|অ্যাডভান্স|এডভান্স|অগ্রিম|ogrim)(?:\\s+paid)?|paid|(?:bkash|nagad|বিকাশে|বিকাশ|নগদে|নগদ)(?:\\s+(?:korsi|korechi|korlam|disi|করছি|করেছি|দিছি))?";
+  "(?:advance|অ্যাডভান্স|এডভান্স|অগ্রিম|ogrim)(?:\\s+paid)?|paid|(?:via\\s+)?(?:bkash|nagad|বিকাশে|বিকাশ|নগদে|নগদ)(?:\\s+(?:korsi|korechi|korlam|disi|করছি|করেছি|দিছি))?";
 const DELIVERY =
   "(?:delivery|ডেলিভারি|shipping|courier)(?:\\s*(?:charge|চার্জ|cost|fee))?|charge|চার্জ";
 const PRICE = "price|dam|দাম|মূল্য|amount|rate|taka|টাকা|tk";
@@ -122,7 +122,7 @@ const SUM = new RegExp(
   "gu",
 );
 const COUNT =
-  /(?<![\d.])(\d{1,3})\s*(?:ta|ti|pcs?|pis|pieces|টা|টি|পিস|joda|jora|জোড়া|sets?|সেট|x)(?![\p{L}\p{M}\d])|(?<![\p{L}\d])[x×]\s*(\d{1,2})(?!\d)/gu;
+  /(?<![\d.])(\d{1,3})\s*(?:ta|ti|pcs?|pis|pieces|টা|টি|পিস|joda|jora|জোড়া|sets?|সেট|packs?|packet|box|bottle|প্যাক|প্যাকেট|বক্স|বোতল|x)(?![\p{L}\p{M}\d])|(?<![\p{L}\d])[x×]\s*(\d{1,2})(?!\d)/gu;
 const COUNT_WORDS: readonly (readonly [RegExp, number])[] = [
   [/(?<![\p{L}\p{M}])(?:duita|duiti|duta|দুইটা|দুইটি|দুটা|দুটি|দুটো)(?![\p{L}\p{M}])/u, 2],
   [/(?<![\p{L}\p{M}])(?:tinta|তিনটা|তিনটি|তিনটে)(?![\p{L}\p{M}])/u, 3],
@@ -198,7 +198,7 @@ export function readAmount(text: string, t: string): Found {
       ? "each"
       : /^(?:takar|টাকার)$/.test(after ?? "") || /^\s*(?:er|এর)(?![\p{L}\p{M}])/u.test(tail)
         ? PRICE_TAG
-        : /^\s*(?:na|to|তো|না)?\s*\?/.test(tail)
+        : /^\s*(?:na|to|তো|না|total|mot|মোট)?\s*\?/.test(tail)
           ? "It is a question"
           : undefined;
     const span = widen(rest, start, end);
@@ -263,20 +263,33 @@ function decide(
   return make(first);
 }
 
-/** বারোশো টাকা, দেড় হাজার টাকা */
+/** The Banglish number words, for "dui hajar taka". */
+const BANGLISH: Readonly<Record<string, string>> = {
+  ...{ ek: "এক", dui: "দুই", tin: "তিন", char: "চার", pach: "পাঁচ", panch: "পাঁচ", choy: "ছয়" },
+  ...{ sat: "সাত", shat: "সাত", at: "আট", aat: "আট", noy: "নয়", dosh: "দশ", egaro: "এগারো" },
+  ...{ baro: "বারো", tero: "তেরো", choddo: "চৌদ্দ", ponero: "পনেরো", sholo: "ষোলো" },
+  ...{ der: "দেড়", arai: "আড়াই", share: "সাড়ে", sare: "সাড়ে", hajar: "হাজার", hazar: "হাজার" },
+  ...{ sho: "শো", so: "শো", shoto: "শত", ponchash: "পঞ্চাশ" },
+};
+
+/** বারোশো টাকা, দেড় হাজার টাকা, dui hajar taka */
 function inWords(text: string, t: string): Found | null {
-  const m = /((?:[\u0980-\u09FF]+[ \t]+){1,6})(টাকার?)(?![\u0980-\u09FF])/.exec(t);
+  const m = /((?:[\u0980-\u09FF]+[ \t]+|[a-z]+[ \t]+){1,6})(টাকার?|takar?)(?![\p{L}\p{M}])/u.exec(
+    t,
+  );
   if (!m) return null;
   const words = m[1]!.trim().split(/\s+/);
   for (let i = 0; i < words.length; i++) {
     const part = words.slice(i).join(" ");
     try {
-      const { value } = parseAmount(part);
+      const bangla = words.slice(i).map((w) => BANGLISH[w] ?? w);
+      if (bangla.some((w) => /[a-z]/.test(w))) continue;
+      const { value } = parseAmount(bangla.join(" "));
       if (Number(value) < 20) continue;
       const start = m.index + m[1]!.lastIndexOf(part);
       const end = m.index + m[0].length;
       const said = text.slice(start, end);
-      const tag = m[2] === "টাকার" ? { why: PRICE_TAG } : {};
+      const tag = /র$|r$/.test(m[2]!) ? { why: PRICE_TAG } : {};
       return {
         field: { value, said, sure: !tag.why, others: [], ...tag },
         spans: [{ start, end }],

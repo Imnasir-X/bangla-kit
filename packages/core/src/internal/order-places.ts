@@ -21,6 +21,8 @@ export interface PlaceHit {
   weight: number;
   /** An ordinary word or a person's name as well, such as তালা or Ruma. */
   weak: boolean;
+  /** The spelling is only close to the place, as চাকরি is to Chakaria. */
+  close: boolean;
 }
 
 export interface FoundArea {
@@ -32,6 +34,7 @@ export interface FoundArea {
   hits: PlaceHit[];
 }
 
+const WEAK_SOUNDS = new Set([...WEAK_PLACES].map(soundKey));
 const INDEX = new Map<string, Place[]>();
 const EXACT = new Set<string>();
 const flat = (s: string): string =>
@@ -66,6 +69,11 @@ const CLOSE = new Map<string, string[]>();
 for (const key of INDEX.keys())
   if (key.length >= 6) CLOSE.set(key[0] as string, [...(CLOSE.get(key[0] as string) ?? []), key]);
 
+const samePlaces = (a: string | undefined, b: string): boolean =>
+  a !== undefined &&
+  INDEX.get(a)!.every((p) =>
+    INDEX.get(b)!.some((q) => p.district === q.district && p.name === q.name),
+  );
 const closeCache = new Map<string, string | undefined>();
 /** The one name that sounds almost the same: vowels differ, but at most one consonant does. */
 function closest(key: string): string | undefined {
@@ -79,7 +87,8 @@ function closest(key: string): string | undefined {
     if (Math.abs(k.length - key.length) > 3) continue;
     const d = soundDistance(key, k);
     if (d < score) [best, score, tied] = [k, d, false];
-    else if (d === score) tied = true;
+    // The Bangla and the English spelling of one place are often equally close.
+    else if (d === score && !samePlaces(best, k)) tied = true;
   }
   const out = tied ? undefined : best;
   if (closeCache.size < 5000) closeCache.set(key, out);
@@ -122,7 +131,7 @@ function placeAt(tokens: readonly Token[], i: number, follows: boolean): PlaceHi
     if (!places) {
       const key = forms.map(soundKey).find((k) => k.length >= 4 && INDEX.has(k));
       const near =
-        key ?? (n < 3 && plain ? forms.map(soundKey).map(closest).find(Boolean) : undefined);
+        key ?? (n === 1 && plain ? forms.map(soundKey).map(closest).find(Boolean) : undefined);
       if (near === undefined) continue;
       places = INDEX.get(near) as Place[];
       weight = key === undefined ? 0.7 : 0.9;
@@ -134,7 +143,7 @@ function placeAt(tokens: readonly Token[], i: number, follows: boolean): PlaceHi
     if (OUTSIDE.test(after) || /^(?:inside|outside)$/.test(before)) return undefined;
     // Tangail saree, Rajshahi silk: what it is, not where it goes.
     if (!follows && after && PRODUCT_WORDS.has(after)) return undefined;
-    let weak = n === 1 && (WEAK_PLACES.has(words[0]!.t) || soundKey(found!).length < 5);
+    let weak = WEAK_SOUNDS.has(soundKey(found!)) || (weight < 1 && soundKey(joined).length < 5);
     if (THANA.test(before) || THANA.test(after)) {
       places = places.some((p) => p.thana) ? places.filter((p) => p.thana) : places;
       weight *= 2;
@@ -153,7 +162,8 @@ function placeAt(tokens: readonly Token[], i: number, follows: boolean): PlaceHi
       places.some((p) => p.district === "Dhaka")
     )
       places = places.filter((p) => p.district === "Dhaka");
-    return { from: i, to, places, weight, weak };
+    const close = weight === 0.7 || (weight === 0.9 && soundKey(joined).length < 7);
+    return { from: i, to, places, weight, weak, close };
   }
   return undefined;
 }
@@ -169,12 +179,15 @@ export function chooseArea(
   addressed: ReadonlySet<Token>,
 ): FoundArea | null {
   const inside = (h: PlaceHit, d: string): boolean => h.places.some((p) => p.district === d);
-  const hits = all.filter(
-    (h) =>
-      !h.weak ||
-      addressed.has(tokens[h.from]!) ||
-      all.some((o) => o !== h && !o.weak && h.places.some((p) => inside(o, p.district))),
-  );
+  const backed = (h: PlaceHit): boolean =>
+    addressed.has(tokens[h.from]!) ||
+    all.some(
+      (o) =>
+        o !== h && !o.weak && !(o.close && h.close) && h.places.some((p) => inside(o, p.district)),
+    );
+  const sound = all.filter((h) => (!h.weak && !h.close) || backed(h));
+  const doubt = sound.length === 0;
+  const hits = doubt ? all.filter((h) => h.close && !h.weak) : sound;
   if (hits.length === 0) return null;
   const scores = [...new Set(hits.flatMap((h) => h.places.map((p) => p.district)))].map((d) => {
     let score = 0;
@@ -224,14 +237,16 @@ export function chooseArea(
     ...rivals.map((r) => label(r.d)),
     ...(second ? [`${second.name}, ${district}`] : []),
   ];
-  const why = clash
-    ? "The places are in different districts"
-    : rivals.length
-      ? "More than one district has a place with this name"
-      : second
-        ? "Two areas are named"
-        : name
-          ? undefined
-          : "No thana or upazila is named";
-  return { district, name, sure: !clash && others.length === 0, others, why, hits };
+  const why = doubt
+    ? "The spelling is only close to this place"
+    : clash
+      ? "The places are in different districts"
+      : rivals.length
+        ? "More than one district has a place with this name"
+        : second
+          ? "Two areas are named"
+          : name
+            ? undefined
+            : "No thana or upazila is named";
+  return { district, name, sure: !doubt && !clash && others.length === 0, others, why, hits };
 }

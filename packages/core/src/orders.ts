@@ -85,7 +85,7 @@ const LABELS = new RegExp(
 );
 /** আমি পলাশ বলছি */
 const I_AM =
-  /(?<![\p{L}\p{M}])(?:ami|আমি)\s+([\p{L}\p{M}]+(?:\s+[\p{L}\p{M}]+){0,2})(?=\s+(?:bolchi|bolsi|বলছি)(?![\p{L}\p{M}]))/gu;
+  /(?<![\p{L}\p{M}])([\p{L}\p{M}]+(?:[ \t]+[\p{L}\p{M}]+)?)(?=[ \t]+(?:bolchi|bolsi|বলছি)(?![\p{L}\p{M}]))/gu;
 const KINDS: readonly Label[] = ["product", "detail", "address", "name"];
 /** "product ta", "order korte chai", "nam er": the word is part of a sentence. */
 const NOT_A_LABEL =
@@ -116,7 +116,8 @@ const ASKS = /^(?:out|nai|নাই|koto|kto|কত|available|hobe|jabe|হব�
 const OUTSIDE_DHAKA =
   /(?<![\p{L}\p{M}])(?:(?:dhakar?|ঢাকার?)\s+(?:baire|bahire|bairey|vitore?|bhitore?|বাইরে|বাহিরে|ভিতরে|ভেতরে)|(?:inside|outside)\s+dhaka)(?![\p{L}\p{M}])/gu;
 /** Small words that belong inside the name of a thing: "alta er boxes", "mug with lid". */
-const JOINS = /^(?:er|r|এর|e|to|and|ar|আর|ও|এবং|with|in|for|of|on|to|a|mobile|phone|মোবাইল|ফোন)$/;
+const JOINS =
+  /^(?:note|er|r|এর|e|to|and|ar|আর|ও|এবং|with|in|for|of|on|to|a|mobile|phone|মোবাইল|ফোন)$/;
 const NO_DETAIL =
   /^(?:sadar|shodor|সদর|thana|থানা|upa?[zj]ill?a|উপজেলা|jela|[zj]ill?a|জেলা|dist|district|basa|bari|house|বাসা|বাড়ি|dohs)$/;
 const FROM = /^(?:theke|থেকে|thaki|থাকি|thake)$/;
@@ -139,7 +140,7 @@ export function readOrder(message: string): OrderReading {
     throw new RangeError(`Give one order at a time, up to ${LONGEST_ORDER} characters`);
   const text = normalizeBangla(message)
     .replace(/\r\n?/g, "\n")
-    .replace(/[\u200B-\u200F\uFE0F*_]|\p{Extended_Pictographic}/gu, " ");
+    .replace(/[\u200B\u200E\u200F\uFE0F*_]|\p{Extended_Pictographic}/gu, " ");
   // The same length as the text, so that a place in one is the same place in the other.
   let t = toEnglishDigits(text)
     .replace(/[A-Z]/g, (c) => c.toLowerCase())
@@ -223,6 +224,13 @@ interface Draft {
 const isQuestion = (p: Piece): boolean =>
   p.question || p.words.some((w) => /^(?:koto|কত)$/.test(w.t));
 
+/** "মো: রাসেল", "size: L" and "thana: Savar" are not two parts, but "Savar: Rakib" is. */
+const keepColons = (line: string): string =>
+  line.replace(/([\p{L}\p{M}]+)([ \t]*):/gu, (all, word: string, gap: string) =>
+    TITLES.has(word) || ADDRESS_WORDS.has(word) || DETAIL_WORD.test(word) ? `${word}${gap} ` : all,
+  );
+const DETAIL_WORD = /^(?:size|সাইজ|colou?r|কালার|রং|qty|quantity|পরিমাণ|code|কোড|ps)$/;
+
 /** Cuts the message at line ends, commas, taken-out numbers and labels. */
 function split(t: string): Piece[] {
   const cuts: { at: number; to: number; label: Label }[] = [];
@@ -256,12 +264,14 @@ function split(t: string): Piece[] {
       }
       let at = from + part.index;
       let carry: Label | undefined;
-      for (const bit of part[0].split(
-        /([,;।|?]+|(?<!(?<![\p{L}\p{M}\d])(?:md|mr|mrs|mst|dr|no|st|eng|adv|vill|dist|sec|rd|apt|tk|mob|phn|p\.o|[a-df-z\d]))\.(?=\s|$)| \/ )/u,
+      for (const bit of keepColons(part[0]).split(
+        /([,;।|?]+|:(?=\s)|(?<!(?<![\p{L}\p{M}\d])(?:মো|মোছা|মোসা|মি|ডা|ড|নং|md|mr|mrs|mst|dr|no|st|eng|adv|vill|dist|sec|rd|apt|tk|mob|phn|p\.o|[a-df-z\d]))\.(?=\s|$)| \/ )/u,
       )) {
         const words = tokenize(bit).map((w) => ({ ...w, start: w.start + at, end: w.end + at }));
         at += bit.length;
         if (/^\?/.test(bit) && pieces.length) pieces[pieces.length - 1]!.question = true;
+        // A new sentence is a new subject.
+        if (/^[.।]/.test(bit)) carry = undefined;
         if (words.length === 0) continue;
         words[0]!.first = true;
         pieces.push({ words, line, label, follows: carry, question: false });
@@ -288,7 +298,7 @@ const isAddress = (w: Token, places: ReadonlyMap<Token, PlaceHit>): boolean =>
   ADDRESS_WORDS.has(w.t) || places.has(w);
 /** shirt, and shirts */
 const isThing = (w: Token): boolean =>
-  PRODUCT_WORDS.has(w.t) || PRODUCT_WORDS.has(w.t.replace(/s$/, ""));
+  PRODUCT_WORDS.has(w.t) || PRODUCT_WORDS.has(w.t.replace(/s$|টা$|টি$|গুলো$/, ""));
 const isGoods = (w: Token): boolean => isThing(w) || COLOR_WORDS.has(w.t);
 
 /** Takes greetings and "nibo", "lagbe", "diben" off both ends. */
@@ -299,7 +309,7 @@ function trim(words: readonly Token[], keep: (w: Token) => boolean = () => false
     // "mobile stand", but not "mobile number"
     const next = words[a + 1];
     if (/^(?:mobile|phone|মোবাইল|ফোন)$/.test(words[a]!.t) && next && !CHATTER.has(next.t)) break;
-    if (words[a]!.t === "টি" && next && isThing(next)) break;
+    if (/^(?:one|টি)$/.test(words[a]!.t) && next && isThing(next)) break;
     a++;
   }
   while (b > a && loose(words[b - 1]!)) {
@@ -356,6 +366,15 @@ function sort(p: Piece, draft: Draft, places: ReadonlyMap<Token, PlaceHit>): voi
     return;
   }
   const strong = words.some(address);
+  if (
+    p.follows === "product" &&
+    !strong &&
+    !words.some(isGoods) &&
+    words.every((w) => !/\d/.test(w.t)) &&
+    words.length > 1 &&
+    words.some(known)
+  )
+    return sort({ ...p, follows: undefined }, draft, places);
   if (p.follows === "address" && !strong && isGoodsStart(words, 0))
     return sort({ ...p, follows: undefined }, draft, places);
   if (p.follows === "address" && !(words.some(isGoods) && !strong)) {
@@ -487,7 +506,8 @@ function sortAddress(
 }
 
 function chooseName(draft: Draft, cut: (w: readonly Token[]) => string): OrderField | null {
-  const best = [...draft.names].sort((a, b) => b.score - a.score)[0];
+  // With nothing else to go by, the last one: "kal bolechilam na? ... Tomal".
+  const best = [...draft.names].reverse().sort((a, b) => b.score - a.score)[0];
   if (!best) return null;
   const rivals = draft.names.filter((n) => n !== best);
   const goods = draft.product.some((g) => g.sure) || draft.product.some((g) => g.labelled);
