@@ -96,15 +96,15 @@ const RISKY: readonly (readonly [string, number])[] = [
 ];
 for (const [w, n] of RISKY) for (const x of words(w)) learn(x, "small", n, true);
 for (const [n, w] of UNSURE_NUMBERS) for (const x of words(w)) learn(x, "small", n, true);
-// হাস শ is 500 in one area and 700 in the next.
-for (const w of words("হাস হাশ হাছ")) for (const n of [5, 7]) {
+// হাস শ is 500 in one area and 700 in the next, and আঠাশি is 88 or a misheard 28.
+for (const [w, n] of [["হাস", 5], ["হাস", 7], ["হাশ", 5], ["হাশ", 7], ["হাছ", 5], ["হাছ", 7], ["আঠাশি", 88], ["আঠাশি", 28], ["আঠাসি", 88], ["আঠাসি", 28]] as const) {
   const form: Form = { text: w, sounds: soundsOf(w), role: "small", value: n, risky: true };
   exact.set(w, [...(exact.get(w) ?? []).filter((f) => f.value !== n), form]);
 }
 // আটাশ for some and আড়াইশো for others.
 learn("আডাইশ", "small", 250);
 for (const w of words("কুড়ি কুরি খুরি খুড়ি")) learn(w, "score", 20);
-for (const w of words("শো শ শত শতো শও শোর শোয়ের সো")) learn(w, "hundred", 100);
+for (const w of words("শো শোই শ শত শতো শও শোর শোয়ের সো")) learn(w, "hundred", 100);
 for (const w of words("হাজার আজার হাযার আযার হাজর আজ্জার হাজারের আজারের আজারর হাজারটা")) learn(w, "scale", 1000);
 for (const w of words("লাখ লক্ষ লাক লাক্ক লাখের লাহ")) learn(w, "scale", 100_000);
 for (const w of words("কোটি কুটি")) learn(w, "scale", 10_000_000);
@@ -195,7 +195,7 @@ export const numberGap = (text: string): number =>
 export const isNumberWord = (text: string): boolean =>
   /^\d/.test(text) || (exact.get(text)?.some((f) => !f.risky) ?? false);
 
-const TAILS = words("শোয়ের শোর শত শতো শও শো সো শ হাজারের হাজার আজার লাখ");
+const TAILS = words("শোই শোয়ের শোর শত শতো শও শো সো শ হাজারের হাজার আজার লাখ");
 
 /** পাচশো is পাচ and শো; দেরশ is দের and শ. Null when the word is no such pair. */
 export function splitNumber(word: string): [string, string] | null {
