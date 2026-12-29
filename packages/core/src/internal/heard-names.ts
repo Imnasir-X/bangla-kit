@@ -66,6 +66,8 @@ interface Form {
   text: string;
   /** Extra cost of a weaker way to name someone, such as only the family name. */
   base: number;
+  /** Only when a letter is doubled: জসিম্মা is জসিম, but সেলিমা is someone else. */
+  doubled?: boolean;
 }
 
 export class Roster {
@@ -110,13 +112,28 @@ export class Roster {
           this.forms.push({ id: w.id, sounds: s.slice(0, -2), text: "", base: 0.35 });
       }
     }
-    // The way a villager says a man's name: সুমইন্না for সুমন, সোহেইল্লা for সোহেল.
+    // মিজান is safe for মিজানুর when nobody else is called that.
+    for (const f of this.forms)
+      if (f.text === "" && !this.forms.some((g) => g.id !== f.id && g.sounds.startsWith(f.sounds))) f.base = 0.2;
+    // The way a villager says a name: সুমইন্না for সুমন, জসিম্মা for জসিম, হাফিজ্যা for হাফিজ. In Noakhali
+    // ফারুক is হারুক, and in Rangpur রহিম is অহিম.
     const full = new Set(this.forms.map((f) => f.sounds));
+    const also = (f: Form, sounds: string, base: number): void => {
+      if (!full.has(sounds))
+        this.forms.push({ id: f.id, sounds, text: "", base: Math.max(f.base, base), doubled: sounds.endsWith(`${f.sounds.slice(1)}a`) });
+    };
     for (const f of [...this.forms]) {
+      if (f.base > 0 && f.text !== "") continue;
       const m = /^(.*[aeou])([^aeiouA])$/.exec(f.sounds) ?? /^(.+[^aeiouA])([^aeiouA])$/.exec(f.sounds);
-      if (!m || (f.base > 0 && f.text !== "")) continue;
-      const sounds = `${m[1]}i${m[2]}a`;
-      if (!full.has(sounds)) this.forms.push({ id: f.id, sounds, text: "", base: f.base || 0.1 });
+      const said = [f.sounds];
+      if (f.sounds.length > 3 && /[^aeiouA]$/.test(f.sounds)) said.push(`${f.sounds}a`, `${f.sounds}A`);
+      if (m) said.push(`${m[1]}i${m[2]}a`, `${m[1]}i${m[2]}A`);
+      said.forEach((x, k) => {
+        if (k) also(f, x, 0.1);
+        if (/^[fp][aeiou]/.test(x)) also(f, `h${x.slice(1)}`, 0.2);
+        if (x.length > 4 && /^r[aeiou]/.test(x)) also(f, x.slice(1), 0.2);
+        else if (x.length > 4 && x.startsWith("r")) also(f, `o${x.slice(1)}`, 0.2);
+      });
     }
   }
 
@@ -156,7 +173,9 @@ export class Roster {
         const sounds = soundsOf(stem);
         if (sounds.length < 2) continue;
         const most = sounds.length < 3 ? 0 : sounds.length < 4 ? 0.45 : Math.min(1.1, 0.19 * sounds.length);
+        const doubled = /([\u0995-\u09B9])\u09CD\1/.test(stem);
         for (const f of this.forms) {
+          if (f.doubled && !doubled) continue;
           let cost = soundGap(sounds, f.sounds, most) + f.base;
           if (stem === f.text) cost = f.base;
           if (cost > most + f.base) continue;

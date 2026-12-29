@@ -50,12 +50,12 @@ const DIALECT: readonly (readonly [string, number])[] = [
   ["এ্যাক অ্যাক", 1],
   ["দু দুইয়্যান", 2],
   ["চাইর ছাইর", 4],
-  ["পাচ ফাঁচ ফাচ হাঁচ হাচ পাঁস পাইচ", 5],
+  ["পাচ ফাঁচ ফাচ ফাছ হাঁচ হাচ পাঁস পাইচ", 5],
   ["ছও ছয় ছৈ", 6],
   ["আষ্ট আস্ট আস্টো আষ্টো", 8],
   ["নও নই নৈ", 9],
   ["দস", 10],
-  ["এগাড়ো এগরো", 11],
+  ["এগাড়ো এগরো এগার", 11],
   ["চইদ্দ চৈদ্দ চোইদ্দ চইদ্দো সইদ্দ চইদ্য", 14],
   ["পোনরো পনর পোনেরো পোনের ফনেরো ফন্দ্রো হনেরো হনরো পন্দ্রো", 15],
   ["ষুলো ষোলু", 16],
@@ -74,6 +74,8 @@ const DIALECT: readonly (readonly [string, number])[] = [
   ["উনহত্তর উনহত্তইর উনহত্তুর", 69],
   ["নিন্নানব্বই নিন্যানব্বই", 99],
   ["ষাইট শাইট", 60],
+  ["আষ্টাইশ আটাইশ আঠাইশ", 28],
+  ["আঠ", 8],
   ["সত্তইর সত্তুর হত্তর হত্তইর", 70],
   ["ফঁচাত্তর হঁচাত্তর", 75],
   ["ফঁচাশি হঁচাশি", 85],
@@ -87,12 +89,17 @@ const RISKY: readonly (readonly [string, number])[] = [
   ["ছ", 6],
   ["ফাস ফাশ ফাঁস হাঁস পাস পাশ", 5],
   ["হাত ছাত", 7],
-  ["ন", 9],
+  ["ন লয় ল", 9],
   ["হাইট", 60],
   ["আসি", 80],
 ];
 for (const [w, n] of RISKY) for (const x of words(w)) learn(x, "small", n, true);
 for (const [n, w] of UNSURE_NUMBERS) for (const x of words(w)) learn(x, "small", n, true);
+// হাস শ is 500 in one area and 700 in the next.
+for (const w of words("হাস হাশ হাছ")) for (const n of [5, 7]) {
+  const form: Form = { text: w, sounds: soundsOf(w), role: "small", value: n, risky: true };
+  exact.set(w, [...(exact.get(w) ?? []).filter((f) => f.value !== n), form]);
+}
 // আটাশ for some and আড়াইশো for others.
 learn("আডাইশ", "small", 250);
 for (const w of words("কুড়ি কুরি খুরি খুড়ি")) learn(w, "score", 20);
@@ -103,9 +110,9 @@ for (const w of words("কোটি কুটি")) learn(w, "scale", 10_000_000
 for (const w of words("দেড় দ্যাড় দেইড় দের")) learn(w, "mixed", 1.5);
 for (const w of words("আড়াই")) learn(w, "mixed", 2.5);
 for (const w of words("আধা")) learn(w, "mixed", 0.5, true);
-for (const w of words("সাড়ে সাইড়ে হাড়ে হারে ছাড়ে শাড়ে")) learn(w, "part", 0.5);
+for (const w of words("সারে সাড়ে সাইড়ে হাড়ে হারে ছাড়ে শাড়ে")) learn(w, "part", 0.5);
 for (const w of words("সোয়া সওয়া সুয়া")) learn(w, "part", 0.25);
-for (const w of words("পৌনে পোনে পনে ফৌনে ফনে ফোনে পৌণে")) learn(w, "part", -0.25);
+for (const w of words("পুনে পৌনে পোনে পনে ফৌনে ফনে ফোনে পৌণে")) learn(w, "part", -0.25);
 for (const w of words("খানেক খানিক")) learn(w, "about", 1);
 for (const [w, n] of [
   ["দেড়েক", 1.5],
@@ -194,6 +201,7 @@ export function splitNumber(word: string): [string, string] | null {
   if (exact.has(word)) return null;
   for (const t of TAILS) {
     const head = word.slice(0, -t.length);
+    if (word.endsWith(t) && /^(?:ন|ছ)$/.test(head) && /^শ/.test(t)) return [head, t];
     if (!word.endsWith(t) || head.length < 2 || /[\u09CD]$/.test(head)) continue;
     if (/^\d+$/.test(head)) return [head, t];
     const gap = numberGap(head);
@@ -257,6 +265,8 @@ interface State {
   bare: boolean;
   fixed: boolean;
   small: number;
+  /** A শো was said since the last হাজার. */
+  hundreds: boolean;
 }
 
 /** Read the number that starts at atom i, in every way that makes sense. */
@@ -295,7 +305,7 @@ export function heardNumber(
       } else if (a.role === "score") {
         // তিন কুড়ি is 60, and তিন কুড়ি পাঁচ is 65. একশো কুড়ি is 120.
         n.room = 1;
-        if (s.now !== null && s.room === 1 && s.small > 0 && s.small < 11 && s.now === s.small) {
+        if (s.now !== null && s.room === 1 && ((s.small > 0 && s.small < 11 && s.now === s.small) || s.now === 1.5 || s.now === 2.5)) {
           n.now = s.now * 20;
           n.room = 20;
         } else if (s.now === null || s.room > 20) n.now = (s.now ?? 0) + 20 + s.part;
@@ -313,12 +323,14 @@ export function heardNumber(
         n.part = a.value;
         n.half = true;
       } else if (a.role === "hundred") {
-        if (s.room === 100 || (s.now === null && s.last) || (s.half && a.value === 0.5)) continue;
+        if (s.now !== null && s.now >= 100) continue;
+        if (s.hundreds || s.room === 100 || (s.now === null && s.last) || (s.half && a.value === 0.5)) continue;
         if (s.half && s.part === 0.5) continue;
         n.now = (s.now ?? 1 + s.part) * 100;
         if (s.last && n.now >= s.last) continue;
         n.part = 0;
         n.half = false;
+        n.hundreds = true;
         n.room = 100;
         n.bare = s.now === null && !s.half;
         n.small = 0;
@@ -332,6 +344,7 @@ export function heardNumber(
         n.half = false;
         n.room = 1;
         n.last = a.value;
+        n.hundreds = false;
         n.bare = s.now === null && !s.half;
         n.small = 0;
       } else {
@@ -348,7 +361,7 @@ export function heardNumber(
   };
   walk(i, {
     total: 0, now: null, part: 0, half: false, room: 1, last: 0, cost: 0, worst: 0, arcs: 0,
-    risky: false, about: false, bare: false, fixed: false, small: 0,
+    risky: false, about: false, bare: false, fixed: false, small: 0, hundreds: false,
   }); // prettier-ignore
   if (!done.length) return null;
   // The reading that uses the most words, unless it had to bend them much more.
