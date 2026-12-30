@@ -308,14 +308,14 @@ describe("the lines in test/factory", () => {
     expect(got.right, name).toBeGreaterThanOrEqual(TYPED[name]!.right);
   });
 
-  it("speech model output is not worse", { timeout: 60_000 }, () => {
-    for (const [name, most] of Object.entries(SPOKEN)) {
+  it.each(Object.entries(SPOKEN))(
+    "speech model output is not worse: %s",
+    { timeout: 60_000 },
+    (name, most) => {
       const heard = new Map(cases(`spoken/${name}`).map((c) => [c.id, c.heard]));
-      expect(run(cases(name.replace(/\..*$/, "")), heard).wrong, name).toBeLessThanOrEqual(
-        most.wrong,
-      );
-    }
-  });
+      expect(run(cases(name.replace(/\..*$/, "")), heard).wrong).toBeLessThanOrEqual(most.wrong);
+    },
+  );
 
   it("three hearings of one recording are wrong less often than one", { timeout: 60_000 }, () => {
     const hear = (more: string): Map<string, string> =>
