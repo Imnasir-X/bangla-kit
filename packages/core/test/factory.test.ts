@@ -327,7 +327,7 @@ describe("the lines in test/factory", () => {
   });
 
   it("reads digits after সাড়ে, পৌনে, দেড় and আড়াই as a speech model writes them", () => {
-    const amount = (line: string): unknown => {
+    const amount = (line: string): unknown[] => {
       const r = readFactory(line, { workers: WORKERS.A });
       return [r.entries[0]?.amount?.value, r.sure];
     };
@@ -341,7 +341,7 @@ describe("the lines in test/factory", () => {
 
   it("asks when two hearings give another rate for a piece", () => {
     const line = (rate: string): string => `রহিমা ২০০ পিস সেলাই করছে ${rate}`;
-    const read = (...rates: string[]): unknown => {
+    const read = (...rates: string[]): unknown[] => {
       const r = readFactory(rates.map(line), { workers: [{ id: "a", name: "রহিমা খাতুন" }] });
       return [r.sure, r.questions[0]?.about, r.questions[0]?.choices.map((c) => c.value)];
     };
