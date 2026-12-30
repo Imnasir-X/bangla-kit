@@ -339,7 +339,7 @@ export function heardNumber(
       };
       const round =
         a.role === "digits"
-          ? [100_000, 1000, 100].find((u) => a.value >= u && a.value % u === 0)
+          ? [10_000_000, 100_000, 1000, 100].find((u) => a.value >= u && a.value % u === 0)
           : 0;
       if (round && s.half) {
         // পৌনে 200, সাড়ে 3000: a speech model may write the words after সাড়ে as digits.

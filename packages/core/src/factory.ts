@@ -1578,7 +1578,8 @@ class Line {
         if (
           /^নি/.test(then) &&
           !/^নি(?:ছ|য়েছ|ল|সে|চে)/.test(then) &&
-          this.atoms.some((x) => /^(?:কাল|কালকে|কাইল|কাইলকা)$/.test(x.text))
+          this.atoms.some((x) => /^(?:কাল|কালকে|কাইল|কাইলকা)$/.test(x.text)) &&
+          !this.atoms.slice(i + 2).some((x) => /(?:ছিল|ছিলো|গেছে|গেল|গেলো|গিয়েছে)$/.test(x.text))
         ) {
           add(false, false);
           return;

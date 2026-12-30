@@ -336,6 +336,7 @@ describe("the lines in test/factory", () => {
     expect(amount("সুতা সাড়ে 3,000 টাকা")).toEqual([3500, true]);
     expect(amount("সুতা দেড় 100 টাকা")).toEqual([150, true]);
     expect(amount("সুতা আড়াই 1000 টাকা")).toEqual([2500, true]);
+    expect(amount("পার্টি সাড়ে 10000000 টাকা দিছে")).toEqual([15_000_000, true]);
     expect(amount("সুতা সাড়ে 350 টাকা")[1]).toBe(false);
   });
 
@@ -366,6 +367,7 @@ describe("the lines in test/factory", () => {
     expect(sure("রহিমা আধা ঘণ্টা বেরিতে আসছে")).toBe(false);
     expect(sure("কাল রহিমা ছুটি নিয়ে")).toBe(false);
     expect(sure("কাল রহিমা ছুটি নিছে")).toBe(true);
+    expect(sure("কাল রহিমা ছুটি নিয়ে বাড়ি গেছিল")).toBe(true);
   });
 
   it.each(Object.entries(SPOKEN))(
