@@ -337,7 +337,28 @@ export function heardNumber(
         fixed: s.fixed || a.cost > 0,
         bare: false,
       };
-      if (a.role === "small" || a.role === "digits") {
+      const round =
+        a.role === "digits"
+          ? [10_000_000, 100_000, 1000, 100].find((u) => a.value >= u && a.value % u === 0)
+          : 0;
+      if (round && s.half) {
+        // পৌনে 200, সাড়ে 3000: a speech model may write the words after সাড়ে as digits.
+        n.now = a.value + s.part * round;
+        n.part = 0;
+        n.half = false;
+        n.room = 1;
+        n.small = 0;
+      } else if (
+        round === a.value &&
+        s.now !== null &&
+        s.arcs === 1 &&
+        s.now % 1 === 0.5 &&
+        s.now < 3
+      ) {
+        n.now = s.now * a.value; // দেড় 100, আড়াই 1000
+        n.room = 1;
+        n.small = 0;
+      } else if (a.role === "small" || a.role === "digits") {
         if (s.now !== null && !(a.role === "small" && a.value > 0 && a.value < s.room)) continue;
         if (s.last && a.role === "digits" && a.value >= s.last) continue;
         n.now = (s.now ?? 0) + a.value + s.part;

@@ -60,6 +60,11 @@ onSpeech(["রহিমকে পাঁচশো টাকা দিছি", "�
 - **Several texts are safer.** Give an array when your model gives more than one guess, or when it hears the same
   recording more than once. It then asks where they differ, so it asks a little more.
 - **Give the worker list each time.** Without it no name can be right.
+- **Tell the speech model the names too.** Many models take a list of words to listen for. Give yours the first names of
+  the workers and a few factory words (পিস, ওভারটাইম, অগ্রিম). In our test with TinyASR and computer voices this gave
+  about 9% more lines that were fully right.
+- **Don't clean machine noise away first.** Two noise filters made TinyASR hear worse in the same test. A filter that
+  keeps one known voice helped when another person talked at the same time.
 - **Put an answer back** by changing the field that `entry` and `about` in the question name, for example
   `entries[0].amount.value = choice.value`.
 
