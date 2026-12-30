@@ -1913,7 +1913,7 @@ class Line {
         item: null,
         sure: !(brought && !verb(SOLD)) && !(here(SOLD, 0, this.atoms.length) && has("cost") >= 0),
       };
-    const toThem = customer >= 0 && /(?:কে|[রনটি]রে)$/.test(this.word(customer));
+    const toThem = customer >= 0 && /(?:কে|(?:র|ন|ট|ি)রে)$/.test(this.word(customer));
     const item =
       this.item(from, to, "cost") ??
       this.item(from, to, "goods") ??

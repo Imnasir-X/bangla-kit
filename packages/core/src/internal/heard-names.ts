@@ -226,8 +226,8 @@ export class Roster {
       for (const f of this.forms)
         if (f.sounds.startsWith(own + "u") && !best.ids.includes(f.id)) best.ids.push(f.id);
     }
-    const { gain: _, ...name } = best;
-    return name;
+    const { ids, length, cost, receiver, owner } = best;
+    return { ids, length, cost, receiver, owner };
   }
 
   name(id: string): string {

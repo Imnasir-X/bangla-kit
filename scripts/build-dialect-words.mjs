@@ -107,7 +107,7 @@ for (const [form, standard, tag, , confidence, , note] of rows) {
   if (confidence === "low" || /[a-z]/i.test(form)) continue;
   if (tag === "number") {
     const value = Number(standard);
-    if (/[\s\-]/.test(form) || !Number.isInteger(value) || value > 99) continue;
+    if (/[\s-]/.test(form) || !Number.isInteger(value) || value > 99) continue;
     // The reader cuts টা, ডা and জন off by itself, and counts a dozen or a pair as a unit.
     if (
       /(?:টা|টি|টে|ডা|ডি|ডে|ডো|গা|গু|গো|জন|খান|গুয়া|ুয়া|গান|ঞ্ঞা|ঞ্ঞো)$/.test(form) &&
