@@ -62,67 +62,96 @@ Saving a wrong amount is worse than one more question, so these are never sure:
 
 `questions` is ready to show: a sentence in Bangla, and `choices` for buttons.
 
-You can also give it two texts of the same recording, from two recognisers. Where they differ, it asks:
-`readFactory([first, second], { workers })`.
+When the line is clear and there is nothing to write down, `entries` is empty and `sure` is true. That is so for money
+that was only asked for, promised, planned or is still owed: রহিম দুই হাজার চাইছিল, দেই নাই. When it was not understood,
+`sure` is false and `questions` has one question.
+
+You can also give it more than one text of the same recording:
+
+- **Two texts**, from two recognisers. Where they differ, it asks: `readFactory([first, second], { workers })`.
+- **Three or more texts**, from one recogniser that heard the recording at different speeds, or from several. They vote.
+  An answer is sure when more than half of them agree and no other text is sure of something else.
 
 **Money still needs the owner's yes, also when `sure` is true.** Show the entry in full before you save it. The scores
 below say why.
 
 ## How it was tested
 
-We wrote 1,610 lines with their answers. 360 were used to build it. The other 1,250 were kept apart, and each set is fair
-only on its first run, before we looked at its mistakes. All three first runs, against version 0.9.0, which finds
-numbers with `fromSpeech` and knows no names:
+We wrote 2,510 lines with their answers. 660 were used to build it. The other 1,850 were kept apart, and each set is
+fair only on its first run, before we looked at its mistakes. These are all the first runs, against version 0.9.0, which
+finds numbers with `fromSpeech` and knows no names. Numbers:
 
-| First run                              | Numbers | Right and sure |    Asked | Wrong, nothing asked | 0.9.0 right | 0.9.0 wrong, nothing said |
-| -------------------------------------- | ------: | -------------: | -------: | -------------------: | ----------: | ------------------------: |
-| 600 lines, on the first version        |     626 |      549 (88%) | 70 (11%) |             7 (1.1%) |         47% |                       14% |
-| 400 harder lines, after those fixes    |     427 |      351 (82%) | 69 (16%) |             7 (1.6%) |         50% |                       14% |
-| 250 lines, after those fixes, the last |     246 |      221 (90%) |  21 (9%) |             4 (1.6%) |         63% |                       12% |
+| First run                                     | Numbers | Right and sure |    Asked | Wrong, nothing asked | 0.9.0 right | 0.9.0 wrong, nothing said |
+| --------------------------------------------- | ------: | -------------: | -------: | -------------------: | ----------: | ------------------------: |
+| 600 lines, on the first version               |     626 |      549 (88%) | 70 (11%) |             7 (1.1%) |         47% |                       14% |
+| 400 harder lines, after those fixes           |     427 |      351 (82%) | 69 (16%) |             7 (1.6%) |         50% |                       14% |
+| 250 lines, after those fixes                  |     246 |      221 (90%) |  21 (9%) |             4 (1.6%) |         63% |                       12% |
+| 400 lines, after a second round of fixes      |     423 |      397 (94%) |  25 (6%) |             1 (0.2%) |         65% |                       11% |
+| 200 harder lines, after those fixes, the last |     196 |      179 (91%) |  16 (8%) |             1 (0.5%) |         44% |                       21% |
 
-A line holds more than a number: the worker and the kind must be right too. Whole lines, first runs:
+A line holds more than a number: the worker and the kind must be right too, and money that was only promised must be left
+out. Whole lines, first runs:
 
-| First run | Lines | Right, nothing asked |     Asked | Wrong, nothing asked |
-| --------- | ----: | -------------------: | --------: | -------------------: |
-| 600 lines |   600 |            420 (70%) | 165 (28%) |            15 (2.5%) |
-| 400 lines |   400 |            246 (62%) | 139 (35%) |            15 (3.8%) |
-| 250 lines |   250 |            165 (66%) |  72 (29%) |            13 (5.2%) |
+| First run        | Lines | Right, nothing asked |     Asked | Wrong, nothing asked |
+| ---------------- | ----: | -------------------: | --------: | -------------------: |
+| 600 lines        |   600 |            420 (70%) | 165 (28%) |            15 (2.5%) |
+| 400 lines        |   400 |            246 (62%) | 139 (35%) |            15 (3.8%) |
+| 250 lines        |   250 |            165 (66%) |  72 (29%) |            13 (5.2%) |
+| 400 lines        |   400 |            325 (81%) |  65 (16%) |            10 (2.5%) |
+| 200 harder lines |   200 |            128 (64%) |  63 (32%) |             9 (4.5%) |
 
-By area, second and third run together:
+The sets are not equally hard, so a row is not a step up from the row above it. On the last 600 lines we also ran the
+code from before the second round:
+
+| The same 600 lines, first run | Before the second round | After it |
+| ----------------------------- | ----------------------: | -------: |
+| Right, nothing asked          |                     438 |      453 |
+| Asked, and a person would not |                      70 |       65 |
+| Wrong, nothing asked          |                      28 |       19 |
+| Numbers wrong, nothing asked  |                       2 |        2 |
+
+So on new typed lines the second round took away about a third of the silent mistakes, and few of the questions. Nearly all
+of the silent mistakes in these 600 lines are fixed now, and that does not count as a score.
+
+By area, those 600 lines:
 
 | Area               | Lines | Right, nothing asked | Asked | Wrong, nothing asked |
 | ------------------ | ----: | -------------------: | ----: | -------------------: |
-| Standard Bangla    |   210 |                  134 |    63 |                   13 |
-| Dhaka              |   140 |                   76 |    56 |                    8 |
-| Chattogram         |    30 |                   21 |     9 |                    0 |
-| Noakhali           |    30 |                   23 |     6 |                    1 |
-| Cumilla            |    30 |                   21 |     8 |                    1 |
-| Sylhet             |    30 |                   21 |     9 |                    0 |
-| Mymensingh         |    30 |                   19 |    11 |                    0 |
-| Barishal           |    30 |                   19 |     9 |                    2 |
-| Faridpur           |    30 |                   19 |    10 |                    1 |
-| Khulna             |    30 |                   19 |    11 |                    0 |
-| Rangpur            |    30 |                   21 |     7 |                    2 |
-| Rajshahi and Pabna |    30 |                   18 |    12 |                    0 |
+| Standard Bangla    |   260 |                  189 |    61 |                   10 |
+| Dhaka              |   130 |                  101 |    26 |                    3 |
+| Chattogram         |    23 |                   18 |     5 |                    0 |
+| Noakhali           |    23 |                   20 |     2 |                    1 |
+| Cumilla            |    23 |                   16 |     6 |                    1 |
+| Sylhet             |    23 |                   18 |     4 |                    1 |
+| Mymensingh         |    23 |                   17 |     5 |                    1 |
+| Barishal           |    23 |                   18 |     3 |                    2 |
+| Faridpur           |    13 |                    8 |     5 |                    0 |
+| Khulna             |    23 |                   21 |     2 |                    0 |
+| Rangpur            |    23 |                   17 |     6 |                    0 |
+| Rajshahi and Pabna |    13 |                   10 |     3 |                    0 |
 
-The 30 lines of one area are too few to rank the areas. The first two runs used a word list that was about 900 rows
-longer. Those rows came from datasets whose licence we could not confirm, so they were taken out.
+The lines of one area are too few to rank the areas. The first two runs used a word list that was about 900 rows longer.
+Those rows came from datasets whose licence we could not confirm, so they were taken out.
 
 ### After a real speech model
 
-Those lines were typed, with the kind of mistakes a recogniser makes. We also spoke the last 250 with two computer
+Those lines were typed, with the kind of mistakes a recogniser makes. We also spoke the last 600 with two computer
 voices, one of them again with sewing floor noise, and a small open model (Vosk Bangla, 2026-02) wrote down what it
-heard. That is 750 recordings, first run:
+heard. That is 1,800 recordings, first run. In the last column the same model heard each recording five times: as it is,
+slower, faster, after a short silence, and with a wider search.
 
-|                      | `readFactory` | 0.9.0 |
-| -------------------- | ------------: | ----: |
-| Numbers right        |           39% |   49% |
-| Asked, or no answer  |           56% |   39% |
-| Wrong, nothing asked |          5.0% | 12.6% |
+|                              | 0.9.0 | Before the second round | One hearing | Five hearings |
+| ---------------------------- | ----: | ----------------------: | ----------: | ------------: |
+| Numbers right                |   44% |                     38% |         42% |           38% |
+| Asked, or no answer          |   40% |                     58% |         55% |           60% |
+| Numbers wrong, nothing asked | 15.5% |                    3.3% |        3.6% |          2.3% |
+| Whole lines right            |       |                     14% |         17% |           19% |
+| Whole lines wrong in silence |       |                    3.9% |        3.3% |          2.9% |
 
-So behind a small model it is safer, and it asks on 4 of 5 lines. That is too often for daily use. The model often lost
-the word itself: নয় হাজার was written as দুই হাজার, and no rule can see that. A better recogniser, or two of them, matters
-more than more rules.
+So behind a small model it is safer, and it still asks on about 3 of 4 lines. That is too often for daily use. The model
+often lost the word itself: নয় হাজার was written as দুই হাজার, and no rule can see that. On an older set of
+recordings, its best guess was fully right in only about 1 of 5 lines that it asked about, so most questions were needed. A better recogniser matters more than more
+rules.
 
 ## What this does not show
 
@@ -140,6 +169,8 @@ If you speak one of these dialects, a word or a line that comes out wrong is the
 - Two or three facts with small talk between them. It then asks about the whole line, or misses the worker of the last
   one.
 - "Karim made two less than Rahim". It asks.
+- A name that was not heard, when the rest of the line is clear. রিনায় was once written as ঋণ আছে.
+- Two amounts, when the line does not say plainly which one was paid. It then asks about the other one.
 - A name that is one letter away from another name on your list. Give the worker a second name: `{ id, name, aka }`.
 - Banglish. Names and digits work, most other words do not.
 

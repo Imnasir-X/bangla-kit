@@ -15,6 +15,8 @@ export interface Atom {
   glued: boolean;
   /** A comma or a full stop stands before it. */
   stop: boolean;
+  /** Read as শো, and it was not spelled like one. */
+  bent?: boolean;
 }
 
 export type Role = "small" | "hundred" | "scale" | "part" | "mixed" | "digits" | "score" | "about";
@@ -57,9 +59,9 @@ const DIALECT: readonly (readonly [string, number])[] = [
   ["দস", 10],
   ["এগাড়ো এগরো এগার", 11],
   ["চইদ্দ চৈদ্দ চোইদ্দ চইদ্দো সইদ্দ চইদ্য", 14],
-  ["পোনরো পনর পোনেরো পোনের ফনেরো ফন্দ্রো হনেরো হনরো পন্দ্রো", 15],
+  ["পোনারো পোনার পনারো পোনরো পনর পোনেরো পোনের ফনেরো ফন্দ্রো হনেরো হনরো পন্দ্রো", 15],
   ["ষুলো ষোলু", 16],
-  ["সতর সতরো হতরো", 17],
+  ["সতরো হতরো", 17],
   ["আডারো আডারঅ আঠেরো আটারো আঠরো", 18],
   ["উন্নিশ উনিস", 19],
   ["একইশ", 21],
@@ -92,6 +94,7 @@ const RISKY: readonly (readonly [string, number])[] = [
   ["ন লয় ল", 9],
   ["হাইট", 60],
   ["আসি", 80],
+  ["বিষ", 20],
   ["সাট শাট", 60],
 ];
 for (const [w, n] of RISKY) for (const x of words(w)) learn(x, "small", n, true);
@@ -104,6 +107,12 @@ for (const [w, n] of [
   ["হাশ", 7],
   ["হাছ", 5],
   ["হাছ", 7],
+  // সতর is সতেরো, or সত্তর with a lost ত.
+  ["সতর", 17],
+  ["সতর", 70],
+  // বশ হাজার is বিশ or দশ.
+  ["বশ", 20],
+  ["বশ", 10],
   ["আঠাশি", 88],
   ["আঠাশি", 28],
   ["আঠাসি", 88],
@@ -115,7 +124,7 @@ for (const [w, n] of [
 // আটাশ for some and আড়াইশো for others.
 learn("আডাইশ", "small", 250);
 for (const w of words("কুড়ি কুরি খুরি খুড়ি")) learn(w, "score", 20);
-for (const w of words("শো শোই শ শত শতো শও শোর শোয়ের সো")) learn(w, "hundred", 100);
+for (const w of words("শো শোই শই শু শুর শ শত শতো শও শোর শোয়ের সো")) learn(w, "hundred", 100);
 for (const w of words("হাজার আজার হাযার আযার হাজর আজ্জার হাজারের আজারের আজারর হাজারটা"))
   learn(w, "scale", 1000);
 for (const w of words("লাখ লক্ষ লাক লাক্ক লাখের লাহ")) learn(w, "scale", 100_000);
@@ -124,7 +133,7 @@ for (const w of words("দেড় দ্যাড় দেইড় দের
 for (const w of words("আড়াই")) learn(w, "mixed", 2.5);
 for (const w of words("আধা")) learn(w, "mixed", 0.5, true);
 for (const w of words("সারে সাড়ে সাইড়ে হাড়ে হারে ছাড়ে শাড়ে")) learn(w, "part", 0.5);
-for (const w of words("সোয়া সওয়া সুয়া")) learn(w, "part", 0.25);
+for (const w of words("সোয়া সওয়া সুয়া ছোয়া ছওয়া সোয়")) learn(w, "part", 0.25);
 for (const w of words("পুনে পৌনে পোনে পনে ফৌনে ফনে ফোনে পৌণে")) learn(w, "part", -0.25);
 for (const w of words("খানেক খানিক")) learn(w, "about", 1);
 for (const [w, n] of [
@@ -175,6 +184,10 @@ export interface HeardNumber {
   fixed: boolean;
   /** "ছয় হাজার তিন": a lost শো is more likely than 6,003. */
   gap: boolean;
+  /** Bent, and yet no other number sounds close: আঠাত্তর. */
+  alone: boolean;
+  /** It began with শো, so the number before it may be lost: চায়ের শো বিশ. */
+  head: boolean;
 }
 
 /** The closest number words for a sound, with their cost. */
@@ -214,7 +227,11 @@ export const numberGap = (text: string): number =>
 export const isNumberWord = (text: string): boolean =>
   /^\d/.test(text) || (exact.get(text)?.some((f) => !f.risky) ?? false);
 
-const TAILS = words("শোই শোয়ের শোর শত শতো শও শো সো শ হাজারের হাজার আজার লাখ");
+/** The value of a word that is a number from 1 to 99 and nothing else. */
+export const numberValue = (text: string): number =>
+  exact.get(text)?.find((f) => f.role === "small" && !f.risky)?.value ?? 0;
+
+const TAILS = words("শোই শই শুর শু শোয়ের শোর শত শতো শও শো সো শ হাজারের হাজার আজার লাখ");
 
 /** পাচশো is পাচ and শো; দেরশ is দের and শ. Null when the word is no such pair. */
 export function splitNumber(word: string): [string, string] | null {
@@ -292,6 +309,7 @@ interface State {
   hundreds: boolean;
   /** It began with হাজার, so a number before it may be lost: কিন হাজার একশো. */
   open: boolean;
+  head: boolean;
 }
 
 /** Read the number that starts at atom i, in every way that makes sense. */
@@ -368,6 +386,7 @@ export function heardNumber(
         n.hundreds = true;
         n.room = 100;
         n.bare = s.now === null && !s.half;
+        n.head = s.head || n.bare;
         n.small = 0;
       } else if (a.role === "scale") {
         // লেইখা is not লাখ: a scale with no number before it has to be spelled as one.
@@ -399,7 +418,7 @@ export function heardNumber(
   };
   walk(i, {
     total: 0, now: null, part: 0, half: false, room: 1, last: 0, cost: 0, worst: 0, arcs: 0,
-    risky: false, about: false, bare: false, fixed: false, small: 0, hundreds: false, open: false,
+    risky: false, about: false, bare: false, fixed: false, small: 0, hundreds: false, open: false, head: false,
   }); // prettier-ignore
   if (!done.length) return null;
   // The reading that uses the most words, unless it had to bend them much more.
@@ -425,5 +444,15 @@ export function heardNumber(
     about: best.about,
     fixed: best.fixed,
     gap: lostHundred,
+    head: best.head,
+    alone:
+      best.worst <= 0.3 &&
+      soundsOf(
+        atoms
+          .slice(i, best.end)
+          .map((a) => a.text)
+          .join(""),
+      ).length > 5 &&
+      !done.some((d) => d.value !== best.value && d.end === best.end && d.cost <= best.cost + 0.7),
   };
 }

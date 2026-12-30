@@ -18,6 +18,8 @@ export interface HeardName {
   /** How many words it took. */
   length: number;
   cost: number;
+  /** How much further the next worker is. */
+  lead: number;
   /** রহিমকে, রহিমরে: something is given to this person. */
   receiver: boolean;
   /** রহিমের */
@@ -36,6 +38,8 @@ const FAMILY = set(
   "উদ্দিন উদ্দীন আক্তার আখতার বেগম খাতুন হোসেন হোসাইন হোসেইন মিয়া মিঞা রহমান ইসলাম আলী আলি আলম রানা সুলতানা সিদ্দিকা সিদ্দিক বানু দাস হাওলাদার পারভীন পারভিন রেজা শেখ রানী রাণী খলিল খান চৌধুরী সরকার মোল্লা শিকদার সিকদার তালুকদার মন্ডল মণ্ডল প্রামানিক গাজী ফকির কাজী বিশ্বাস রায় সাহা ঘোষ পাল শীল কর্মকার হক আহমেদ আহম্মেদ আহমদ মাহমুদ জাহান নেছা নেসা খানম বিবি ভূঁইয়া ভূইয়া ব্যাপারী বেপারী মাতব্বর মৃধা হাসান কবির " +
     "uddin akter akhter aktar begum khatun hossain hossen hosen mia miah rahman islam ali alam rana sultana siddika siddique banu das howlader parvin reza sheikh rani khan chowdhury sarkar molla sikder talukder mondal gazi haque hoque ahmed mahmud jahan khanam bibi bhuiyan hasan kabir",
 );
+
+const CALLED = set("রানা খলিল কবির হাসান রেজা জাহান সুলতানা rana khalil kabir hasan reza");
 
 /** Endings, longest first. "to" is কে, রে; "of" is র, ের; "by" is ে, য়. */
 const ENDINGS: readonly (readonly [string, "to" | "of" | "by" | ""])[] = (
@@ -104,7 +108,10 @@ export class Roster {
         add(first, 0.3);
       } else add(first, 0);
       if (/^শাহ$/.test(first) && second) add(`শা ${second}`, 0);
-      parts.slice(pair ? 2 : 1).forEach((p) => add(p, FAMILY.has(p) ? 0.4 : 0.1));
+      parts.slice(pair ? 2 : 1).forEach((p) =>
+        // Many people are called রানা or খলিল by their second name, and nobody by উদ্দিন.
+        add(p, !FAMILY.has(p) ? 0.1 : CALLED.has(p) ? 0.3 : 0.4),
+      );
       // মিজান for মিজানুর
       for (const [tail] of [["ur"], ["ul"]] as const) {
         const s = soundsOf(pair ? second : first);
@@ -198,7 +205,7 @@ export class Roster {
           const had = found.get(f.id);
           if (!had || cost < had.cost) found.set(f.id, { cost, how, size: f.sounds.length });
           // মনিরে is "by Monir", or মনিরারে with a lost আ.
-          if (how === "by" && f.sounds === sounds + "a")
+          if (how === "by" && f.sounds === sounds + "a" && !/([\u0995-\u09B9])\1$/.test(stem))
             found.set(f.id, { cost: 0.2, how: "to", size: f.sounds.length });
         }
       }
@@ -206,12 +213,21 @@ export class Roster {
       const ranked = [...found].sort((a, b) => a[1].cost - b[1].cost);
       const [, top] = ranked[0] as (typeof ranked)[number];
       const ids = ranked.filter(([, r]) => r.cost < top.cost + 0.35).map(([id]) => id);
+      const heard = cuts.map(([stem]) => soundsOf(stem)).filter((x) => x.length > 1);
+      const lead =
+        Math.min(
+          2,
+          ...this.forms
+            .filter((f) => f.id !== ids[0] && f.base < 0.35)
+            .map((f) => Math.min(...heard.map((h) => soundGap(h, f.sounds, 2))) + f.base),
+        ) - top.cost;
       const gain = top.size * 0.2 - top.cost;
       if (!best || gain > best.gain || (loose && before && gain >= best.gain - 0.01))
         best = {
           ids,
           length: j - i + 1,
           cost: Math.round(top.cost * 1000) / 1000,
+          lead,
           receiver: top.how === "to",
           owner: top.how === "of",
           gain,
@@ -226,8 +242,8 @@ export class Roster {
       for (const f of this.forms)
         if (f.sounds.startsWith(own + "u") && !best.ids.includes(f.id)) best.ids.push(f.id);
     }
-    const { ids, length, cost, receiver, owner } = best;
-    return { ids, length, cost, receiver, owner };
+    const { ids, length, cost, lead, receiver, owner } = best;
+    return { ids, length, cost, lead, receiver, owner };
   }
 
   name(id: string): string {

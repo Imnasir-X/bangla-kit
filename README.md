@@ -217,7 +217,7 @@ entries[0]; // { kind: "advance", worker: { id: "w2", ... }, amount: { value: 15
 questions; // [], or what to ask the owner before you save it
 ```
 
-Needs `bangla-kit` 0.10 or newer. For apps where the owner of a small garment factory speaks instead of typing. It repairs misheard and regional number words, matches names only to your own list, and asks when a word beside the number looks wrong. On the last 250 lines that we wrote ourselves and kept apart, 221 of 246 numbers were right, 21 were asked about and 4 were wrong without a question. Behind a small speech model it asked on 4 of 5 lines. It has not been tested on real owners' voices yet. [What it reads, how it was tested, and where it fails](docs/factory.md).
+Needs `bangla-kit` 0.10 or newer. For apps where the owner of a small garment factory speaks instead of typing. It repairs misheard and regional number words, matches names only to your own list, and asks when a word beside the number looks wrong. On the last 600 lines that we wrote ourselves and kept apart, 576 of 619 numbers were right, 41 were asked about and 2 were wrong without a question. Whole lines: 453 right, 128 asked about and 19 wrong without a question. Behind a small speech model it asked on 3 of 4 lines. It has not been tested on real owners' voices yet. [What it reads, how it was tested, and where it fails](docs/factory.md).
 
 ### Use an AI without giving away private details
 

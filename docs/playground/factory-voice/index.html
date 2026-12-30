@@ -325,7 +325,9 @@
       function show() {
         const open = reading.questions.filter((_, k) => !answers.has(k)).length;
         $("state").textContent = !reading.entries.length
-          ? "কিছু লেখা হয়নি"
+          ? reading.sure
+            ? "লেখার কিছু নেই"
+            : "কিছু লেখা হয়নি"
           : open
             ? `${number.format(open)}টা প্রশ্ন আছে`
             : "মিলিয়ে নিন, তারপর সেভ";
