@@ -259,8 +259,9 @@ function arcsAt(atoms: readonly Atom[], i: number, plain: (a: Atom) => boolean):
     if (j > i && !a.glued) spaces++;
     text += a.text;
     if (/^\d/.test(text)) {
-      if (j === i) {
-        const value = Number(text.replace(/,/g, ""));
+      // Only digits: 8বিরাশি is not a number.
+      const value = Number(text.replace(/,/g, ""));
+      if (j === i && Number.isFinite(value)) {
         out.push({ end: j + 1, role: "digits", value, cost: 0, risky: false });
       }
       break;

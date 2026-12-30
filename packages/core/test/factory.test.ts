@@ -363,6 +363,27 @@ describe("the lines in test/factory", () => {
     expect(sure("আইজকা বিরাশি পিস করছেন")).toBe(false);
   });
 
+  it("asks, and does not throw, when digits are beside number words", { timeout: 60_000 }, () => {
+    for (const eight of ["8", "৮"]) {
+      const r = readFactory(`রহিমা ${eight} বিরাশি পিস করছে`, { workers: WORKERS.A });
+      expect(r.questions[0]?.choices.map((c) => c.value)).toEqual([8, 82]);
+    }
+    // Every number beside every other, in digits and in words, glued and not.
+    const said =
+      "0 8 ৮০ 007 1.5 6,000 99999999999999999999 এক আশি বিরাশি শো হাজার লাখ সাড়ে দেড় ডজন".split(
+        " ",
+      );
+    const units = ["", "টাকা", "পিস"];
+    for (const a of said)
+      for (const b of said)
+        for (const gap of [" ", "", " না "])
+          for (const unit of units) {
+            const line = `রহিমা ${a}${gap}${b} ${unit}`;
+            const r = readFactory(line, { workers: WORKERS.A });
+            expect(JSON.stringify([r.entries, r.questions]), line).not.toMatch(/NaN|null,"sure"/);
+          }
+  });
+
   it("asks when two hearings give another rate for a piece", () => {
     const line = (rate: string): string => `রহিমা ২০০ পিস সেলাই করছে ${rate}`;
     const read = (...rates: string[]): unknown[] => {
