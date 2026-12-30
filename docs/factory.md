@@ -63,6 +63,9 @@ onSpeech(["রহিমকে পাঁচশো টাকা দিছি", "�
 - **Tell the speech model the names too.** Many models take a list of words to listen for. Give yours the first names of
   the workers and a few factory words (পিস, ওভারটাইম, অগ্রিম). In our test with TinyASR and computer voices this gave
   about 9% more lines that were fully right.
+- **Show the entry before you save it, always.** On 720 recordings by computer voices, with workers and lines that were
+  new to it, TinyASR and factory mode together got 268 fully right, asked about 399 and were wrong without a question
+  on 53.
 - **Don't clean machine noise away first.** Two noise filters made TinyASR hear worse in the same test. A filter that
   keeps one known voice helped when another person talked at the same time.
 - **Put an answer back** by changing the field that `entry` and `about` in the question name, for example

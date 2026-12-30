@@ -340,6 +340,50 @@ describe("the lines in test/factory", () => {
     expect(amount("সুতা সাড়ে 350 টাকা")[1]).toBe(false);
   });
 
+  it("reads what a small speech model writes for everyday words", () => {
+    const read = (line: string): unknown[] => {
+      const r = readFactory(line, { workers: WORKERS.A });
+      const e = r.entries[0];
+      return [e?.worker?.id, (e?.amount ?? e?.pieces ?? e?.hours)?.value, r.sure];
+    };
+    expect(read("রহিমা রাইতে চায়ের ঘণ্টা ওভারটাইম করছে")).toEqual(["a2", 4, true]);
+    expect(read("রহিমা আইস আশি পিশ করছে")).toEqual(["a2", 80, true]);
+    expect(read("রহিমা আইসকা 300 তাহা নিজেছে")).toEqual(["a2", 300, true]);
+    expect(read("রহিমারে ছই হাজার টাকা দিজেছি")).toEqual(["a2", 6000, true]);
+    expect(read("রহিমা চা খাইছে, চায়ের বিল দুইশো টাকা")[1]).toBe(200);
+  });
+
+  it("asks when such a word may hide another number, name or no", () => {
+    const sure = (line: string): boolean => readFactory(line, { workers: WORKERS.A }).sure;
+    expect(sure("রহিমার বিল 2009")).toBe(false); // ঊনত্রিশশো
+    expect(sure("রহিমা সৌরাত তিন ঘণ্টা ওভারটাইম করছে")).toBe(false); // সোয়া তিন
+    expect(sure("পার্টি আইস কাপড়ে দুই লাখ টাকা দিছে")).toBe(false); // আইজকা পৌনে দুই লাখ
+    expect(sure("রহিমারে তিনশো টাকা দেয় না")).toBe(false);
+    expect(sure("তহীলিক আইস আড়াইশো টাকা দিছি")).toBe(false);
+    expect(sure("আইজকা বিরাশি পিস করছেন")).toBe(false);
+  });
+
+  it("asks, and does not throw, when digits are beside number words", { timeout: 60_000 }, () => {
+    for (const eight of ["8", "৮"]) {
+      const r = readFactory(`রহিমা ${eight} বিরাশি পিস করছে`, { workers: WORKERS.A });
+      expect(r.questions[0]?.choices.map((c) => c.value)).toEqual([8, 82]);
+    }
+    // Every number beside every other, in digits and in words, glued and not.
+    const said =
+      "0 8 ৮০ 007 1.5 6,000 99999999999999999999 এক আশি বিরাশি শো হাজার লাখ সাড়ে দেড় ডজন".split(
+        " ",
+      );
+    const units = ["", "টাকা", "পিস"];
+    for (const a of said)
+      for (const b of said)
+        for (const gap of [" ", "", " না "])
+          for (const unit of units) {
+            const line = `রহিমা ${a}${gap}${b} ${unit}`;
+            const r = readFactory(line, { workers: WORKERS.A });
+            expect(JSON.stringify([r.entries, r.questions]), line).not.toMatch(/NaN|null,"sure"/);
+          }
+  });
+
   it("asks when two hearings give another rate for a piece", () => {
     const line = (rate: string): string => `রহিমা ২০০ পিস সেলাই করছে ${rate}`;
     const read = (...rates: string[]): unknown[] => {
