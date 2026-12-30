@@ -339,6 +339,19 @@ describe("the lines in test/factory", () => {
     expect(amount("সুতা সাড়ে 350 টাকা")[1]).toBe(false);
   });
 
+  it("asks when two hearings give another rate for a piece", () => {
+    const line = (rate: string): string => `রহিমা ২০০ পিস সেলাই করছে ${rate}`;
+    const read = (...rates: string[]): unknown => {
+      const r = readFactory(rates.map(line), { workers: [{ id: "a", name: "রহিমা খাতুন" }] });
+      return [r.sure, r.questions[0]?.about, r.questions[0]?.choices.map((c) => c.value)];
+    };
+    const [five, six] = ["পাঁচ টাকা করে", "ছয় টাকা করে"];
+    expect(read(five, five)).toEqual([true, undefined, undefined]);
+    expect(read(five, six)).toEqual([false, "rate", [5, 6]]);
+    expect(read(five, "")).toEqual([false, "rate", [5]]);
+    expect(read(five, five, six)).toEqual([false, "rate", [5, 6]]);
+  });
+
   it("asks when one half of a line was not heard", () => {
     const sure = (line: string): boolean => readFactory(line, { workers: WORKERS.A }).sure;
     // The first amount is gone, and the second was only asked for.

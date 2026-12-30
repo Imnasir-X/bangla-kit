@@ -2793,8 +2793,11 @@ function heardJoined(text: string): number | null {
   return n && n.end === 1 ? n.value : null;
 }
 
-const VALUES = ["amount", "pieces", "hours"] as const;
+const VALUES = ["amount", "pieces", "hours", "rate"] as const;
 const numberOf = (e: DraftEntry): FactoryNumber | null => e.amount ?? e.pieces ?? e.hours;
+/** Two hearings with the same facts. The rate for a piece is one of them. */
+const factOf = (e: DraftEntry): string =>
+  `${group(e.kind)} ${e.worker?.id ?? e.everyone} ${numberOf(e)?.value ?? ""} ${e.rate?.value ?? ""}`;
 
 /** An advance and a wage are both money paid to a worker. */
 const group = (k: FactoryKind): string => (k === "advance" || k === "wage" ? "paid" : k);
@@ -2807,9 +2810,7 @@ const group = (k: FactoryKind): string => (k === "advance" || k === "wage" ? "pa
 function vote(all: Draft[], roster: Roster): Draft {
   const camps = new Map<string, { drafts: Draft[]; sure: Draft[] }>();
   for (const d of all) {
-    const facts = d.entries.map(
-      (e) => `${group(e.kind)} ${e.worker?.id ?? e.everyone} ${numberOf(e)?.value ?? ""}`,
-    );
+    const facts = d.entries.map(factOf);
     const key = facts.sort().join("|");
     const camp = camps.get(key) ?? { drafts: [], sure: [] };
     camp.drafts.push(d);
@@ -2828,7 +2829,7 @@ function vote(all: Draft[], roster: Roster): Draft {
   for (const d of all) {
     const facts = ask(d, roster).entries;
     d.entries.forEach((e, i) => {
-      const key = `${group(e.kind)} ${e.worker?.id ?? e.everyone} ${numberOf(e)?.value ?? ""}`;
+      const key = factOf(e);
       const had = seen.get(key) ?? { sure: 0, any: 0, entry: e };
       had.any++;
       if (facts[i]?.sure) {
@@ -2887,6 +2888,8 @@ function agree(all: Draft[]): Draft {
       for (const f of VALUES) {
         const a = e[f];
         const b = o[f];
+        // Only one of them heard পাঁচ টাকা করে.
+        if (f === "rate" && !a && b) e.rate = { ...b, sure: false };
         if (!a) continue;
         if (!b || a.value !== b.value || a.to !== b.to) {
           a.sure = false;
@@ -2949,7 +2952,7 @@ function ask(d: Draft, roster: Roster): FactoryReading {
       questions.push({ about: "worker", entry, text, choices });
     } else if (noWorker)
       questions.push({ about: "worker", entry, text: "কার কথা বলছেন?", choices: [] });
-    for (const f of ["amount", "pieces", "hours", "rate"] as const) {
+    for (const f of VALUES) {
       const n = e[f];
       if (!n || n.sure) continue;
       const all = [n.value, ...(n.to === undefined ? [] : [n.to]), ...n.others];
