@@ -363,6 +363,15 @@ describe("the lines in test/factory", () => {
     expect(sure("আইজকা বিরাশি পিস করছেন")).toBe(false);
   });
 
+  it("offers half of the last word said when সাড়ে was bent", () => {
+    const choices = (line: string): unknown[] | undefined =>
+      readFactory(line, { workers: WORKERS.A }).questions[0]?.choices.map((c) => c.value);
+    expect(choices("রহিমারে শার্ট তিন হাজার টাকা দিছি")).toEqual([3000, 3500, 3250]);
+    expect(choices("রহিমারে শার্ট বারো হাজার টাকা দিছি")).toEqual([12000, 12500, 12250]);
+    expect(choices("রহিমারে শার্ট বারোশো টাকা দিছি")).toEqual([1200, 1250, 1225]);
+    expect(choices("পার্টি শার্ট দুই লাখ টাকা দিছে")).toEqual([200000, 250000, 225000]);
+  });
+
   it("asks, and does not throw, when digits are beside number words", { timeout: 60_000 }, () => {
     for (const eight of ["8", "৮"]) {
       const r = readFactory(`রহিমা ${eight} বিরাশি পিস করছে`, { workers: WORKERS.A });
