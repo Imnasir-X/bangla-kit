@@ -1093,9 +1093,10 @@ class Line {
       const part = this.used[i - 1] || (atoms[i] as Atom).stop ? "" : this.word(i - 1);
       const time = num.role === "hours" && n.value < 13;
       if ((time || (num.role === "money" && n.value >= 1000)) && BENT_PART.test(part)) {
-        const step = time ? 1 : 10 ** Math.floor(Math.log10(n.value));
+        // সাড়ে বারো হাজার is 12,500: half of the last word said, and not half of ten thousand.
+        const step = time ? 1 : [10_000_000, 100_000, 1000, 100].find((u) => n.value % u === 0);
         num.doubt = true;
-        num.others.unshift(num.value + step / 2, num.value + step / 4);
+        if (step) num.others.unshift(num.value + step / 2, num.value + step / 4);
       }
       this.take(i, unit.end);
       const last = this.nums.at(-1);
