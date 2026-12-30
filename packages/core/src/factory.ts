@@ -438,10 +438,21 @@ function atomsOf(line: string): Atom[] {
           return;
         }
       }
+      // আট হাজারটিরা, দুই হাজারটেহা
+      const thousand = /^(?:হাজার|আজার)(?=[টড][িে])/.exec(text)?.[0];
+      if (thousand && text.length < 13) {
+        push(thousand, from, glued);
+        (out.at(-1) as Atom).guess = true;
+        push("টাকা", from + thousand.length, true);
+        (out.at(-1) as Atom).to = from + text.length;
+        return;
+      }
       // পিসকইচে, টাকাদিছি
       const unit =
         !tagsOf(text).length &&
-        /^(?:টাকা|টেকা|টেহা|টেখা|পিস|পিছ|ঘণ্টা|ঘন্টা)(?=[^\u09BC-\u09CD])/.exec(text)?.[0];
+        /^(?:টাকা|টেকা|টেহা|টেখা|টাহা|ট্যাহা|ট্যাকা|পিস|পিছ|ঘণ্টা|ঘন্টা)(?=[^\u09BC-\u09CD])/.exec(
+          text,
+        )?.[0];
       if (unit && text.length > unit.length + 1 && tagsOf(text.slice(unit.length)).length) {
         push(unit, from, glued);
         push(text.slice(unit.length), from + unit.length, true);
@@ -455,6 +466,17 @@ function atomsOf(line: string): Atom[] {
   return out;
 }
 
+const HARD_Y = /^([দডনগ]ি|পে|চে|খে|হ|লই|পা|খা|আই|গেছ)জ(ে|া|ে(?:ছ|ন).*)$/;
+const BENT_PART =
+  /^(?:সৌরাত|সররা|সসা|সজা|সোজা|সোরা|সোহরা|শোয়া|শার্ট|সার্ট|স্যার|সার|সারা|সাড়া|সাল|শাল)$/;
+const TODAY = /^আই(?:স|চ|ছ|জ)(?:া|ো|কা|কো|্কা|্যা|্জা|্চা|কাক|কাত|কে|কার|কের)?$/;
+/** ছয় হাজার comes back as সই হাজার, সে হাজার or ছুঁই হাজার. */
+const SIX = /^(?:ছই|ছঁই|ছুঁই|ছুই|সই|ছয়ই|সয়|সে|ছৈ|সৈ)$/;
+const FOUR = /^(?:চায়ে|চায়ের|চাইয়ের|চায়েরে|চাই|চার্য|চাইরে)$/;
+const AFTER_FOUR = /^(?:ঘণ্টা|ঘন্টা|ঘণ্টায়|ঘণ্টার|হাজার|হাজারের|আজার|লাখ|শো|শ|শোর|পিস|পিছ|পিসের)$/;
+const BENT_TAKA =
+  /^(?:চাকা|তাহা|ডাকা|ডেকা|ডেহা|ঢেহা|টেরা|টিরা|টেড়া|ট্রেহা|ট্যাক|টিয়েরা|ট্রেকা)(?:র|ন|ক)?$/;
+const BENT_PIECE = /^(?:পি|পেশ|পিশ|পেস|ফিস|ফিশ|বিষ|পিসন|পিসান|পিসার|পিশার|পিসিদ|পিষেড|পিষে)$/;
 /** What a recogniser does to words it half heard: a tail on the last word, a bent ওভার, a bent শো. */
 function mended(atoms: Atom[]): Atom[] {
   const listed = (w: string): boolean => tagsOf(w).length > 0 || isNumberWord(w);
@@ -477,6 +499,36 @@ function mended(atoms: Atom[]): Atom[] {
       a.bent = !TAKA.has(atoms[i + 1]?.text ?? "");
     }
   });
+  // What a small speech model writes for words that every line has: আইস for আইজ, চায়ের ঘণ্টা for চাইর ঘণ্টা,
+  // and a bent টাকা or পিস right after a number.
+  atoms.forEach((a, i) => {
+    const last = atoms[i - 1];
+    const next = atoms[i + 1];
+    // দিজেছি, ডিজে, নিজেছে: a য় that was heard as জ. নিজে is a word of its own.
+    const softer = !listed(a.text) && a.text.replace(HARD_Y, "$1য়$2").replace(/^ডি/, "দি");
+    if (softer && softer !== a.text && listed(softer)) set(a, softer);
+    // আইস কাপড়ে দুই লাখ: আইজকা পৌনে দুই লাখ, cut in the wrong place.
+    if (/^আই[সচ]$/.test(a.text) && /^কা./.test(next?.text ?? "")) {
+      const number = atoms[i + 2];
+      if (number && isNumberWord(number.text)) number.guess = true;
+    }
+    if (!listed(a.text) && TODAY.test(a.text)) set(a, /ক/.test(a.text) ? "আইজকা" : "আইজ");
+    else if (FOUR.test(a.text) && next && !next.stop && (AFTER_FOUR.test(next.text) || next.bent)) {
+      a.guess = a.text === "চাই" || next.text === "শ";
+      set(a, "চাইর");
+    } else if (
+      SIX.test(a.text) &&
+      next &&
+      !next.stop &&
+      /^(?:হাজার|আজার|ঘণ্টা|ঘন্টা)$/.test(next.text)
+    ) {
+      a.guess = /^স/.test(a.text);
+      set(a, "ছয়");
+    } else if (last && !a.stop && !listed(a.text) && (isNumberWord(last.text) || last.bent)) {
+      if (BENT_TAKA.test(a.text)) set(a, "টাকা");
+      else if (BENT_PIECE.test(a.text)) set(a, "পিস");
+    }
+  });
   // ঘণ্টান, টেকান, আসেনিম্ন
   // রহমান ট্রেডার্স, রহমান সাহেব চেক দিছে: a buyer, not the worker Rahman.
   atoms.forEach((a, i) => {
@@ -489,8 +541,12 @@ function mended(atoms: Atom[]): Atom[] {
   });
   const end = atoms.at(-1);
   // আইছে নাম: আইছে না
-  if (end && /^(?:নাম|নান|নাক|নাহ)$/.test(end.text) && CAME.test(atoms.at(-2)?.text ?? ""))
+  const before = atoms.at(-2)?.text ?? "";
+  if (end && /^(?:নাম|নান|নাক|নাহ)$/.test(end.text) && (CAME.test(before) || COME.test(before)))
     set(end, "না");
+  // আহে নাঈম: আহে নাই. A worker called নাঈম is said first, not after the verb.
+  if (end && /^না(?:ঈ|ই)(?:ম|ন)$/.test(end.text) && (COME.test(before) || CAME.test(before)))
+    set(end, "নাই");
   if (end && atoms.length > 2 && !listed(end.text) && end.text.length > 3) {
     const cut = /^(.{2,}?)(?:ম্ন|্ন|ন্ন|ন|ম|র|ও|হ|ক|ই)$/.exec(end.text)?.[1];
     if (cut && listed(cut)) set(end, cut);
@@ -586,6 +642,8 @@ class Line {
   private readonly atoms: Atom[];
   /** Atoms that belong to a person or a number. */
   private readonly used: boolean[];
+  /** Words that were mended on a guess. */
+  private readonly guessed = new Set<number>();
   private persons: Person[] = [];
   private nums: Num[] = [];
   private readonly lost: string[] = [];
@@ -601,6 +659,7 @@ class Line {
     this.text = toEnglishDigits(oneScript(text)).toLowerCase();
     this.atoms = mended(atomsOf(this.text));
     this.used = this.atoms.map(() => false);
+    this.atoms.forEach((a, i) => a.guess && this.guessed.add(i));
   }
 
   /** A word that is on no list and in no name or number. */
@@ -642,6 +701,7 @@ class Line {
     this.numbers();
     this.names(Infinity);
     this.strangers();
+    this.split();
     this.neighbours();
     const entries = this.question() ? [] : this.entries(this.attendance());
     // Every word has to end up in an entry, on a word list or in a question.
@@ -654,12 +714,56 @@ class Line {
         this.strange.push(i);
     });
     this.unheard(entries);
+    this.halfDenied();
+    // তহীলিক আইজ আড়াইশো টাকা: the first word is most likely a name that nobody could read.
+    const first = this.word(0);
+    if (
+      this.nums.length &&
+      !this.persons.length &&
+      this.open(0) &&
+      /^আই?জ/.test(this.word(/^[যরক]ে$/.test(this.word(1)) ? 2 : 1))
+    )
+      this.lost.push(first);
+    // Nothing to write, and two words that nobody knows: do not stay silent about it.
+    if (this.nothing && this.strange.length > 1)
+      this.lost.push(...this.strange.map((i) => this.word(i)));
     return {
       entries,
       lost: this.lost,
       unknown: this.strange.map((i) => this.word(i)),
       nothing: this.nothing,
     };
+  }
+
+  /** টাকা দিয়ে না, টাকা দেয় না: a না at the very end that does not fit its verb may be noise. */
+  private halfDenied(): void {
+    const end = this.atoms.length - 1;
+    if (
+      this.word(end) === "না" &&
+      !(this.atoms[end] as Atom).stop &&
+      /^(?:দিয়ে|দিয়া|দেয়|দিয়েছে|দিছে|দিল|দিলো)$/.test(this.word(end - 1)) &&
+      this.nums.some((n) => n.role === "money")
+    )
+      this.lost.push(this.said(end - 1, end + 1));
+  }
+
+  /** রহিম আর মজুরি may be রহিমার মজুরি, when both are on the list. */
+  private split(): void {
+    this.persons.forEach((p, k) => {
+      if (this.word(p.end) !== "আর" || this.used[p.end] || (this.atoms[p.end] as Atom).stop) return;
+      if (this.persons[k + 1]?.at === p.end + 1) return;
+      const joined = this.roster.at(
+        [{ text: `${this.word(p.end - 1)}ার`, stop: false }],
+        0,
+        () => false,
+      );
+      if (!joined || joined.cost > 0.1) return;
+      for (const id of joined.ids)
+        if (!p.ids.includes(id)) {
+          p.ids.push(id);
+          p.sure = false;
+        }
+    });
   }
 
   /** Words nobody listed are harmless in "ববিন আনছি", and not where a fact may hide. */
@@ -978,6 +1082,21 @@ class Line {
         num.role = "money";
         this.used[i - 1] = true;
       }
+      // 1800 টায় is money, and only a small number is a time.
+      if (num.role === "skip" && n.value >= 100 && CLOCK.test(this.word(n.end))) num.role = "money";
+      // চাই ঘণ্টা: the four was bent into "want".
+      if (atoms.slice(i, unit.end).some((_, k) => this.guessed.has(i + k))) num.doubt = true;
+      // চাই পাঁচশো: চাইর পাঁচশো, four or five hundred.
+      if (this.word(i - 1) === "চাই" && !(atoms[i] as Atom).stop) num.doubt = true;
+      if (/^(?:money|none)$/.test(num.role) && this.missaid(n.value, unit.end)) num.doubt = true;
+      // সৌরাত তিন ঘণ্টা, শার্ট তিন হাজার টাকা: a bent সোয়া or সাড়ে.
+      const part = this.used[i - 1] || (atoms[i] as Atom).stop ? "" : this.word(i - 1);
+      const time = num.role === "hours" && n.value < 13;
+      if ((time || (num.role === "money" && n.value >= 1000)) && BENT_PART.test(part)) {
+        const step = time ? 1 : 10 ** Math.floor(Math.log10(n.value));
+        num.doubt = true;
+        num.others.unshift(num.value + step / 2, num.value + step / 4);
+      }
       this.take(i, unit.end);
       const last = this.nums.at(-1);
       // এক টাকা বিশ পয়সা
@@ -995,6 +1114,15 @@ class Line {
     }
     this.after();
     this.pairs();
+  }
+
+  /** 2009 টাকা for ঊনত্রিশশো, and হাজার টাকা দিতে with nothing that says it was done. */
+  private missaid(value: number, end: number): boolean {
+    const odd = value > 1000 && value < 10_000 && value % 1000 < 10 && value % 1000 > 0;
+    const asked =
+      /^(?:দিতে|দিতি|দিবার|দেয়ার|দেওয়ার|নিতে|নিবার|লইতে|করতে|খরতে)$/.test(this.word(end)) &&
+      !/^(?:হই|হয়|হয়ে|হল|অই|লাগ|লাইগ|গেছ|গেল|পার)/.test(this.word(end + 1));
+    return odd || asked;
   }
 
   /** What stands after a number: taka, pieces, a dozen, hours. */
@@ -1064,7 +1192,8 @@ class Line {
 
   /** করে, রেট, মতো and মনে হয় around a number. */
   private after(): void {
-    const forget = /^(?:হয়|অয়|অর|নাই|নেই|নাইকা|হইতেছে|হচ্ছে|হইল|পড়ে|পড়তেছে|আহে|আসে)$/.source;
+    const forget = /^(?:হয়|হয(?!়).*|অয়|অর|নাই|নেই|নাইকা|হইতেছে|হচ্ছে|হইল|পড়ে|পড়তেছে|আহে|আসে)$/
+      .source;
     const doubt = this.atoms.some(
       (a, i) =>
         UNSURE.has(a.text) ||
@@ -2057,7 +2186,12 @@ class Line {
           people = people.filter((p) => p !== his[0]);
       });
       nums = nums.filter((n) => n.fate !== "open");
-      if (!clear) this.lost.push(...waiting.map((n) => n.said));
+      // An unknown word further on, in another part of the line, says nothing about this amount.
+      const muddy = (n: Num): boolean =>
+        atoms.some(
+          (a, i) => i >= n.at - 2 && i <= n.till + 2 && this.open(i) && a.sounds.length > 1,
+        );
+      this.lost.push(...waiting.filter(muddy).map((n) => n.said));
       if (!nums.length) {
         this.nothing = true;
         return;
@@ -2235,7 +2369,10 @@ class Line {
               noWorker:
                 p === null &&
                 !line("floor", "everyone") &&
-                this.atoms.some((x, k) => this.open(k) || x.text === "জমা"),
+                (this.atoms.some((x, k) => this.open(k) || x.text === "জমা") ||
+                  // ৮২ পিস করছেন, আজকের কাজ ১৪৭ পিস: somebody did this, and the name was not heard.
+                  this.word(n.at - 1) === "কাজ" ||
+                  [0, 1].some((k) => /^[কখহ]র(?:ছে|ছেন|ছিল|লো?)$/.test(this.word(n.till + k)))),
               pieces: this.number(n, "pieces"),
               kindSure: n.fate === "done" || !this.refused(from, nextStart),
               rate: rate ? this.number(rate, "rate") : null,

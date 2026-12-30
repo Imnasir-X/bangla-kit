@@ -17,6 +17,8 @@ export interface Atom {
   stop: boolean;
   /** Read as শো, and it was not spelled like one. */
   bent?: boolean;
+  /** Written as another word, and only guessed to be this one. */
+  guess?: boolean;
 }
 
 export type Role = "small" | "hundred" | "scale" | "part" | "mixed" | "digits" | "score" | "about";

@@ -48,9 +48,18 @@ const ENDINGS: readonly (readonly [string, "to" | "of" | "by" | ""])[] = (
     ["েরে", "to"], ["দেরকে", "to"], ["রও", "of"], ["েরও", "of"], ["কে", "to"], ["রে", "to"],
     ["ের", "of"], ["এর", "of"], ["র", "of"], ["ক", "to"], ["ে", "by"], ["য়", "by"],
     ["য়ে", "by"], ["য়ের", "of"], ["েও", "by"], ["য়ও", "by"], ["রি", "to"], ["ির", "of"], ["ি", "by"],
-    ["োরে", "to"], ["োক", "to"], ["রা", ""], ["গো", "of"], ["ের", "of"], ["ত", ""], ["ও", ""], ["ই", ""], ["রতুন", ""], ["তুন", ""], ["", ""],
+    ["োরে", "to"], ["োক", "to"], ["রা", ""], ["গো", "of"], ["ের", "of"], ["ত", ""], ["ও", ""], ["ই", ""], ["রতুন", ""],
+    // সালমারে comes back as সালমারের or সালমারেক, and রাশেদারে as রাশেদাড়ে.
+    ["রের", "to"], ["েরের", "to"], ["রেক", "to"], ["ড়ে", "to"], ["ড়ের", "to"], ["কের", "to"], ["তুন", ""],
+    // মর্জিনায় as মর্জিনাজের, লাকি as লাকিড, নাসিমার as নাসিমাগ.
+    ["জের", "of"], ["দের", "of"], ["ডে", "to"], ["ড", ""], ["গ", "of"], ["ট", ""], ["", ""],
   ] as const
 ).map(([e, m]) => [e.normalize("NFC"), m] as const); // prettier-ignore
+const BENT_ENDINGS = new Set(
+  ["রের", "েরের", "রেক", "ড়ে", "ড়ের", "কের", "জের", "দের", "ডে", "ড", "গ", "ট"].map((e) =>
+    e.normalize("NFC"),
+  ),
+);
 const LOOSE_ENDINGS = new Map<string, "to" | "of">([
   ["কে", "to"],
   ["রে", "to"],
@@ -144,8 +153,17 @@ export class Roster {
       if (f.sounds.length > 3 && /[^aeiouA]$/.test(f.sounds))
         said.push(`${f.sounds}a`, `${f.sounds}A`);
       if (m) said.push(`${m[1]}i${m[2]}a`, `${m[1]}i${m[2]}A`);
+      // রুবেলা is a bent রুবিনা as often as a long রুবেল, when both work here.
+      const twin = this.forms.some(
+        (g) =>
+          g.id !== f.id &&
+          g.base === 0 &&
+          g.sounds.endsWith("a") &&
+          g.sounds.length === f.sounds.length + 1 &&
+          g.sounds.startsWith(f.sounds.slice(0, 3)),
+      );
       said.forEach((x, k) => {
-        if (k) also(f, x, 0.1);
+        if (k) also(f, x, twin && x === `${f.sounds}a` ? 0.4 : 0.1);
         if (/^[fp][aeiou]/.test(x)) also(f, `h${x.slice(1)}`, 0.2);
         if (x.length > 4 && /^r[aeiou]/.test(x)) also(f, x.slice(1), 0.2);
         else if (x.length > 4 && x.startsWith("r")) also(f, `o${x.slice(1)}`, 0.2);
@@ -195,6 +213,8 @@ export class Roster {
           if (f.doubled && !doubled) continue;
           let cost = soundGap(sounds, f.sounds, most) + f.base;
           if (stem === f.text) cost = f.base;
+          // An ending that nobody says: only trusted on a name that fits as it is.
+          else if (cost > f.base && BENT_ENDINGS.has(text.slice(stem.length))) cost += 0.2;
           if (cost > most + f.base) continue;
           // The first sound is the one people and recognisers get right.
           if (
