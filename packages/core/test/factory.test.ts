@@ -326,6 +326,35 @@ describe("the lines in test/factory", () => {
     expect(got.right, name).toBeGreaterThanOrEqual(TYPED[name]!.right);
   });
 
+  it("reads digits after সাড়ে, পৌনে, দেড় and আড়াই as a speech model writes them", () => {
+    const amount = (line: string): unknown => {
+      const r = readFactory(line, { workers: WORKERS.A });
+      return [r.entries[0]?.amount?.value, r.sure];
+    };
+    expect(amount("চা নাস্তা বাবদ পৌনে 200 গেছে")).toEqual([175, true]);
+    expect(amount("সুতা সাড়ে 300 টাকা")).toEqual([350, true]);
+    expect(amount("সুতা সাড়ে 3,000 টাকা")).toEqual([3500, true]);
+    expect(amount("সুতা দেড় 100 টাকা")).toEqual([150, true]);
+    expect(amount("সুতা আড়াই 1000 টাকা")).toEqual([2500, true]);
+    expect(amount("সুতা সাড়ে 350 টাকা")[1]).toBe(false);
+  });
+
+  it("asks when one half of a line was not heard", () => {
+    const sure = (line: string): boolean => readFactory(line, { workers: WORKERS.A }).sure;
+    // The first amount is gone, and the second was only asked for.
+    expect(sure("রহিমাকে খাজার দিলাম বাসা ভাড়ার জন্য তিন হাজার চেয়েছে")).toBe(false);
+    expect(sure("রহিমাকে দুইশ টাকা দিলাম না না রিশো দিয়েছি")).toBe(false);
+    expect(sure("সুতা বার্সন না না পনের")).toBe(false);
+    expect(sure("সুতা বারোশো, না না, পনেরোশো")).toBe(true);
+    expect(sure("পোলো প্যাকিং 150টি শার্ট সেলাই 300 টাকা")).toBe(false);
+    expect(sure("দুই ডজন সুই নব্বই টাকা")).toBe(true);
+    // Taken off the wage, late, and off tomorrow: none of them is what it looks like.
+    expect(sure("রহিমার বেতন থেকে দুইশ কাটলাম")).toBe(false);
+    expect(sure("রহিমা আধা ঘণ্টা বেরিতে আসছে")).toBe(false);
+    expect(sure("কাল রহিমা ছুটি নিয়ে")).toBe(false);
+    expect(sure("কাল রহিমা ছুটি নিছে")).toBe(true);
+  });
+
   it.each(Object.entries(SPOKEN))(
     "speech model output is not worse: %s",
     { timeout: 60_000 },

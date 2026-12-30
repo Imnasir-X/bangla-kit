@@ -374,6 +374,8 @@ function endsLikeNumber(word: string): boolean {
   );
 }
 
+/** The work itself, as an owner lists it: পোলো প্যাকিং ১৫০. */
+const FLOOR_WORK = /^(?:প্যাকিং|কাটিং|সেলাই|সিলাই|সুইং|ফিনিশিং|আয়রন)$/;
 const CLOCK = /^(?:টায়|ডায়|টাত|ডাত)$/;
 const DAYTIME = /^(?:রাত|রাইত|সকাল|বিয়ান|বিকাল|বিকেল|বিহাল|দুপুর|সন্ধ্যা|বেলা|ভোর)/;
 /** না না, থুক্কু, ভুল বলেছি: what came before is taken back. */
@@ -1572,6 +1574,15 @@ class Line {
           if (today) add(false, false);
           return;
         }
+        // কাল ছুটি নিয়ে: off yesterday, or off tomorrow with a bent নিবে.
+        if (
+          /^নি/.test(then) &&
+          !/^নি(?:ছ|য়েছ|ল|সে|চে)/.test(then) &&
+          this.atoms.some((x) => /^(?:কাল|কালকে|কাইল|কাইলকা)$/.test(x.text))
+        ) {
+          add(false, false);
+          return;
+        }
         // তিন দিন ছুটির পর আজ এসেছে
         if (/^(?:পর|পরে|পরেই|শেষে|শেষ|কাটায়|কাটাইয়া|কাটিয়ে)$/.test(then)) return;
         const atWork = AT_WORK.has(this.word(i - 1));
@@ -1978,6 +1989,39 @@ class Line {
     });
     let nums = all.filter((n) => n.role !== "skip" && (n.role !== "none" || !this.lost.push("")));
     this.fates(nums);
+    for (const n of nums) {
+      // আধা ঘণ্টা বেরিতে আসছে: late with a bent দেরিতে, and not overtime.
+      if (
+        n.role === "hours" &&
+        !line("overtime") &&
+        this.open(n.till) &&
+        (CAME.test(this.word(n.till + 1)) || COME.test(this.word(n.till + 1)))
+      )
+        n.doubt = true;
+      if (n.role !== "money" || n.fate === "open") continue;
+      // সুমনকে দিলাম, তিন হাজার চাইছিল: what he asked for, and the amount he got was not heard.
+      const asked = [n.till, n.till + 1].find((k) => WANTED.test(this.word(k)));
+      if (
+        asked !== undefined &&
+        !verb(GIVE, asked) &&
+        !verb(TAKE, asked) &&
+        !nums.some((m) => m.at > asked)
+      )
+        n.doubt = true;
+      // বেতন থেকে দুইশো কাটলাম: taken off the wage, not paid.
+      if (
+        /^(?:থেকে|থেইকা|থাইকা|থিকা|হইতে|থন|থনে)$/.test(this.word(n.at - 1)) &&
+        /^(?:কাট|কাইট|কেট)/.test(this.word(n.till))
+      )
+        n.doubt = true;
+    }
+    // দুইশো দিলাম, না না, রিশো দিয়েছি: one of the two amounts was not heard.
+    for (let i = 1; nums.length > 0 && i < atoms.length; i++)
+      if (
+        (this.word(i) === "নানা" || (this.word(i) === "না" && this.word(i + 1) === "না")) &&
+        (this.open(i - 1) || this.open(i + (this.word(i) === "নানা" ? 1 : 2)))
+      )
+        nums.forEach((n) => (n.doubt = true));
     // Asked for, owed, promised or taken back: no entry, when the words leave no doubt.
     // গত মাসে নিয়েছিল তিন হাজার: old news beside the news of today.
     if (nums.length > 1)
@@ -2167,7 +2211,18 @@ class Line {
       if (n.role === "pieces") {
         const used =
           isExpense.size > 0 && !got.length && main.some((m) => isExpense.has(m)) && !line("floor");
-        if (used) return; // দুই ডজন সুই, ৯০ টাকা
+        if (used) {
+          // দুই ডজন সুই, ৯০ টাকা. But প্যাকিং ১৫০টি, সেলাই ৩০০ টাকা was work twice, so it is asked.
+          const work = atoms.some(
+            (a, k) =>
+              k >= n.at - 3 &&
+              k <= n.till + 1 &&
+              FLOOR_WORK.test(a.text) &&
+              !/^(?:মেশিন|মেসিন)/.test(this.word(k + 1)),
+          );
+          if (work && n.value >= 20 && !verb(BUY)) this.lost.push(n.said);
+          return;
+        }
         const rate =
           rates.find((r) => r.at > n.at && !counts.some((c) => c.at > n.at && c.at < r.at)) ??
           (rates.length === 1 ? rates[0] : undefined);
