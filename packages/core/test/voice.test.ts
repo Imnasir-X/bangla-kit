@@ -12,6 +12,20 @@ const read = (s: string): string[] =>
 const one = (s: string) => fromSpeech(s, { today }).values[0]!;
 
 describe("fromSpeech", () => {
+  it.each([
+    ["দের হাজার টাকা", "1000", "1500"],
+    ["সারে তিন হাজার টাকা", "3000", "3500"],
+    ["পুনে দুই লাখ টাকা", "200000", "175000"],
+    ["সাত হাজার আষ্টশো টাকা", "7000", "7800"],
+    ["দুই হাজার নশো", "2000", "2900"],
+  ])("is not sure about a misheard word beside a number: %s", (said, value, other) =>
+    expect(one(said)).toMatchObject({ value, sure: false, others: [other] }),
+  );
+  it("stays sure when that word belongs to something else", () => {
+    expect(one("শ্রমিক দের দশ হাজার টাকা")).toMatchObject({ value: "10000", sure: true });
+    expect(one("দেড় হাজার টাকা")).toMatchObject({ value: "1500", sure: true });
+  });
+
   it("gives the text with digits, and the exact values", () => {
     expect(
       fromSpeech("রহিমকে দেড় হাজার টাকা পাঠাও আগামী রবিবার বিকাল চারটায়", { today }),

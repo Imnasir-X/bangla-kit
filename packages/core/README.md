@@ -71,6 +71,19 @@ readOrder("Mim, Kaliganj").area.sure; // false, four districts have a Kaliganj
 A field with `sure: false` needs a person to look. A field that is sure can still be wrong, so read the
 phone number and the address before you send a parcel.
 
+Turn what the owner of a garment factory said into entries (beta):
+
+```ts
+import { readFactory } from "bangla-kit/factory";
+
+const workers = [{ id: "w2", name: "শেফালি আক্তার" }];
+const { entries, questions } = readFactory("শেফালিরে দের হাজার টেকা এডভান্স দিছি", { workers });
+entries[0].amount.value; // 1500
+questions; // what to ask the owner before you save it
+```
+
+Show every amount to the owner before you save it, also when nothing is asked.
+
 On the command line, with nothing uploaded:
 
 ```bash

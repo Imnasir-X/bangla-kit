@@ -10,6 +10,7 @@ const PAGES = [
   "sms-campaign/",
   "customer-voice/",
   "order-reader/",
+  "factory-voice/",
   "ai-guard/",
   "name-match/",
   "functions/",
@@ -87,6 +88,29 @@ test("a spoken sentence fills the form, and asks when a word means two things", 
   await field("Date").locator("button").nth(1).click();
   await expect(field("Date")).toHaveClass(/filled/);
   await expect(page.locator("#aloud")).toContainText("এক হাজার দুইশো পঞ্চাশ টাকা পঞ্চাশ পয়সা");
+});
+
+test("a spoken line becomes an entry, and what is unclear is asked", async ({ page, site }) => {
+  await page.setViewportSize({ width: 360, height: 760 });
+  await page.goto(`${site.url}factory-voice/`);
+  await expect(page.locator(".who")).toHaveText("শেফালি আক্তার");
+  await expect(page.locator(".value")).toHaveText("১,৫০০ টাকা");
+  await expect(page.locator("#state")).toHaveClass("ok");
+
+  await page.fill("#line", "রহিমকে হাসশো টাকা দিছি");
+  await expect(page.locator("#state")).toHaveClass("wait");
+  await page.getByRole("button", { name: "৭০০ টাকা" }).click();
+  await expect(page.locator(".value")).toHaveText("৭০০ টাকা");
+  await expect(page.locator("#state")).toHaveClass("ok");
+
+  // Two workers are called Karim. Another one can still be picked.
+  await page.fill("#line", "করিমরে দুইশো টাকা দিছি");
+  await expect(page.locator(".choices button")).toHaveCount(2);
+  await page.locator(".choices select").selectOption({ label: "জসিম উদ্দিন" });
+  await expect(page.locator(".who")).toHaveText("জসিম উদ্দিন");
+
+  const sideways = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(sideways).toBeLessThanOrEqual(0);
 });
 
 test("a customer's message becomes an order, and what is unclear is asked", async ({

@@ -9,6 +9,7 @@ import {
 } from "../src/index.js";
 import { banglishToBangla } from "../src/banglish.js";
 import { checkExamAnswer, checkReaction } from "../src/exam.js";
+import { readFactory } from "../src/factory.js";
 import { hideDetails, readFigures } from "../src/guard.js";
 import { readMessages, TELCO_PACK } from "../src/messages.js";
 import { readOrder } from "../src/orders.js";
@@ -32,6 +33,8 @@ const RUNS: Record<string, (text: string) => unknown> = {
     checkExamAnswer(t.slice(0, 1900), `${t.slice(0, 1900)}1`),
   "checkExamAnswer, 280 letters": (t) => checkExamAnswer(t.slice(0, 280), `${t.slice(0, 280)}x`),
   "readOrder, 4,000 letters": (t) => readOrder(t.slice(0, 4000)),
+  "readFactory, 1,000 letters": (t) =>
+    readFactory(t.slice(0, 1000), { workers: [{ id: "1", name: "মোঃ রহিম উদ্দিন" }] }),
   checkReaction: (t) => checkReaction(t.slice(0, 1900)),
 };
 const SHAPES = [

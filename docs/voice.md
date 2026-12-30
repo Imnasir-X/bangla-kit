@@ -37,6 +37,7 @@ Check `sure` before you act. When it is false, ask the person, and offer what is
 - চারটায় with no সকাল or বিকাল is one of two times.
 - একুশে ফেব্রুয়ারি with no year is the next one or the last one.
 - আজ রাত একটায় is already tomorrow on a calendar.
+- দের হাজার, সারে তিন হাজার and সাত হাজার আষ্টশো have a misheard word beside the number. The likely amount is in `others`.
 
 কয়েক হাজার টাকা and হাজার হাজার টাকা give no value, because no exact amount was said.
 
@@ -51,7 +52,7 @@ Check `sure` before you act. When it is false, ask the person, and offer what is
   বারবার is not twelve times and দুই মেয়ে is not 2 May.
 
 We made the sentences ourselves, and nobody has tested it on recorded calls yet. A real recogniser also mishears words,
-and this cannot repair that.
+and this cannot repair that. For the owner of a garment factory, [factory mode](factory.md) does more of it.
 
 ## Where it fails
 

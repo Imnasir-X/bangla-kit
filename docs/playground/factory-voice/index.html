@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Factory voice: from one spoken line to the accounts | কারখানার কথা থেকে হিসাব</title>
+    <meta
+      name="description"
+      content="Say or type what happened in the factory, in the Bangla of your own area, and see who, how much and how many. It asks when it is not sure. কারখানার কথা থেকে হিসাব।"
+    />
+    <link rel="canonical" href="https://imnasir-x.github.io/bangla-kit/factory-voice/" />
+    <meta property="og:title" content="Factory voice for small garment factories in Bangladesh" />
+    <meta
+      property="og:description"
+      content="One spoken line becomes an advance, a wage, pieces or attendance. It asks when it is not sure. Free, in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://imnasir-x.github.io/bangla-kit/factory-voice/" />
+    <meta property="og:image" content="https://imnasir-x.github.io/bangla-kit/og/home.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="../site.css" />
+    <style>
+      main {
+        max-width: 640px;
+        padding-top: 32px;
+      }
+      #line,
+      #names {
+        font-size: 19px;
+        line-height: 1.6;
+      }
+      button {
+        min-height: 44px;
+      }
+      #mic {
+        min-height: 52px;
+        width: 100%;
+        font-size: 18px;
+        margin-top: 10px;
+      }
+      #areas {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 4px 2px 8px;
+      }
+      #areas button {
+        flex: none;
+      }
+      .entry {
+        padding: 16px 0;
+        border-top: 1px solid var(--line);
+      }
+      .entry:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .top {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px 16px;
+        align-items: baseline;
+      }
+      .who {
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .value {
+        font-size: 26px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .kind {
+        margin: 2px 0 0;
+        color: var(--muted);
+      }
+      .open {
+        color: var(--warn);
+      }
+      .ask {
+        margin-top: 12px;
+      }
+      .ask p {
+        margin: 0 0 8px;
+        font-weight: 600;
+        color: var(--warn);
+      }
+      .choices {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .choices select {
+        width: auto;
+        min-height: 44px;
+        font-size: 16px;
+      }
+      #state {
+        margin: 0 0 14px;
+        font-weight: 600;
+      }
+      #state.ok {
+        color: var(--accent);
+      }
+      #state.wait {
+        color: var(--warn);
+      }
+      summary {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+      }
+      :root {
+        --warn: #8f5600;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --warn: #e0a24a;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1 lang="bn">কারখানার কথা থেকে হিসাব</h1>
+        <p>
+          Say one line the way you say it on the floor: an advance, a wage, pieces, overtime, who
+          came, what you bought. It asks when it is not sure.
+        </p>
+      </header>
+
+      <section>
+        <label for="line" lang="bn">কী হয়েছে, এক লাইনে বলুন বা লিখুন</label>
+        <textarea id="line" rows="3"></textarea>
+        <button class="primary" id="mic" lang="bn" hidden>বলতে চাপুন</button>
+        <p class="hint" id="heard" role="status" lang="bn">
+          কীবোর্ডের মাইক চেপে বাংলায় বললেও লেখা এখানে আসবে।
+        </p>
+        <div class="actions" lang="bn"><button id="clear">মুছে ফেলুন</button></div>
+        <p class="hint" lang="bn">এলাকার উদাহরণ, আবার চাপলে আরেকটা:</p>
+        <div id="areas" lang="bn"></div>
+      </section>
+
+      <section id="result" lang="bn" hidden>
+        <p id="state" role="status"></p>
+        <div id="entries"></div>
+        <div class="actions"><button id="copy">লাইন ও ফল কপি করুন</button></div>
+        <p class="hint">ভুল হলে কপি করে পাঠান। আগে আসল নাম বদলে দিন।</p>
+      </section>
+
+      <section>
+        <details>
+          <summary lang="bn">কর্মীদের নাম বদলান</summary>
+          <label for="names" lang="bn">এক লাইনে এক নাম। নামগুলো এই ফোনেই থাকে।</label>
+          <textarea id="names" rows="9"></textarea>
+        </details>
+      </section>
+
+      <section>
+        <h2>How far to trust it</h2>
+        <p>
+          Check every amount before you use it, also when nothing is asked. On the last 250 lines
+          that we wrote ourselves, 221 of 246 numbers were right, 21 were asked about and 4 were
+          wrong without a question. Behind a small speech model it asked on 4 of 5 lines.
+        </p>
+        <p>
+          It has not been tested on the voices of real owners, and no speaker of these dialects has
+          checked the words yet.
+          <a href="https://github.com/Imnasir-X/bangla-kit/blob/main/docs/factory.md"
+            >How it was tested, and where it fails</a
+          >
+        </p>
+        <p>
+          This page sends nothing anywhere. If you use a microphone, Chrome or your keyboard may
+          send the sound to its own maker to write it down.
+        </p>
+      </section>
+
+      <footer>
+        <a href="../">All tools</a> · Made with
+        <a href="https://github.com/Imnasir-X/bangla-kit">bangla-kit</a>. Developers:
+        <code>readFactory()</code> in <code>bangla-kit/factory</code>
+      </footer>
+    </main>
+
+    <script type="module">
+      import { readFactory, LONGEST_LINE } from "../lib/factory.js";
+
+      const $ = (id) => document.getElementById(id);
+      // Made up people.
+      const NAMES =
+        "রহিম উদ্দিন\nশেফালি আক্তার\nআব্দুল করিম\nকরিম মিয়া\nজসিম উদ্দিন\nসালমা বেগম\nসোহেল রানা\nমিজানুর রহমান\nরুবিনা খাতুন";
+      const AREAS = {
+        "সব এলাকা": [
+          "শেফালিকে দেড় হাজার টাকা এডভান্স দিলাম",
+          "রহিমকে সার্ভে তিন হাজার টাকা দিছি",
+          "জসিম দুইশো পিস কলার করছে, পাঁচ টাকা করে",
+          "সবাই আসছে সালমা বাদে",
+          "করিমকে পাঁচশো টাকা দিলাম",
+        ],
+        ঢাকা: ["সোহেলরে বারোশো টেকা দিছি, বাকি আটশো পরে", "সুতা আনছি নয়শো পঞ্চাশ টেকার"],
+        চট্টগ্রাম: ["জসিম্মারে আজিয়া ফাঁচশো টেঁয়া দিয়ি", "রহিম আজিয়া ন আইয়ে"],
+        নোয়াখালী: ["সোহেল্লারে হাসশো টেয়া আগাম দিছি", "হেফালি আইজ্জা আইয়ে ন"],
+        কুমিল্লা: ["মিজানে তিন ডজন পাঁচটা হাতা লাগাইছে", "সালমারে আইজগা ছয়শো টেহা দিছি"],
+        সিলেট: ["মিজানে আইজ একশো কুড়ি ফিস কাটছইন", "জসিমরে আষ্টশো টেখা দিছি"],
+        ময়মনসিংহ: ["রুবিনারে আইজকা সারে চাইরশো টেহা দিছি", "সোহেল কাইল কামে আহে নাই"],
+        বরিশাল: ["রহিমরে মুই দুইশো টাহা দিছি", "সালমা আইজগো কামে আয় নায়"],
+        ফরিদপুর: ["জসিমরে আড়াই হাজার টাহা হাওলাত দিছি", "শেফালি তিন ঘণ্টা ওভারটাইম করছে"],
+        খুলনা: ["সোহেলরে পাঁচশো টাহা দিইছি", "রুবিনা আইজ আসেনি"],
+        রংপুর: ["অহিমোক কাইল তিনশো ট্যাকা দিনু", "সালমাক সাতশো ট্যাকা আগাম দিছং"],
+        "রাজশাহী ও পাবনা": ["জসিমক আইজ দ্যার হাজার ট্যাকা দিনু", "শেফালি আইজ আসেনি"],
+      };
+      const KINDS = {
+        advance: "অগ্রিম",
+        wage: "বেতন বা মজুরি",
+        paid: "টাকা দেওয়া",
+        pieces: "কাজ",
+        overtime: "ওভারটাইম",
+        absent: "আসেনি",
+        present: "এসেছে",
+        expense: "খরচ",
+        received: "টাকা এসেছে",
+      };
+      const UNITS = { amount: "টাকা", pieces: "পিস", hours: "ঘণ্টা" };
+      const number = new Intl.NumberFormat("bn-BD", { maximumFractionDigits: 2 });
+      const make = (tag, props = {}, ...children) => {
+        const el = Object.assign(document.createElement(tag), props);
+        el.append(...children);
+        return el;
+      };
+      const kept = {
+        get(key) {
+          try {
+            return localStorage.getItem(key);
+          } catch {
+            return null;
+          }
+        },
+        set(key, value) {
+          try {
+            localStorage.setItem(key, value);
+          } catch {
+            // A private window keeps nothing.
+          }
+        },
+      };
+
+      let workers = [];
+      let reading = null;
+      /** The answers of the owner, by question. */
+      let answers = new Map();
+
+      function useNames() {
+        workers = $("names")
+          .value.split("\n")
+          .map((name, i) => ({ id: String(i + 1), name: name.trim() }))
+          .filter((w) => w.name);
+      }
+
+      /** The entries with the owner's answers put in. */
+      function settled() {
+        return reading.entries.map((e, i) => {
+          const entry = { ...e };
+          reading.questions.forEach((q, k) => {
+            if (q.entry !== i || !answers.has(k)) return;
+            const value = answers.get(k);
+            if (q.about === "worker")
+              entry.worker = { name: workers.find((w) => w.id === value)?.name };
+            else if (q.about === "kind") entry.kind = value;
+            else entry[q.about] = { value };
+          });
+          return entry;
+        });
+      }
+      const valueOf = (e) => {
+        const unit = ["amount", "pieces", "hours"].find((u) => e[u]);
+        if (!unit) return "";
+        const { value, to } = e[unit];
+        return `${number.format(value)}${to ? ` থেকে ${number.format(to)}` : ""} ${UNITS[unit]}`;
+      };
+      const whoOf = (e) =>
+        e.everyone ? "সবাই" : (e.worker?.name ?? (e.kind === "expense" ? (e.item ?? "খরচ") : ""));
+      const kindOf = (e) =>
+        [
+          KINDS[e.kind],
+          e.kind === "expense" ? "" : e.item,
+          e.rate ? `পিস প্রতি ${number.format(e.rate.value)} টাকা` : "",
+        ]
+          .filter(Boolean)
+          .join(", ");
+
+      function question(q, k) {
+        const answer = (value) => {
+          answers.set(k, value);
+          show();
+        };
+        const choices = make("div", { className: "choices" });
+        const list =
+          q.about === "worker" && !q.choices.length
+            ? []
+            : q.choices.length
+              ? q.choices
+              : [{ label: "দেখে নিয়েছি", value: true }];
+        for (const c of list) {
+          const b = make("button", { type: "button", textContent: c.label });
+          b.addEventListener("click", () => answer(c.value));
+          choices.append(b);
+        }
+        if (q.about === "worker") {
+          const all = make(
+            "select",
+            { ariaLabel: "অন্য কর্মী" },
+            make("option", { value: "", textContent: list.length ? "অন্য কেউ" : "কর্মী বাছুন" }),
+            ...workers.map((w) => make("option", { value: w.id, textContent: w.name })),
+          );
+          all.addEventListener("change", () => all.value && answer(all.value));
+          choices.append(all);
+        }
+        return make("div", { className: "ask" }, make("p", { textContent: q.text }), choices);
+      }
+
+      function show() {
+        const open = reading.questions.filter((_, k) => !answers.has(k)).length;
+        $("state").textContent = !reading.entries.length
+          ? reading.sure
+            ? "লেখার কিছু নেই"
+            : "কিছু লেখা হয়নি"
+          : open
+            ? `${number.format(open)}টা প্রশ্ন আছে`
+            : "মিলিয়ে নিন, তারপর সেভ";
+        $("state").className = open ? "wait" : "ok";
+        const ask = (entry) =>
+          reading.questions.flatMap((q, k) =>
+            q.entry === entry && !answers.has(k) ? [question(q, k)] : [],
+          );
+        $("entries").replaceChildren(
+          ...settled().map((e, i) => {
+            const asks = ask(i);
+            return make(
+              "div",
+              { className: "entry" },
+              make(
+                "div",
+                { className: "top" },
+                make("span", { className: "who", textContent: whoOf(e) }),
+                make("span", {
+                  className: `value${asks.length ? " open" : ""}`,
+                  textContent: valueOf(e),
+                }),
+              ),
+              make("p", { className: "kind", textContent: kindOf(e) }),
+              ...asks,
+            );
+          }),
+          ...ask(null).map((a) => make("div", { className: "entry" }, a)),
+        );
+      }
+
+      function read() {
+        const line = $("line").value.trim();
+        kept.set("factory-line", line);
+        answers = new Map();
+        $("result").hidden = !line;
+        if (!line) return;
+        reading = readFactory(line.slice(0, LONGEST_LINE), { workers });
+        show();
+      }
+
+      $("names").value = kept.get("factory-names") || NAMES;
+      $("line").value = kept.get("factory-line") ?? AREAS["সব এলাকা"][0];
+      $("names").addEventListener("input", () => {
+        kept.set("factory-names", $("names").value);
+        useNames();
+        read();
+      });
+      $("line").addEventListener("input", read);
+      $("clear").addEventListener("click", () => {
+        $("line").value = "";
+        read();
+        $("line").focus();
+      });
+      for (const [area, lines] of Object.entries(AREAS)) {
+        let next = 0;
+        const b = make("button", { type: "button", textContent: area });
+        b.addEventListener("click", () => {
+          $("line").value = lines[next++ % lines.length];
+          read();
+        });
+        $("areas").append(b);
+      }
+
+      $("copy").addEventListener("click", async () => {
+        const text = [
+          `লাইন: ${$("line").value.trim()}`,
+          ...settled().map(
+            (e) => `- ${[whoOf(e), valueOf(e), kindOf(e)].filter(Boolean).join(", ")}`,
+          ),
+          ...reading.questions.map((q) => `? ${q.text}`),
+        ].join("\n");
+        try {
+          await navigator.clipboard.writeText(text);
+          $("copy").textContent = "কপি হয়েছে";
+        } catch {
+          $("copy").textContent = "কপি হয়নি";
+        }
+        setTimeout(() => ($("copy").textContent = "লাইন ও ফল কপি করুন"), 1500);
+      });
+
+      // Chrome can write down what is said. Where it cannot, the keyboard's own microphone still works.
+      const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
+      if (Recognition) {
+        const ear = new Recognition();
+        ear.lang = "bn-BD";
+        ear.interimResults = true;
+        let on = false;
+        $("mic").hidden = false;
+        $("mic").addEventListener("click", () => {
+          if (on) return ear.stop();
+          try {
+            ear.start();
+          } catch {
+            // It is still closing the last one.
+          }
+        });
+        ear.onstart = () => {
+          on = true;
+          $("mic").textContent = "শুনছি, শেষ হলে চাপুন";
+        };
+        ear.onend = () => {
+          on = false;
+          $("mic").textContent = "বলতে চাপুন";
+        };
+        ear.onresult = (event) => {
+          $("line").value = [...event.results].map((r) => r[0].transcript).join(" ");
+          read();
+        };
+        ear.onerror = ({ error }) => {
+          if (error === "no-speech") $("heard").textContent = "কিছু শোনা যায়নি। আবার বলুন।";
+          else if (error !== "aborted") {
+            $("mic").hidden = true;
+            $("heard").textContent =
+              "এখানে মাইক চলে না। কীবোর্ডের মাইক চেপে বাংলায় বলুন, বা লিখুন।";
+          }
+        };
+      }
+
+      useNames();
+      read();
+    </script>
+  </body>
+</html>

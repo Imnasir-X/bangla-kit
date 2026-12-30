@@ -37,6 +37,7 @@ Nothing you type or open on the website is uploaded. All tools: **[imnasir-x.git
 | `bangla-kit/campaign`                      | Check the cost and the numbers of an SMS list                                             |
 | `bangla-kit/messages`                      | Read customer messages in Bangla, Banglish and English                                    |
 | `bangla-kit/orders`                        | Read name, phone, address, product and amount out of an order message                     |
+| `bangla-kit/factory`                       | Turn what a garment factory owner said into wages, pieces, advances and attendance        |
 | `bangla-kit/guard`                         | Hide private details from an AI, and check its figures                                    |
 | `bangla-kit/exam`                          | Mark short exam answers in any school subject, and balance reactions                      |
 | `bangla-kit/papers`                        | Compare names and birth dates across a person's papers, and exact age on a date           |
@@ -204,6 +205,19 @@ readOrder("Mim, Kaliganj, 0170000001").phone.why; // "It has 10 digits, not 11"
 Needs `bangla-kit` 0.10 or newer. For shops that sell on Facebook and type every order into a courier's form. On 101 new messages that we wrote ourselves,
 no phone number was wrong and 21 of 606 fields were wrong without a warning, most of them addresses. It has not been
 measured on a real shop's messages yet. [What it reads, how it was tested, and where it fails](docs/orders.md).
+
+### Turn what a factory owner said into entries
+
+```ts
+import { readFactory } from "bangla-kit/factory";
+
+const workers = [{ id: "w2", name: "শেফালি আক্তার" }];
+const { entries, questions } = readFactory("শেফালিরে দের হাজার টেকা এডভান্স দিছি", { workers });
+entries[0]; // { kind: "advance", worker: { id: "w2", ... }, amount: { value: 1500, sure: true, ... }, ... }
+questions; // [], or what to ask the owner before you save it
+```
+
+Needs `bangla-kit` 0.10 or newer. For apps where the owner of a small garment factory speaks instead of typing. It repairs misheard and regional number words, matches names only to your own list, and asks when a word beside the number looks wrong. On the last 600 lines that we wrote ourselves and kept apart, 576 of 619 numbers were right, 41 were asked about and 2 were wrong without a question. Whole lines: 453 right, 128 asked about and 19 wrong without a question. Behind a small speech model it asked on 3 of 4 lines. It has not been tested on real owners' voices yet. [What it reads, how it was tested, and where it fails](docs/factory.md).
 
 ### Use an AI without giving away private details
 
@@ -422,6 +436,7 @@ have had. There is a matching [skill](skills/bangla-amount-check/SKILL.md) you c
 | `checkCampaign(rows, opts)` from `bangla-kit/campaign`                                                           | Cost of an SMS list or log, wrong and repeated numbers, cheaper texts, and the templates that waste the most. It checks how a number is written, not whether it is in use                                                      |
 | `readMessages(messages, pack)` from `bangla-kit/messages`                                                        | What a list of customer messages is about, with counts, examples and what was not understood. Also `createMessageReader`, `extendPack`, `soundKey`. **Beta**                                                                   |
 | `readOrder(message)` from `bangla-kit/orders`                                                                    | Name, phone, address, area, product and amount in an order message, each with `sure`, `others` and `why`, and what is `missing`                                                                                                |
+| `readFactory(heard, { workers, normal? })` from `bangla-kit/factory`                                             | Who, how much and how many in a spoken line from a garment factory, with `questions` to ask in Bangla before you save it                                                                                                       |
 | `hideDetails(text, opts?)`, `restoreDetails(text, found)`, `checkAnswer(source, answer)` from `bangla-kit/guard` | Take private details out before an AI sees a text, put them back after, and compare the figures in its answer with the source. **Beta**                                                                                        |
 | `checkExamAnswer(key, answer, opts?)`, `checkReaction(text)` from `bangla-kit/exam`                              | Say whether a short answer is right, wrong or for a teacher to judge, and whether a reaction is balanced. See [docs/exam.md](docs/exam.md). **Beta**                                                                           |
 | `comparePapers(kind, values)`, `readDate(text)` from `bangla-kit/papers`                                         | Compare one name or birth date across the NID, birth certificate and other papers, and mark the letters that differ. It cannot say which paper is right. **Beta**                                                              |

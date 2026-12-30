@@ -1,5 +1,11 @@
 # Third-party data
 
+`bangla-kit/factory` contains regional spellings of Bangla words. Some of the single words come from two
+datasets under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+[Vashantor](https://doi.org/10.17632/bj5jgk878b) and
+[ANCHOLIK-NER](https://zenodo.org/records/17806539). They were picked, given a meaning and merged with
+our own list. No sentence was copied.
+
 `bangla-kit/banglish` contains a list of Bangla words and how common they are, made from
 [UNILEX](https://github.com/unicode-org/unilex) by `scripts/build-banglish-words.mjs`. Words seen only
 once were left out, and the counts were made into 26 steps. The rest of this package is under the MIT
