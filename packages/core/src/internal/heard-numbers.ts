@@ -44,7 +44,8 @@ const learn = (text: string, role: Role, value: number, risky = false): void => 
 };
 
 WORDS_0_99.forEach((w, n) => learn(w, "small", n));
-for (const [w, n] of Object.entries(WORD_VARIANTS)) if (nfc(w) !== nfc("কুড়ি")) learn(w, "small", n);
+for (const [w, n] of Object.entries(WORD_VARIANTS))
+  if (nfc(w) !== nfc("কুড়ি")) learn(w, "small", n);
 const DIALECT: readonly (readonly [string, number])[] = [
   ["এ্যাক অ্যাক", 1],
   ["দু দুইয়্যান", 2],

@@ -30,16 +30,16 @@ answer. It does not listen: use it after any speech recogniser.
 
 ## What it reads
 
-| Kind       | Said                                  | You get                      |
-| ---------- | ------------------------------------- | ---------------------------- |
-| `advance`  | জসিমরে দুই হাজার টাকা হাওলাত দিছি      | Worker, 2000                 |
+| Kind       | Said                                    | You get                      |
+| ---------- | --------------------------------------- | ---------------------------- |
+| `advance`  | জসিমরে দুই হাজার টাকা হাওলাত দিছি       | Worker, 2000                 |
 | `wage`     | শেফালির বেতন সাড়ে আট হাজার দিয়ে দিলাম | Worker, 8500                 |
-| `paid`     | রহিমকে পাঁচশো টাকা দিলাম               | Worker, 500, no reason said  |
+| `paid`     | রহিমকে পাঁচশো টাকা দিলাম                | Worker, 500, no reason said  |
 | `pieces`   | রহিম দুইশো পিস কলার করছে, পাঁচ টাকা করে | Worker, 200, rate 5          |
 | `overtime` | জসিম আড়াই ঘণ্টা ওভারটাইম করছে          | Worker, 2.5 hours            |
-| `absent`   | জসিম আজকে আসে নাই                     | Worker                       |
-| `present`  | সবাই আসছে জসিম বাদে                   | Everyone, and জসিম as absent |
-| `expense`  | সুতা কিনছি বারোশো টাকার                | 1200, for সুতা                |
+| `absent`   | জসিম আজকে আসে নাই                       | Worker                       |
+| `present`  | সবাই আসছে জসিম বাদে                     | Everyone, and জসিম as absent |
+| `expense`  | সুতা কিনছি বারোশো টাকার                 | 1200, for সুতা               |
 | `received` | পার্টি পঞ্চাশ হাজার টাকা দিছে           | 50000                        |
 
 It knows about 7,000 spellings of regional and everyday words, for ten areas: Chattogram, Noakhali, Cumilla, Sylhet,

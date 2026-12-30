@@ -49,10 +49,14 @@ function group(form, standard, tag) {
     case "present":
       return is("হাজির", "উপস্থিত", "প্রেজেন্ট") ? "present" : "plain";
     case "absent":
-      return is("ছুটি", "অনুপস্থিত", "অ্যাবসেন্ট", "গরহাজির", "কামাই", "এবসেন্ট") ? "absent" : "plain";
+      return is("ছুটি", "অনুপস্থিত", "অ্যাবসেন্ট", "গরহাজির", "কামাই", "এবসেন্ট")
+        ? "absent"
+        : "plain";
     case "negation":
       if (["না", "নেই", "নাই", "নি"].includes(std)) return "not";
-      if (is("দেয়নি", "দিইনি", "দিলাম না", "দিল না", "নেয়নি", "নিইনি", "নিল না", "পাইনি", "পায়নি"))
+      if (
+        is("দেয়নি", "দিইনি", "দিলাম না", "দিল না", "নেয়নি", "নিইনি", "নিল না", "পাইনি", "পায়নি")
+      )
         return "notgiven";
       return "plain";
     case "made":

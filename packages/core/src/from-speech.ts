@@ -71,7 +71,9 @@ const set = (words: string): Set<string> => new Set(list(words));
 const MISHEARD_PART = new Map<string, readonly [whole: boolean, part: Q]>([
   ...list("দের দ্যাড় দেইড় দেঢ়").map((w) => [w, [true, make(3n, 2n)]] as const),
   ...list("আরাই আড়ায় আরায়").map((w) => [w, [true, make(5n, 2n)]] as const),
-  ...list("সারে সাড়ি সাইড়ে শাড়ে ছাড়ে হাড়ে হারে").map((w) => [w, [false, make(1n, 2n)]] as const),
+  ...list("সারে সাড়ি সাইড়ে শাড়ে ছাড়ে হাড়ে হারে").map(
+    (w) => [w, [false, make(1n, 2n)]] as const,
+  ),
   ...list("পুনে পনে পোনে ফৌনে").map((w) => [w, [false, make(-1n, 4n)]] as const),
 ]);
 /** And how it writes 1 to 9 before শো, glued to it: সাত হাজার আষ্টশো. */
@@ -84,7 +86,9 @@ const MISHEARD_HUNDREDS = new Map<string, number>([
 ]);
 
 const DIGIT_WORDS = new Map<string, string>([
-  ...list("জিরো ওয়ান টু থ্রি ফোর ফাইভ সিক্স সেভেন এইট নাইন").map((w, i) => [w, String(i)] as const),
+  ...list("জিরো ওয়ান টু থ্রি ফোর ফাইভ সিক্স সেভেন এইট নাইন").map(
+    (w, i) => [w, String(i)] as const,
+  ),
   [nfc("ওয়ান"), "1"],
   ["oh", "0"],
 ]);
@@ -507,7 +511,8 @@ class Reader {
       if (sign === 0) return null;
       const bare = strip(unit, list("ের ে"));
       if (bare === nfc("দিন")) return this.date(end, today + count * DAY_MS, true, [], edits);
-      if (bare === nfc("সপ্তাহ")) return this.date(end, today + count * 7 * DAY_MS, true, [], edits);
+      if (bare === nfc("সপ্তাহ"))
+        return this.date(end, today + count * 7 * DAY_MS, true, [], edits);
       if (bare === nfc("মাস") || bare === nfc("বছর")) {
         const t = new Date(today);
         const months = t.getUTCMonth() + 1 + count * (bare === nfc("বছর") ? 12 : 1);

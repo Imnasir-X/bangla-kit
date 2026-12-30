@@ -212,7 +212,9 @@ const SPENT = verbOf(
 );
 const SOLD = verbOf("^(?:বেচ|বেইচ|বিক্রি|বিক্কিরি|বিকরি)");
 /** দেই নাই, নেয় নাই, করে নাই: a present form is a denial only with the না after it. */
-const STILL = verbOf("^(?:দেই|দেয়|দিই|দিতে|নেই|নেয়|নিতে|পাই|পায়|করে|করি|পারে|পারি|হয়|কিনি|কেনে)$");
+const STILL = verbOf(
+  "^(?:দেই|দেয়|দিই|দিতে|নেই|নেয়|নিতে|পাই|পায়|করে|করি|পারে|পারি|হয়|কিনি|কেনে)$",
+);
 const DENIED = verbOf("^(?:দেই|দেয়|দিই|নেয়|নিই|পাই|পায়|করে|করি|পারে|হয়|কিনি)(?:নি|নাই)$");
 /** Only with a না: আসে নাই, আয় নায়, আহে নাই. */
 const COME = verbOf(
@@ -544,7 +546,11 @@ class Line {
         this.nums.every((n) => n.role === "pieces")
       )
         this.lost.push(a.text);
-      if (this.has(i, "hours") && !this.has(i, "overtime") && !/^(?:কয়|কত)$/.test(this.word(i - 1)))
+      if (
+        this.has(i, "hours") &&
+        !this.has(i, "overtime") &&
+        !/^(?:কয়|কত)$/.test(this.word(i - 1))
+      )
         this.lost.push(a.text);
       // দেড় সবুজ, বেরহাজার
       if (
@@ -1102,7 +1108,9 @@ class Line {
       // শ্রমিকদের হাজার টাকা is a thousand to the workers.
       if (
         this.word(n.at) === "দের" &&
-        /^(?:শ্রমিক|লোক|লেবার|ওয়ার্কার|হেলপার|অপারেটর|ছেলে|মেয়ে|ও|তা|আমা)$/.test(this.word(n.at - 1))
+        /^(?:শ্রমিক|লোক|লেবার|ওয়ার্কার|হেলপার|অপারেটর|ছেলে|মেয়ে|ও|তা|আমা)$/.test(
+          this.word(n.at - 1),
+        )
       )
         n.doubt = true;
     }
@@ -1146,7 +1154,9 @@ class Line {
         const next = this.word(i + 1);
         // কামে বইছে, কামোত নাগি গেইছে; কাজে আসতে পারেনি
         if (
-          /^(?:বইছে|বসছে|বসেছে|নাগি|নাগছে|লাগছে|লেগেছে|লাগি|লাইগা|ঢুকছে|ঢুকেছে|ডুকছে|যোগ)$/.test(next)
+          /^(?:বইছে|বসছে|বসেছে|নাগি|নাগছে|লাগছে|লেগেছে|লাগি|লাইগা|ঢুকছে|ঢুকেছে|ডুকছে|যোগ)$/.test(
+            next,
+          )
         )
           add(true);
         if (next === "আছে" || next === "আছেন") {
@@ -1847,7 +1857,9 @@ class Line {
       for (const n of g.n) {
         out.set(n, g.p);
         // রহিম আর করিমকে ৫০০: each, or both together?
-        const both = this.atoms.some((a) => /^(?:দু|দুই|দুনো|তিন|চার|চাইর)(?:জন|জোন|ও$)/.test(a.text));
+        const both = this.atoms.some((a) =>
+          /^(?:দু|দুই|দুনো|তিন|চার|চাইর)(?:জন|জোন|ও$)/.test(a.text),
+        );
         if (g.p.length > 1 && !n.each && !both) n.doubt = true;
       }
       if (!g.n.length) this.lost.push("");
@@ -1890,7 +1902,8 @@ class Line {
         .some(
           (x, k) =>
             TAKE.test(x.text) ||
-            (/^(?:নিয়া|নিয়ে|লইয়া)$/.test(x.text) && /^(?:গে|গ্যা)/.test(this.word(n.till + k + 1))),
+            (/^(?:নিয়া|নিয়ে|লইয়া)$/.test(x.text) &&
+              /^(?:গে|গ্যা)/.test(this.word(n.till + k + 1))),
         );
     if (taken) return { kind: "expense", item: this.item(from, to, "cost"), sure: false };
     if (bought)

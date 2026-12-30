@@ -439,7 +439,8 @@
           if (error === "no-speech") $("heard").textContent = "কিছু শোনা যায়নি। আবার বলুন।";
           else if (error !== "aborted") {
             $("mic").hidden = true;
-            $("heard").textContent = "এখানে মাইক চলে না। কীবোর্ডের মাইক চেপে বাংলায় বলুন, বা লিখুন।";
+            $("heard").textContent =
+              "এখানে মাইক চলে না। কীবোর্ডের মাইক চেপে বাংলায় বলুন, বা লিখুন।";
           }
         };
       }
