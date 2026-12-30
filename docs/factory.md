@@ -28,6 +28,41 @@ type is uploaded.
 It works from lists and rules. There is no AI in it, no key and no internet, so the same text always gives the same
 answer. It does not listen: use it after any speech recogniser.
 
+## Behind a voice model
+
+Your voice model turns sound into text. `readFactory` stands right after it, and before anything is saved. It takes plain
+text, so it works after any model, on a server, in a browser or in a phone app that runs JavaScript.
+
+```ts
+import { readFactory } from "bangla-kit/factory";
+
+const workers = [
+  { id: "w1", name: "মোঃ রহিম উদ্দিন" },
+  { id: "w2", name: "শেফালি আক্তার", aka: ["শেফু"] },
+];
+const normal = { advance: [200, 10000] }; // from the last few months of this factory
+
+/** Call this with what your voice model wrote: one text, or several texts of the same recording. */
+function onSpeech(heard) {
+  const { entries, questions, sure } = readFactory(heard, { workers, normal });
+  if (sure && !entries.length) return { say: "লেখার কিছু নেই" };
+  if (!sure) return { ask: questions[0].text, buttons: questions[0].choices, draft: entries };
+  return { confirm: entries }; // show it, and save it after the owner's yes
+}
+
+onSpeech("শেফালিরে দের হাজার টেকা এডভান্স দিছি"); // confirm: advance, w2, 1500
+onSpeech("শেফালিরে সার্ভে তিন হাজার টাকা দিছি"); // ask: "৩,৫০০ টাকা, ঠিক তো?"
+onSpeech("রহিম দুই হাজার চাইছিল, দেই নাই"); // say: nothing to write down
+onSpeech(["রহিমকে পাঁচশো টাকা দিছি", "রহিমকে সাতশো টাকা দিছি"]); // ask: "ঠিক কত? ৫০০ টাকা না ৭০০ টাকা?"
+```
+
+- **One text is enough.** Give the final text of the recording, and not the half sentences of a live model.
+- **Several texts are safer.** Give an array when your model gives more than one guess, or when it hears the same
+  recording more than once. It then asks where they differ, so it asks a little more.
+- **Give the worker list each time.** Without it no name can be right.
+- **Put an answer back** by changing the field that `entry` and `about` in the question name, for example
+  `entries[0].amount.value = choice.value`.
+
 ## What it reads
 
 | Kind       | Said                                    | You get                      |

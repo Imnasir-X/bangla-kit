@@ -209,6 +209,24 @@ describe("readFactory", () => {
     ["রহিম দুইশো পিস কলার করছে, পিস এক টাকা বিশ পয়সা", "pieces 1 200 @1.2"],
   ])("%s", (heard, want) => expect(say(heard)).toBe(want));
 
+  it.each(["আজ কে কে আসে নাই", "রহিমের কত পাওনা", "জসিম কাল ছুটি নিবে"])(
+    "a question or a plan is nothing to write down: %s",
+    (line) => expect(at(line)).toMatchObject({ entries: [], questions: [], sure: true }),
+  );
+
+  it.each([
+    ["করিম ট্রেডার্স বিশ হাজার দিছে", "received - 20000"], // a buyer, not the worker Karim
+    ["লাইন তিন আজকে চারশো পিস", "pieces - 400"],
+  ])("%s", (heard, want) => expect(say(heard)).toBe(want));
+
+  it("asks when the tail of a number was cut or bent", () => {
+    expect(at("সুতা পনেরো শুরু").entries[0]!.amount!.others).toContain(1500);
+    expect(at("কাপড় একলা বিশ হাজার").entries[0]!.amount!.others).toContain(120_000);
+    expect(asks("ভ্যান ভাড়া সাতশো সা")).toContain("amount");
+    expect(at("সুতা হাজার বারোশো হবে").entries[0]!.amount).toMatchObject({ value: 1000, to: 1200 });
+    expect(asks("বিশ পিস বাতিল হইছে")).toContain("line");
+  });
+
   it("asks when two people are said and one name is heard", () => {
     expect(asks("জসিম দুজনেরই হাজিরা আছে")).toContain("line");
     expect(asks("রহিম না জসিম ঠিক শুনলাম না, একজন আজ আসেনি")).toContain("line");
