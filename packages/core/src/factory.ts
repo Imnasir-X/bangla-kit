@@ -1,5 +1,6 @@
 import { toBanglaDigits, toEnglishDigits } from "./digits.js";
 import { formatLakh } from "./format.js";
+import { guessNumbers, spokenSounds } from "./internal/heard-guesses.js";
 import { oneScript, soundGap, soundsOf } from "./internal/hearing.js";
 import { Roster, type HeardName, type Worker } from "./internal/heard-names.js";
 import {
@@ -627,6 +628,21 @@ function rosterOf(workers: readonly Worker[]): Roster {
   return r;
 }
 
+/** A name this close is most likely meant as one. */
+const CLEAR = 0.2;
+/** Four buttons fit under one question: the answer itself and three others. */
+const MOST_OTHERS = 3;
+
+/** People pay round amounts, and nobody sews half a piece. */
+function oddness(value: number, kind: FactoryKind | "rate"): number {
+  if (kind === "overtime") return value > 12 ? 9 : value * 2 === Math.round(value * 2) ? 0 : 0.2;
+  if (kind === "rate") return value > 100 ? 0.6 : 0;
+  if (value !== Math.round(value)) return 9;
+  if (kind === "pieces") return value > 2000 ? 0.8 : 0;
+  if (value >= 1000 && value % 50) return 0.5;
+  return (value % 5 ? 0.25 : 0) + (value < 100 && kind !== "expense" ? 0.4 : 0);
+}
+
 type DraftEntry = Omit<FactoryEntry, "sure"> & { kindSure: boolean; noWorker?: boolean };
 interface Draft {
   entries: DraftEntry[];
@@ -646,6 +662,8 @@ class Line {
   private readonly guessed = new Set<number>();
   private persons: Person[] = [];
   private nums: Num[] = [];
+  /** Where each number of an entry was heard. */
+  private readonly from = new WeakMap<FactoryNumber, Num>();
   private readonly lost: string[] = [];
   private readonly strange: number[] = [];
   /** Only asked for, owed or promised: there is nothing to write. */
@@ -727,12 +745,230 @@ class Line {
     // Nothing to write, and two words that nobody knows: do not stay silent about it.
     if (this.nothing && this.strange.length > 1)
       this.lost.push(...this.strange.map((i) => this.word(i)));
+    // পার দিনের দুইশো পিস: work of nobody, and words that sound like someone who works here.
+    for (const e of entries)
+      if (e.kind === "pieces" && !e.worker && !this.persons.length && this.someone(CLEAR))
+        e.noWorker = true;
+    for (const e of entries) this.offer(e);
+    if (!entries.length && !this.nothing) {
+      entries.push(...this.draft());
+      if (entries.length && !this.lost.length) this.lost.push("");
+    }
     return {
       entries,
       lost: this.lost,
       unknown: this.strange.map((i) => this.word(i)),
       nothing: this.nothing,
     };
+  }
+
+  /**
+   * What is not sure is asked about anyway, so its buttons should hold what may have been said. This adds the workers
+   * and the numbers that sound most like the words. It makes nothing sure and changes no answer.
+   */
+  private offer(e: DraftEntry): void {
+    if (e.worker && !e.worker.sure) {
+      const w = e.worker;
+      const had = [w.id, ...w.others];
+      const near = this.roster.nearest([w.heard.replace(/\s+/g, "")]);
+      const limit = (near[0]?.cost ?? 0) + (w.id === null ? 0.14 : 0.1);
+      for (const { id, cost } of near)
+        if (had.length <= MOST_OTHERS && cost <= limit && !had.includes(id)) {
+          had.push(id);
+          w.others = [...w.others, id];
+        }
+    }
+    // হালিমারে আইসি দুই হাজার: "what was this money for?" beside someone's name is money for that person.
+    else if (
+      e.kind === "expense" &&
+      !e.kindSure &&
+      !e.worker &&
+      this.persons.length < 2 &&
+      !this.atoms.some((_, i) => this.has(i, "cost") || this.has(i, "goods"))
+    ) {
+      const [p] = this.persons;
+      const w = p
+        ? { ...(this.worker(p) as FactoryWorker), sure: false }
+        : this.someone(e.item ? CLEAR : undefined);
+      if (w) Object.assign(e, { kind: "paid", worker: w, item: null });
+    }
+    // উনিরা আজ উনষাট পিস: a name that lost its first sound is no one, and মনিরা works here.
+    else if (!e.worker && !e.everyone && (e.noWorker || (e.kind === "pieces" && this.lost.length)))
+      e.worker = this.someone();
+    for (const f of VALUES) {
+      const n = e[f];
+      const at = n && !n.sure ? this.from.get(n) : undefined;
+      if (n && at)
+        n.others = [
+          ...n.others,
+          // বিশ হাজার was heard well and is only more than is normal here, so nothing far from it is offered.
+          ...this.maybe(
+            this.wordsOf(at),
+            at.times,
+            f === "rate" ? f : e.kind,
+            n,
+            at.worst > 0 || at.doubt || n.others.length ? 1.8 : 0.6,
+            [at.at, at.end],
+          ),
+        ];
+    }
+  }
+
+  /** The words of this line that sound most like someone who works here. Always a question. */
+  private someone(most = 0.3): FactoryWorker | null {
+    let best: { from: number; end: number; near: { id: string; cost: number }[] } | null = null;
+    const { atoms } = this;
+    for (let from = 0; from < atoms.length; from++) {
+      let text = "";
+      let plain = 0;
+      for (let end = from + 1; end <= atoms.length && end <= from + 3; end++) {
+        const a = atoms[end - 1] as Atom;
+        if (this.used[end - 1] || (end > from + 1 && a.stop) || isNumberWord(a.text)) break;
+        text += a.text;
+        // অফিস is a word of its own, and may still be a bent মফিজ. Two of them in a row are just talk.
+        if (isPlain(a) && a.text.length > 2) plain++;
+        if (plain > 1) break;
+        const near = this.roster
+          .nearest([text])
+          .map((x) => ({ ...x, cost: x.cost + plain * 0.08 + (end - from - 1) * 0.02 }));
+        if (near[0] && near[0].cost < (best?.near[0]?.cost ?? most)) best = { from, end, near };
+      }
+    }
+    if (!best) return null;
+    const limit = (best.near[0]?.cost ?? 0) + 0.12;
+    const heard = this.said(best.from, best.end);
+    const others = best.near.filter((x) => x.cost <= limit).map((x) => x.id);
+    return { id: null, name: heard, heard, sure: false, others: others.slice(0, MOST_OTHERS + 1) };
+  }
+
+  /** The words that may belong to a doubtful number. */
+  private wordsOf(n: Num): [number, number] {
+    const free = (i: number): boolean => this.open(i) && !this.persons.some((p) => p.at === i);
+    let from = n.at;
+    for (let k = 0; k < 2 && from > 0 && !(this.atoms[from] as Atom).stop; k++) {
+      // কিন হাজার, পুরুষ হাজার: a হাজার with no number, and a word that may be the number.
+      if (free(from - 1) || (n.bare && !k && !this.used[from - 1])) from--;
+      // নৈশ ও ত্রিশ: the short word is a part of the number too.
+      else if (from > 1 && !this.used[from - 1] && this.word(from - 1).length < 3 && free(from - 2))
+        from -= 2;
+      else break;
+    }
+    // ষোল সুপঞ্চাশ টাকা: no unit was seen right after the number, so it may go on.
+    let end = n.end;
+    if (n.till === n.end)
+      for (let k = 0; k < 2 && free(end) && !(this.atoms[end] as Atom).stop; k++) end++;
+    return [from, end];
+  }
+
+  /** Other numbers that these words may have been. */
+  private maybe(
+    [from, end]: [number, number],
+    times: number,
+    kind: FactoryKind | "rate",
+    n: FactoryNumber | null,
+    most: number,
+    /** The words that were read as the number. */
+    read: readonly [number, number] = [from, end],
+  ): number[] {
+    let sounds = "";
+    const bounds = [0];
+    const core: [number, number] = [0, 0];
+    for (let i = from; i < end; i++) {
+      const a = this.atoms[i] as Atom;
+      if (i === read[0]) core[0] = sounds.length;
+      sounds += /^\d/.test(a.text) ? spokenSounds(Number(a.text.replace(/,/g, ""))) : a.sounds;
+      bounds.push(sounds.length);
+      if (i < read[1]) core[1] = sounds.length;
+    }
+    const [low, high] = this.options.normal?.[kind] ?? NORMAL[kind];
+    const all = guessNumbers(sounds, bounds, most, core)
+      .map((g) => ({ value: g.value * times, cost: g.cost + oddness(g.value, kind) }))
+      .filter((g) => g.value >= low && g.value <= high)
+      .sort((a, b) => a.cost - b.cost);
+    const limit = (all[0]?.cost ?? 0) + (n?.others.length ? 0.5 : 0.8);
+    const had = n ? [n.value, ...(n.to === undefined ? [] : [n.to]), ...n.others] : [];
+    return all
+      .filter((g) => g.cost <= limit && !had.includes(g.value))
+      .slice(0, Math.max(0, MOST_OTHERS + 1 - had.length))
+      .map((g) => g.value);
+  }
+
+  /**
+   * A line that was not understood, with a worker or a number that can still be made out. The owner gets a draft to
+   * correct in place of an empty page, and every part of it is a question.
+   */
+  private draft(): DraftEntry[] {
+    const { atoms, persons } = this;
+    // দিমু, চাইছিল, বাকি: this may be something that did not happen.
+    if (
+      atoms.some(
+        (a) => FUTURE.test(a.text) || WANTED.test(a.text) || OWED.test(a.text) || SAY.test(a.text),
+      )
+    )
+      return [];
+    const any = (tag: Tag): boolean => atoms.some((_, i) => this.has(i, tag));
+    const doubtful = (p: Person): FactoryWorker => ({
+      ...(this.worker(p) as FactoryWorker),
+      sure: false,
+    });
+    const units = (["pieces", "hours", "taka"] as const).filter(any);
+    const [unit] = units;
+    const read = this.nums.filter((n) => n.role !== "skip");
+    // সালমা আইজকাও আহিনায়িকা: a name, and no word about money or work.
+    if (!unit && !read.length && !["overtime", "advance", "wage"].some((t) => any(t as Tag))) {
+      if (atoms.length > 11) return [];
+      const came =
+        atoms.some((a) => CAME.test(a.text) || PRESENT.has(a.text)) &&
+        !atoms.some((a) => NOT.has(a.text));
+      // আজকে গরম পড়ছে is talk about the weather, and not about করিম.
+      const news = atoms.some(
+        (a) =>
+          [CAME, NOT_CAME, COME].some((v) => v.test(a.text)) ||
+          [PRESENT, ABSENT, NOT].some((list) => list.has(a.text)),
+      );
+      const found = persons.length ? persons.map(doubtful) : [news ? this.someone(CLEAR) : null];
+      return found.flatMap((worker) =>
+        worker ? [this.entry(came ? "present" : "absent", null, { worker, kindSure: false })] : [],
+      );
+    }
+    if (units.length > 1 || persons.length > 1) return [];
+    const [person] = persons;
+    const cost = any("cost") || any("goods");
+    let kind: FactoryKind = person || !cost ? "paid" : "expense";
+    if (unit === "hours" || any("overtime")) kind = "overtime";
+    else if (unit === "pieces" || (!unit && any("goods") && !any("cost"))) kind = "pieces";
+    else if (any("customer")) kind = "received";
+    else if (any("advance")) kind = "advance";
+    else if (any("wage")) kind = "wage";
+    const worker = person
+      ? doubtful(person)
+      : kind === "expense" || kind === "received"
+        ? null
+        : this.someone();
+    // The number that was read and had no place, or the words before the unit.
+    const [first, second] = read;
+    const at = atoms.findIndex((_, i) => unit !== undefined && this.has(i, unit));
+    let [from, end] = [at, at];
+    if (first) {
+      if (read.length > 2 || (second && second.at !== first.till)) return [];
+      from = this.wordsOf(first)[0];
+      end = second ? second.end : this.wordsOf(first)[1];
+    } else
+      while (from > 0 && at - from < 3 && this.open(from - 1) && !(atoms[from] as Atom).stop)
+        from--;
+    const [value, ...others] =
+      from < end ? this.maybe([from, end], first?.times ?? 1, kind, null, 1) : [];
+    if (value === undefined) return [];
+    const n: FactoryNumber = {
+      value,
+      heard: this.said(from, end),
+      sure: false,
+      others: others.slice(0, MOST_OTHERS),
+      fixed: true,
+    };
+    const field = kind === "pieces" ? "pieces" : kind === "overtime" ? "hours" : "amount";
+    // Pieces and hours are what they are. Only money can be for something else.
+    return [this.entry(kind, null, { worker, [field]: n, kindSure: field !== "amount" })];
   }
 
   /** টাকা দিয়ে না, টাকা দেয় না: a না at the very end that does not fit its verb may be noise. */
@@ -1775,7 +2011,7 @@ class Line {
   private number(n: Num, kind: FactoryKind | "rate"): FactoryNumber {
     const [low, high] = this.options.normal?.[kind] ?? NORMAL[kind];
     const odd = n.value < low || n.value > high;
-    return {
+    const out: FactoryNumber = {
       value: n.value,
       ...(n.to !== undefined && { to: n.to }),
       heard: n.said,
@@ -1783,6 +2019,8 @@ class Line {
       others: n.others,
       fixed: n.fixed,
     };
+    this.from.set(out, n);
+    return out;
   }
 
   private entry(kind: FactoryKind, p: Person | null, more: Partial<DraftEntry> = {}): DraftEntry {
@@ -3110,7 +3348,7 @@ function ask(d: Draft, roster: Roster): FactoryReading {
           ? ["absent", "present"]
           : e.kind === "expense"
             ? ["expense", "paid", "received"]
-            : ["paid", "received"];
+            : [...new Set<FactoryKind>([e.kind, "paid", "expense", "received"])];
       questions.push({
         about: "kind",
         entry,
