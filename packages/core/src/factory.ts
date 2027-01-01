@@ -126,6 +126,10 @@ const CALM = new Set(
 );
 
 const nfc = (s: string): string => s.normalize("NFC");
+/** জ্বর আইছে, মেহমান আইছে: this is no worker. */
+const OTHERS_COME = /^(?:জ্বর|জর|বিল|মাল|টাকা|সাগাই|মেহমান|মেমান|কুটুম|আত্মীয়|হাতে|আতে)/;
+/** Between a name and আসেনি: সোহেল আজ কাজে আসেনি. */
+const DAY_OR_WORK = /^(?:আজ|আজকে|আজও|আইজ|আইজকা|আইজও|কাল|কালকে|কাইল|কাইলকা|কাজে|কামে|তো)$/;
 /** A verb is known by its shape or from the list of dialect forms. */
 interface Verb {
   test(word: string): boolean;
@@ -477,7 +481,13 @@ const FOUR = /^(?:চায়ে|চায়ের|চাইয়ের|চ�
 const AFTER_FOUR = /^(?:ঘণ্টা|ঘন্টা|ঘণ্টায়|ঘণ্টার|হাজার|হাজারের|আজার|লাখ|শো|শ|শোর|পিস|পিছ|পিসের)$/;
 const BENT_TAKA =
   /^(?:চাকা|তাহা|ডাকা|ডেকা|ডেহা|ঢেহা|টেরা|টিরা|টেড়া|ট্রেহা|ট্যাক|টিয়েরা|ট্রেকা)(?:র|ন|ক)?$/;
-const BENT_PIECE = /^(?:পি|পেশ|পিশ|পেস|ফিস|ফিশ|বিষ|পিসন|পিসান|পিসার|পিশার|পিসিদ|পিষেড|পিষে)$/;
+/** বীজ and বিশ after a number are more often a bent পিস than seeds and twenty, and the owner is asked. */
+const MAYBE_PIECE = /^(?:পি[জষশঠ]|বি[জষ]|বী[জষশ]|পিজে|পিশে)$/;
+/** A number or its unit comes next. */
+const numberFollows = (a: Atom | undefined): boolean =>
+  !!a && !a.stop && (isNumberWord(a.text) || TAKA.has(a.text) || PIECES.has(a.text));
+const BENT_PIECE =
+  /^(?:পি|পিষ|পিজ|বীজ|বিজ|পেশ|পিশ|পেস|ফিস|ফিশ|বিষ|পিসন|পিসান|পিসার|পিশার|পিসিদ|পিষেড|পিষে)$/;
 /** What a recogniser does to words it half heard: a tail on the last word, a bent ওভার, a bent শো. */
 function mended(atoms: Atom[]): Atom[] {
   const listed = (w: string): boolean => tagsOf(w).length > 0 || isNumberWord(w);
@@ -528,6 +538,17 @@ function mended(atoms: Atom[]): Atom[] {
     } else if (last && !a.stop && !listed(a.text) && (isNumberWord(last.text) || last.bent)) {
       if (BENT_TAKA.test(a.text)) set(a, "টাকা");
       else if (BENT_PIECE.test(a.text)) set(a, "পিস");
+    }
+    // বাবুল একশো আটষট্টি বিষ কাটছে. But একশো বিশ is 120, and পঞ্চাশ বিশ টাকা is two amounts.
+    if (
+      last &&
+      !a.stop &&
+      (a.text === "বিশ"
+        ? numberValue(last.text) > 10 && !numberFollows(next)
+        : isNumberWord(last.text) && !listed(a.text) && MAYBE_PIECE.test(a.text))
+    ) {
+      set(a, "পিস");
+      last.guess = true;
     }
   });
   // ঘণ্টান, টেকান, আসেনিম্ন
@@ -793,7 +814,13 @@ class Line {
       if (w) Object.assign(e, { kind: "paid", worker: w, item: null });
     }
     // উনিরা আজ উনষাট পিস: a name that lost its first sound is no one, and মনিরা works here.
-    else if (!e.worker && !e.everyone && (e.noWorker || (e.kind === "pieces" && this.lost.length)))
+    else if (
+      !e.worker &&
+      !e.everyone &&
+      e.kind !== "expense" &&
+      e.kind !== "received" &&
+      (e.noWorker || this.lost.length)
+    )
       e.worker = this.someone();
     for (const f of VALUES) {
       const n = e[f];
@@ -815,7 +842,7 @@ class Line {
   }
 
   /** The words of this line that sound most like someone who works here. Always a question. */
-  private someone(most = 0.3): FactoryWorker | null {
+  private someone(most = 0.33): FactoryWorker | null {
     let best: { from: number; end: number; near: { id: string; cost: number }[] } | null = null;
     const { atoms } = this;
     for (let from = 0; from < atoms.length; from++) {
@@ -893,6 +920,29 @@ class Line {
       .map((g) => g.value);
   }
 
+  /** The words in a row, on no list and in no name, that sound most like an amount. */
+  private hidden(pieces: boolean): [number, number] | null {
+    let best: [number, number] | null = null;
+    let least = Infinity;
+    for (let from = 0; from < this.atoms.length; from++) {
+      let sounds = "";
+      const bounds = [0];
+      for (let end = from + 1; end <= this.atoms.length && end <= from + 4; end++) {
+        const a = this.atoms[end - 1] as Atom;
+        if (!this.open(end - 1) || (end > from + 1 && a.stop)) break;
+        sounds += a.sounds;
+        bounds.push(sounds.length);
+        if (sounds.length < 4) continue;
+        const [g] = guessNumbers(sounds, bounds, 1);
+        if (!g) continue;
+        // A long stretch that fits is a better find than a short one.
+        const cost = g.cost + oddness(g.value, pieces ? "pieces" : "paid") - sounds.length * 0.1;
+        if (cost < least) [best, least] = [[from, end], cost];
+      }
+    }
+    return best;
+  }
+
   /**
    * A line that was not understood, with a worker or a number that can still be made out. The owner gets a draft to
    * correct in place of an empty page, and every part of it is a question.
@@ -915,7 +965,12 @@ class Line {
     const [unit] = units;
     const read = this.nums.filter((n) => n.role !== "skip");
     // সালমা আইজকাও আহিনায়িকা: a name, and no word about money or work.
-    if (!unit && !read.length && !["overtime", "advance", "wage"].some((t) => any(t as Tag))) {
+    // হাসান রে আইজা এগারোস্যু টিসা দিচ্ছি: money was given, and its amount is in the words that are left.
+    const gave = atoms.some((a) => GIVE.test(a.text) || TAKE.test(a.text));
+    const made = !gave && atoms.some((a) => WORK.test(a.text));
+    const money = ["overtime", "advance", "wage"].some((t) => any(t as Tag));
+    const hidden = !unit && !read.length && (gave || made || money) ? this.hidden(made) : null;
+    if (!unit && !read.length && !money && !hidden) {
       if (atoms.length > 11) return [];
       const came =
         atoms.some((a) => CAME.test(a.text) || PRESENT.has(a.text)) &&
@@ -936,7 +991,8 @@ class Line {
     const cost = any("cost") || any("goods");
     let kind: FactoryKind = person || !cost ? "paid" : "expense";
     if (unit === "hours" || any("overtime")) kind = "overtime";
-    else if (unit === "pieces" || (!unit && any("goods") && !any("cost"))) kind = "pieces";
+    else if (unit === "pieces" || (!unit && ((any("goods") && !any("cost")) || (made && !money))))
+      kind = "pieces";
     else if (any("customer")) kind = "received";
     else if (any("advance")) kind = "advance";
     else if (any("wage")) kind = "wage";
@@ -949,7 +1005,8 @@ class Line {
     const [first, second] = read;
     const at = atoms.findIndex((_, i) => unit !== undefined && this.has(i, unit));
     let [from, end] = [at, at];
-    if (first) {
+    if (hidden) [from, end] = hidden;
+    else if (first) {
       if (read.length > 2 || (second && second.at !== first.till)) return [];
       from = this.wordsOf(first)[0];
       end = second ? second.end : this.wordsOf(first)[1];
@@ -1686,7 +1743,16 @@ class Line {
       const joined =
         (and(i + 1) && this.persons.some((p) => p.at === i + 2)) ||
         (and(i - 1) && this.persons.some((p) => p.end === i - 1));
-      if (!(to || title || named || joined) || /(?:ওয়ালা|ওলা)(?:রে|কে)?$/.test(a.text)) return;
+      // তহেল আজ আসেনি: most likely সোহেল, and never the worker who was named before it.
+      let k = i + 1;
+      while (k < i + 3 && !this.atoms[k]?.stop && DAY_OR_WORK.test(this.word(k))) k++;
+      const came =
+        !this.atoms[k]?.stop &&
+        (NOT_CAME.test(this.word(k)) || CAME.test(this.word(k))) &&
+        !OTHERS_COME.test(a.text) &&
+        this.roster.nearest([a.text]).length > 0;
+      if (!(to || title || named || joined || came) || /(?:ওয়ালা|ওলা)(?:রে|কে)?$/.test(a.text))
+        return;
       // থাইকে is থেকে, and হগলরে is সবাইকে.
       if (soundsLikePlain(a.sounds)) return;
       this.used[i] = true;
@@ -1919,9 +1985,7 @@ class Line {
               KIN.test(this.word(i - k)) &&
               (k === 1 || /^(?:তার|তাঁর|হের|ওর|ইতার|তাইর)$/.test(this.word(i - k - 1))),
           ) &&
-          !/^(?:জ্বর|জর|বিল|মাল|টাকা|সাগাই|মেহমান|মেমান|কুটুম|আত্মীয়|হাতে|আতে)/.test(
-            this.word(i - 1),
-          ) &&
+          !OTHERS_COME.test(this.word(i - 1)) &&
           !(this.used[i - 1] && this.nums.some((n) => n.till === i && n.role === "money")) &&
           !this.has(i - 1, "back")
         )

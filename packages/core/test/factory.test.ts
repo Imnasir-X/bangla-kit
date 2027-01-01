@@ -480,6 +480,46 @@ describe("the lines in test/factory", () => {
       expect(spokenSounds(1e30)).toBe("");
     });
 
+    it("pieces, when পিস was bent into পিষ, বীজ or বিশ", () => {
+      for (const word of ["পিষ", "পিজ", "বীজ"])
+        expect(read(`সালমা নব্বই ${word} করছে`), word).toMatchObject({
+          sure: true,
+          entries: [{ kind: "pieces", worker: { id: "salma" }, pieces: { value: 90 } }],
+        });
+      // বিশ is a number too, so it is asked about, and 120 stays 120.
+      const r = read("সালমা চল্লিশ বিশ কামিজ তুলেছে");
+      expect(r.sure).toBe(false);
+      expect(r.entries[0]).toMatchObject({ kind: "pieces", pieces: { value: 40, sure: false } });
+      expect(read("সালমারে একশো বিশ টাকা দিছি").entries[0]!.amount).toMatchObject({
+        value: 120,
+        sure: true,
+      });
+    });
+
+    it("money that was given is no absence, also when its amount was not heard", () => {
+      const r = read("সালমা রে আইজা এগারোস্যু টিসা দিচ্ছি");
+      expect(r.sure).toBe(false);
+      expect(r.entries[0]).toMatchObject({ kind: "paid", worker: { id: "salma", sure: false } });
+      expect(buttons("সালমা রে আইজা এগারোস্যু টিসা দিচ্ছি", "amount")).toContain(1100);
+    });
+
+    it("someone who did not come, when the name was bent", () => {
+      for (const line of [
+        "জছিন আজ আসেনি, সালমা আশি পিস করছে",
+        "সালমা আশি পিস করছে জছিন আসেনি",
+        "জছিন আজ কাজে আসেনি সালমা আশি পিস করছে",
+      ]) {
+        const r = read(line);
+        expect(r.sure, line).toBe(false);
+        const absent = r.entries.filter((e) => e.kind === "absent");
+        expect(absent, line).toHaveLength(1);
+        // Never the worker who was named beside it.
+        expect(absent[0]!.worker!.sure && absent[0]!.worker!.id === "salma", line).toBe(false);
+        expect([absent[0]!.worker!.id, ...absent[0]!.worker!.others], line).toContain("jasim");
+      }
+      expect(read("কারেন্ট আসেনি সালমা আশি পিস করছে").sure).toBe(true);
+    });
+
     it("no draft for talk, or for money that was not given", () => {
       for (const line of [
         "আজকে গরম পড়ছে",

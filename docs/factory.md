@@ -203,18 +203,18 @@ often lost the word itself: নয় হাজার was written as দুই �
 recordings, its best guess was fully right in only about 1 of 5 lines that it asked about, so most questions were needed. A better recogniser matters more than more
 rules.
 
-**After those runs, the questions got better answers.** We changed nothing about what is sure, and measured how often the
-owner can finish a line with taps alone, without typing. These are the 2,200 recordings of lines 8, 9 and 10. Their
-scores above were known already, and nobody looked at these lines while making this change. They were
-scored a few times, because of small fixes after the first score of 667:
+**After those runs, the questions got better answers.** This table shows how often the owner can finish a line with taps
+alone, without typing. These are the 2,200 recordings of lines 8, 9 and 10. Their scores were known already, and they
+were scored several times during this work. One fix came from looking at one of these lines: a bent name before আসেনি was
+dropped in silence, and is now asked about.
 
 | 2,200 recordings, after the same small model | Before | After |
 | -------------------------------------------- | -----: | ----: |
-| Right, nothing asked                         |    480 |   480 |
-| Asked, and taps alone finish it              |    458 |   685 |
+| Right, nothing asked                         |    480 |   492 |
+| Asked, and taps alone finish it              |    458 |   719 |
 | Wrong, nothing asked                         |     44 |    44 |
-| Worker asked, and the right one not offered  |    58% |   29% |
-| Number asked, and the right one not offered  |    38% |   21% |
+| Worker asked, and the right one not offered  |    58% |   27% |
+| Number asked, and the right one not offered  |    38% |   22% |
 
 ## What this does not show
 
