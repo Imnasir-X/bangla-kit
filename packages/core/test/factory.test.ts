@@ -6,6 +6,8 @@ import {
   type FactoryEntry,
   type FactoryOptions,
 } from "../src/factory.js";
+import { spokenSounds } from "../src/internal/heard-guesses.js";
+import { soundsOf } from "../src/internal/hearing.js";
 import { judge, tally, type Case, type Total } from "./factory/score.js";
 
 const folder = new URL("./factory/", import.meta.url);
@@ -391,6 +393,150 @@ describe("the lines in test/factory", () => {
             const r = readFactory(line, { workers: WORKERS.A });
             expect(JSON.stringify([r.entries, r.questions]), line).not.toMatch(/NaN|null,"sure"/);
           }
+  });
+
+  describe("puts the likely answers on the buttons when it has to ask", () => {
+    const FLOOR = [
+      { id: "kalam", name: "আবুল কালাম" },
+      { id: "monira", name: "মনিরা বেগম" },
+      { id: "salma", name: "সালমা খাতুন" },
+      { id: "jasim", name: "জসিম উদ্দিন" },
+    ];
+    const read = (line: string, more = {}) => readFactory(line, { workers: FLOOR, ...more });
+    const buttons = (line: string, about: string): unknown[] | undefined =>
+      read(line)
+        .questions.find((q) => q.about === about)
+        ?.choices.map((c) => c.value);
+
+    it("a worker whose name was bent, and never as sure", () => {
+      const r = read("তালামকে তিনশো টাকা দিয়েছি");
+      expect(r.entries[0]!.worker).toMatchObject({ id: null, sure: false, others: ["kalam"] });
+      expect(r.questions[0]!.choices).toEqual([{ label: "আবুল কালাম", value: "kalam" }]);
+      expect(buttons("উনিরা আজ উনশাট পিস পকেট বসিয়েছেন", "worker")?.[0]).toBe("monira");
+      // Two of these words are talk, and nobody on the list.
+      expect(read("খবর ভালো").entries).toEqual([]);
+    });
+
+    it("an amount that is hidden in more than one word", () => {
+      expect(buttons("লেবেল ছাপালাম পেট্রিশ টাকা", "amount")).toContain(3500);
+      expect(buttons("সালমাকে সোচার হাজার টাকা দিলাম", "amount")).toContain(4250);
+      expect(buttons("সালমাকে হাজার দেড়ের টাকা দিলাম", "amount")).toContain(1500);
+      expect(buttons("জসিম সোজাস পিসের মতন কাম করছে", "pieces")).toContain(125);
+      expect(buttons("পলি কিনছি সাত সুনব্বই টাকার", "amount")).toContain(790);
+    });
+
+    it("at most four, and none that is far from what was heard well", () => {
+      const normal = { advance: [200, 10_000] };
+      const r = read("সালমাকে বিশ হাজার টাকা এডভান্স দিলাম", { normal });
+      expect(r.questions[0]!.choices.map((c) => c.value)).toEqual([20_000]);
+      for (const line of cases("tuning-1"))
+        for (const q of readFactory(line.heard, { workers: WORKERS[line.workers] }).questions)
+          expect(q.choices.length, line.heard).toBeLessThanOrEqual(5);
+    });
+
+    it("money beside a name is for that person, and may still be something else", () => {
+      const r = read("সালমারে আইসি দুই হাজার টেকা দিচ্ছি বেদা");
+      expect(r.sure).toBe(false);
+      expect(r.entries).toContainEqual(
+        expect.objectContaining({
+          kind: "paid",
+          worker: expect.objectContaining({ id: "salma", sure: false }),
+        }),
+      );
+      expect(r.questions.find((q) => q.about === "kind")!.choices.map((c) => c.value)).toEqual([
+        "paid",
+        "expense",
+        "received",
+      ]);
+    });
+
+    it("a draft in place of an empty page, with every part of it a question", () => {
+      const r = read("জসিম আইজ বারুস্যুট টাকা হাওলাত লোন");
+      expect(r.entries).toHaveLength(1);
+      expect(r.entries[0]).toMatchObject({
+        kind: "advance",
+        sure: false,
+        worker: { id: "jasim", sure: false },
+        amount: { value: 1200, sure: false },
+      });
+      expect(read("সালমা আইজকাও আহিনায়িকা").entries[0]).toMatchObject({
+        kind: "absent",
+        sure: false,
+        worker: { id: "salma", sure: false },
+      });
+      const two = read("আজকে সালমা আর জসিম দুজনেই আসে নিন");
+      expect(two.entries.map((e) => [e.kind, e.worker?.id, e.sure])).toEqual([
+        ["absent", "salma", false],
+        ["absent", "jasim", false],
+      ]);
+    });
+
+    it("lakhs in digits, and a row of digits that is no amount", () => {
+      const r = readFactory(["পার্টি 325000 টাকা দিছে", "পার্টি 350000 টাকা দিছে"], {
+        workers: FLOOR,
+      });
+      expect(r.questions[0]!.choices.map((c) => c.value).sort()).toEqual([325_000, 350_000]);
+      expect(spokenSounds(325_000)).toBe(soundsOf("তিনলাখপঁচিশহাজার"));
+      expect(spokenSounds(1e30)).toBe("");
+    });
+
+    it("pieces, when পিস was bent into পিষ, বীজ or বিশ", () => {
+      for (const word of ["পিষ", "পিজ", "বীজ"])
+        expect(read(`সালমা নব্বই ${word} করছে`), word).toMatchObject({
+          sure: true,
+          entries: [{ kind: "pieces", worker: { id: "salma" }, pieces: { value: 90 } }],
+        });
+      // বিশ is a number too, so it is asked about, and 120 stays 120.
+      const r = read("সালমা চল্লিশ বিশ কামিজ তুলেছে");
+      expect(r.sure).toBe(false);
+      expect(r.entries[0]).toMatchObject({ kind: "pieces", pieces: { value: 40, sure: false } });
+      expect(read("সালমারে একশো বিশ টাকা দিছি").entries[0]!.amount).toMatchObject({
+        value: 120,
+        sure: true,
+      });
+    });
+
+    it("money that was given is no absence, also when its amount was not heard", () => {
+      const r = read("সালমা রে আইজা এগারোস্যু টিসা দিচ্ছি");
+      expect(r.sure).toBe(false);
+      expect(r.entries[0]).toMatchObject({ kind: "paid", worker: { id: "salma", sure: false } });
+      expect(buttons("সালমা রে আইজা এগারোস্যু টিসা দিচ্ছি", "amount")).toContain(1100);
+    });
+
+    it("someone who did not come, when the name was bent", () => {
+      for (const line of [
+        "জছিন আজ আসেনি, সালমা আশি পিস করছে",
+        "সালমা আশি পিস করছে জছিন আসেনি",
+        "জছিন আজ কাজে আসেনি সালমা আশি পিস করছে",
+      ]) {
+        const r = read(line);
+        expect(r.sure, line).toBe(false);
+        const absent = r.entries.filter((e) => e.kind === "absent");
+        expect(absent, line).toHaveLength(1);
+        // Never the worker who was named beside it.
+        expect(absent[0]!.worker!.sure && absent[0]!.worker!.id === "salma", line).toBe(false);
+        expect([absent[0]!.worker!.id, ...absent[0]!.worker!.others], line).toContain("jasim");
+      }
+      expect(read("কারেন্ট আসেনি সালমা আশি পিস করছে").sure).toBe(true);
+    });
+
+    it("no draft for talk, or for money that was not given", () => {
+      for (const line of [
+        "আজকে গরম পড়ছে",
+        "সালমা দুইস্যু টাকা চাইছিল হুজ্জা রেফাজ",
+        "সালমারে টেরাবু টাকা দিমু হুজ্জা রেফাজ",
+      ])
+        expect(read(line).entries, line).toEqual([]);
+    });
+
+    it("asks who, when শাহীনয়ের may be শাহিনুর", () => {
+      const workers = [
+        { id: "alam", name: "শাহিন আলম" },
+        { id: "nur", name: "শাহিনুর বেগম" },
+      ];
+      const r = readFactory("ওভারটাইম হয়েছে শাহীনয়ের তিন ঘণ্টা", { workers });
+      expect(r.questions[0]!.choices.map((c) => c.value)).toEqual(["alam", "nur"]);
+    });
   });
 
   it("asks when two hearings give another rate for a piece", () => {

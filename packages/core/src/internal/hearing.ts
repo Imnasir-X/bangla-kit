@@ -115,6 +115,37 @@ export function soundGap(a: string, b: string, limit = 2): number {
   return Math.round((row.at(-1) as number) * 1000) / 1000;
 }
 
+/**
+ * How close a stretch of `heard` that starts at `from` comes to `word`, for every place the stretch can end.
+ * The place is the index, and one that costs more than `limit` is left out.
+ */
+export function soundsFrom(heard: string, from: number, word: string, limit: number): number[] {
+  let row = [0];
+  for (let j = 0; j < word.length; j++) row.push((row[j] as number) + looseAt(word, j));
+  const out: number[] = [];
+  for (let i = from; i < heard.length; i++) {
+    const c = heard[i] as string;
+    const gone = LOOSE[c] ?? 0.9;
+    const next = [(row[0] as number) + gone];
+    let least = next[0] as number;
+    for (let j = 0; j < word.length; j++) {
+      const d = word[j] as string;
+      const cost = Math.min(
+        (row[j] as number) + (c === d ? 0 : (NEAR.get(c + d) ?? 1.1)),
+        (row[j + 1] as number) + gone,
+        (next[j] as number) + looseAt(word, j),
+      );
+      next.push(cost);
+      least = Math.min(least, cost);
+    }
+    if (least > limit) break;
+    row = next;
+    const cost = row[word.length] as number;
+    if (cost <= limit) out[i + 1] = cost;
+  }
+  return out;
+}
+
 /** Some recognisers mix in Devanagari letters: टাকা. The two scripts line up in Unicode. */
 export function oneScript(text: string): string {
   return nfc(

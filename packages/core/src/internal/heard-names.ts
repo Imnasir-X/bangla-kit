@@ -73,6 +73,9 @@ const LOOSE_ENDINGS = new Map<string, "to" | "of">([
   ["র", "of"],
 ]);
 
+/** The most that a name may be off to be offered, for each of its sounds. */
+const FAR = 0.34;
+
 interface Form {
   id: string;
   sounds: string;
@@ -256,14 +259,36 @@ export class Roster {
     if (!best) return null;
     // "শাহিন ও" may be the start of শাহিনুর.
     const next = tokens[i + best.length];
-    if (next?.text === "ও" && best.cost <= SURE) {
-      const said = tokens.slice(i, i + best.length).map((t) => t.text);
-      const own = soundsOf(said.join(""));
+    const said = tokens.slice(i, i + best.length).map((t) => t.text);
+    // শাহীনয়ের: nobody puts য়ের after a consonant, so this may be শাহিনুরের.
+    const odd = /^(.*[\u0995-\u09B9])\u09DF|^(.*[\u0995-\u09B9])\u09AF\u09BC/.exec(said.join(""));
+    if ((next?.text === "ও" || odd) && best.cost <= SURE) {
+      const own = soundsOf(odd?.[1] ?? odd?.[2] ?? said.join(""));
       for (const f of this.forms)
         if (f.sounds.startsWith(own + "u") && !best.ids.includes(f.id)) best.ids.push(f.id);
     }
     const { ids, length, cost, lead, receiver, owner } = best;
     return { ids, length, cost, lead, receiver, owner };
+  }
+
+  /**
+   * The workers whose names sound most like these words, nearest first, when none of them is near enough to
+   * believe: তালামকে is no one here, and কালাম works here. Only for the buttons of a question.
+   */
+  nearest(heard: readonly string[]): { id: string; cost: number }[] {
+    const best = new Map<string, number>();
+    for (const text of heard)
+      for (const [stem] of this.stems(text)) {
+        const sounds = soundsOf(stem);
+        if (sounds.length < 3) continue;
+        for (const f of this.forms) {
+          if (f.doubled || f.sounds.length < 3) continue;
+          const long = Math.max(sounds.length, f.sounds.length);
+          const cost = (soundGap(sounds, f.sounds, long * FAR) + f.base * 1.5) / long;
+          if (cost <= FAR && cost < (best.get(f.id) ?? Infinity)) best.set(f.id, cost);
+        }
+      }
+    return [...best].map(([id, cost]) => ({ id, cost })).sort((a, b) => a.cost - b.cost);
   }
 
   name(id: string): string {

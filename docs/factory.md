@@ -105,9 +105,16 @@ Saving a wrong amount is worse than one more question, so these are never sure:
 
 `questions` is ready to show: a sentence in Bangla, and `choices` for buttons.
 
+The buttons hold what the words may have been, nearest in sound first. `তালামকে তিনশো টাকা দিয়েছি` offers আবুল কালাম when
+he is on your list, and `সোচার হাজার` offers 4,250. The same answers are in `worker.others` and in `others` of the number.
+They are guesses for the owner to tap, and never sure.
+
+When a line was not understood but holds a worker's name or an amount, `entries` has a draft of it. Every part of a draft
+is a question, and `sure` is false. Show it as something to correct, and never save it as it is.
+
 When the line is clear and there is nothing to write down, `entries` is empty and `sure` is true. That is so for money
 that was only asked for, promised, planned or is still owed: রহিম দুই হাজার চাইছিল, দেই নাই. When it was not understood,
-`sure` is false and `questions` has one question.
+`sure` is false and `questions` says so.
 
 You can also give it more than one text of the same recording:
 
@@ -195,6 +202,19 @@ So behind a small model it is safer, and it still asks on about 3 of 4 lines. Th
 often lost the word itself: নয় হাজার was written as দুই হাজার, and no rule can see that. On an older set of
 recordings, its best guess was fully right in only about 1 of 5 lines that it asked about, so most questions were needed. A better recogniser matters more than more
 rules.
+
+**After those runs, the questions got better answers.** This table shows how often the owner can finish a line with taps
+alone, without typing. These are the 2,200 recordings of lines 8, 9 and 10. Their scores were known already, and they
+were scored several times during this work. One fix came from looking at one of these lines: a bent name before আসেনি was
+dropped in silence, and is now asked about.
+
+| 2,200 recordings, after the same small model | Before | After |
+| -------------------------------------------- | -----: | ----: |
+| Right, nothing asked                         |    480 |   492 |
+| Asked, and taps alone finish it              |    458 |   719 |
+| Wrong, nothing asked                         |     44 |    44 |
+| Worker asked, and the right one not offered  |    58% |   27% |
+| Number asked, and the right one not offered  |    38% |   22% |
 
 ## What this does not show
 
